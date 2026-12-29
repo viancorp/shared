@@ -7,8 +7,8 @@ export default defineConfig({
 		sveltekit(),
 	],
 	build: {
-		// Also the staff's older iPads: vite's own default starts at Safari 16.4.
-		target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+		// As the README promises. vite's own default starts at Safari 16.4.
+		target: ['safari15.4', 'chrome98', 'edge98', 'firefox94'],
 	},
 	test: {
 		include: ['tests/unit/**/*.test.ts'],

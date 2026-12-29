@@ -153,13 +153,11 @@ A light theme needs nothing more. [light.css](src/example/light.css) is a start.
 
 ## Browsers
 
-Safari and iOS 14.1, Chrome and Edge 87, Firefox 78, if the app is built for them (`build.target`). `pnpm check` and `pnpm test` refuse what is newer. What is lost in older ones:
+Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for them (`build.target`). `pnpm check` and `pnpm test` refuse what is newer. What is lost in older ones:
 
 | Below | |
 |---|---|
 | Safari 15.5, Chrome 102, Firefox 112 (`inert`) | A screen reader can read what is behind a window. Focus and Tab stay inside all the same. |
-| Safari 15.4, Chrome 86, Firefox 85 (`:focus-visible`) | The browser's own focus ring in place of ours |
-| Safari 15.4 (`overflow-wrap: anywhere`) | A very long word may stick out of its box |
 | Safari 16 (`overscroll-behavior`) | The page behind a window can scroll along at its end |
 
 ## Coming from svelteui

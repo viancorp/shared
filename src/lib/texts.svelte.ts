@@ -23,9 +23,17 @@ const english = {
 	nextPage: 'Next page',
 	previousMonth: 'Previous month',
 	nextMonth: 'Next month',
+	previousYear: 'Previous year',
+	nextYear: 'Next year',
+	/** Twelve at once */
+	previousYears: 'Earlier years',
+	nextYears: 'Later years',
 	/** Titles of the calendars, for screen readers */
 	chooseDay: 'Choose a day',
 	choosePeriod: 'Choose first and last day',
+	/** What the month and the year above the days do, for screen readers */
+	chooseMonth: 'Choose a month',
+	chooseYear: 'Choose a year',
 	/** Empties a `DatePicker` that may be empty */
 	clear: 'No date',
 	increase: 'More',

@@ -46,6 +46,26 @@ test('the calendar fits', async ({page}) => {
 	expect(x + width).toBeLessThanOrEqual(360);
 });
 
+test('the calendar keeps its size with months and years, its title is large enough for fingers', async ({page}) => {
+	await page.getByLabel('Day', {exact: true}).tap();
+
+	const calendar = page.getByRole('dialog');
+	const title = calendar.getByRole('heading');
+	await page.waitForTimeout(200);
+	const size = await calendar.boundingBox();
+
+	for (const view of ['month', 'year']) {
+		for (const button of await title.getByRole('button').all()) {
+			const {width, height} = (await button.boundingBox())!;
+			expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+		}
+
+		await title.getByRole('button').first().tap();
+		await expect(calendar.locator('button[aria-pressed]'), view).toHaveCount(12);
+		expect(await calendar.boundingBox()).toEqual(size);
+	}
+});
+
 test('notifications stay above a bar at the bottom', async ({page}) => {
 	await page.evaluate(() => document.documentElement.style.setProperty('--ui-bottom-bar', '70px'));
 	await page.getByRole('button', {name: 'with an action'}).tap();

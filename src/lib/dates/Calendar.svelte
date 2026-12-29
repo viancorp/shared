@@ -1,5 +1,6 @@
 <!--
-	One month, with buttons to the others. Arrow keys go from day to day, Page up and down from month to month.
+	One month, with buttons to the others. The month and the year in the title open twelve months or years to choose from.
+	Arrow keys go from day to day, Page up and down from month to month.
 	Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
 -->
 <script lang="ts" module>
@@ -35,35 +36,63 @@
 	import {styles, takeSpacing} from '../style.js';
 	import Title from '../text/Title.svelte';
 	import {getTexts} from '../texts.svelte.js';
-	import {addDays, addMonths, dayNumber, monthWeeks, startOfMonth} from './calendar.js';
+	import {addDays, addMonths, type CalendarView, dayNumber, pageTiles, views} from './calendar.js';
+	import type {CellState} from './CalendarCell.svelte';
+	import DayGrid from './DayGrid.svelte';
+	import TileGrid from './TileGrid.svelte';
 
 	let {
 		value = $bindable(), range = [null, null], onchange, min, max, marked, locale = pageLanguage(), autofocus = false,
 		class: className, style, ...props
 	}: CalendarProps = $props();
 
-	let table: HTMLTableElement;
+	interface OpenView {
+		view: CalendarView;
+		/** The date it was opened with */
+		start: Date;
+		/** The date Tab leads to. It is always on screen. */
+		cursor: Date;
+	}
+
+	const id = $props.id();
+	let grid: HTMLDivElement;
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 
-	/** The day Tab leads to. Its month is the one on screen. */
+	/** The days, and on top of them the months or years that were opened. Only choosing there changes what is below. */
 	// svelte-ignore state_referenced_locally
-	let cursor = $state.raw(within(value ?? range[0] ?? new Date()));
+	let open = $state.raw<OpenView[]>([startView('days', value ?? range[0] ?? new Date())]);
+
+	const {view, start, cursor} = $derived(open[open.length - 1]);
+	const {number, add, columns, pageStart, pageMonths} = $derived(views[view]);
+
+	const firstDay = $derived(pageStart(cursor, start));
+	const nextFirstDay = $derived(addMonths(firstDay, pageMonths));
+	const hasPrevious = $derived(isAllowed(addDays(firstDay, -1)));
+	const hasNext = $derived(isAllowed(nextFirstDay));
+
+	const [from, to] = $derived(range.map(date => date ? number(date) : null));
+	const selected = $derived(value ? number(value) : null);
 
 	const texts = $derived(getTexts());
-	const weeks = $derived(monthWeeks(cursor));
-	const month = $derived(cursor.getMonth());
-	const [from, to] = $derived(range.map(date => date ? dayNumber(date) : null));
+	const arrows = $derived({
+		days: [texts.previousMonth, texts.nextMonth],
+		months: [texts.previousYear, texts.nextYear],
+		years: [texts.previousYears, texts.nextYears],
+	}[view]);
 
-	const monthName = $derived(new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric'}));
-	const weekdayName = $derived(new Intl.DateTimeFormat(locale, {weekday: 'short'}));
-	const fullName = $derived(new Intl.DateTimeFormat(locale, {dateStyle: 'full'}));
+	const monthName = $derived(new Intl.DateTimeFormat(locale, {month: 'long'}));
+	const yearName = $derived(new Intl.DateTimeFormat(locale, {year: 'numeric'}));
+	const monthAndYear = $derived(new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric'}));
 
-	const hasPrevious = $derived(isAllowed(addDays(startOfMonth(cursor), -1)));
-	const hasNext = $derived(isAllowed(startOfMonth(addMonths(cursor, 1))));
+	function startView(view: CalendarView, date: Date): OpenView {
+		const cursor = within(date);
+
+		return {view, start: cursor, cursor};
+	}
 
 	function isAllowed(date: Date): boolean {
-		return !(min && dayNumber(date) < dayNumber(min)) && !(max && dayNumber(date) > dayNumber(max));
+		return !(min && number(date) < number(min)) && !(max && number(date) > number(max));
 	}
 
 	function within(date: Date): Date {
@@ -72,45 +101,75 @@
 		return date;
 	}
 
-	function isCursor(date: Date): boolean {
-		return dayNumber(date) === dayNumber(cursor);
+	function getCell(date: Date): CellState {
+		const cell = number(date);
+
+		return {
+			isCursor: cell === number(cursor),
+			isSelected: cell === from || cell === to || cell === selected,
+			isInRange: from !== null && to !== null && cell >= from && cell <= to,
+			isFirst: cell === from,
+			isLast: cell === to,
+			isCurrent: view !== 'days' && cell === number(new Date()),
+			disabled: !isAllowed(date),
+			onclick: () => choose(date),
+		};
 	}
 
-	function isSelected(date: Date): boolean {
-		const day = dayNumber(date);
-
-		return day === from || day === to || Boolean(value && day === dayNumber(value));
+	function moveTo(date: Date) {
+		open = [...open.slice(0, -1), {view, start, cursor: within(date)}];
 	}
 
-	function isInRange(date: Date): boolean {
-		return from !== null && to !== null && dayNumber(date) >= from && dayNumber(date) <= to;
+	function turnPage(pages: number) {
+		moveTo(addMonths(cursor, pages * pageMonths));
+	}
+
+	async function focusCursor() {
+		await tick();
+		grid.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+	}
+
+	function openView(view: CalendarView) {
+		open = [...open, startView(view, cursor)];
+		void focusCursor();
+	}
+
+	function backToDays() {
+		open = open.slice(0, 1);
+		void focusCursor();
 	}
 
 	function choose(date: Date) {
-		value = date;
-		onchange?.(date);
+		if (view === 'days') {
+			value = date;
+			onchange?.(date);
+			return;
+		}
+
+		// A month or a year only leads to its days.
+		open = open.slice(0, -1);
+		moveTo(date);
+		void focusCursor();
 	}
 
-	const steps: Record<string, (date: Date) => Date> = {
-		ArrowLeft: date => addDays(date, -1),
-		ArrowRight: date => addDays(date, 1),
-		ArrowUp: date => addDays(date, -7),
-		ArrowDown: date => addDays(date, 7),
-		PageUp: date => addMonths(date, -1),
-		PageDown: date => addMonths(date, 1),
+	const steps: Record<string, () => void> = {
+		ArrowLeft: () => moveTo(add(cursor, -1)),
+		ArrowRight: () => moveTo(add(cursor, 1)),
+		ArrowUp: () => moveTo(add(cursor, -columns)),
+		ArrowDown: () => moveTo(add(cursor, columns)),
+		PageUp: () => turnPage(-1),
+		PageDown: () => turnPage(1),
 	};
 
-	async function keydown(event: KeyboardEvent) {
+	function keydown(event: KeyboardEvent) {
 		const step = steps[event.key];
 		if (!step) return;
 
 		event.preventDefault();
 		event.stopPropagation();
 
-		cursor = within(step(cursor));
-
-		await tick();
-		table.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+		step();
+		void focusCursor();
 	}
 </script>
 
@@ -118,8 +177,8 @@
 	<Group noWrap position="apart">
 		<ActionIcon
 			disabled={!hasPrevious}
-			label={texts.previousMonth}
-			onclick={() => cursor = within(addMonths(cursor, -1))}
+			label={arrows[0]}
+			onclick={() => turnPage(-1)}
 			size="xl"
 			style={hasPrevious ? '' : 'visibility: hidden'}
 			variant="subtle"
@@ -127,12 +186,27 @@
 			<Icon name="chevronLeft"/>
 		</ActionIcon>
 
-		<Title order={4} aria-live="polite" style="text-transform: capitalize">{monthName.format(cursor)}</Title>
+		<Title order={4} aria-live="polite">
+			{#if view === 'years'}
+				{yearName.format(firstDay)} – {yearName.format(addDays(nextFirstDay, -1))}
+			{:else}
+				<!-- In parts, because not every language puts the month first. -->
+				{#each (view === 'days' ? monthAndYear : yearName).formatToParts(cursor) as {type, value: text}, index (index)}
+					{#if type === 'month'}
+						<button type="button" aria-describedby="{id}-month" onclick={() => openView('months')}>{text}</button>
+					{:else if type === 'year'}
+						<button type="button" aria-describedby="{id}-year" onclick={() => openView('years')}>{text}</button>
+					{:else}
+						{text}
+					{/if}
+				{/each}
+			{/if}
+		</Title>
 
 		<ActionIcon
 			disabled={!hasNext}
-			label={texts.nextMonth}
-			onclick={() => cursor = within(addMonths(cursor, 1))}
+			label={arrows[1]}
+			onclick={() => turnPage(1)}
 			size="xl"
 			style={hasNext ? '' : 'visibility: hidden'}
 			variant="subtle"
@@ -141,49 +215,24 @@
 		</ActionIcon>
 	</Group>
 
-	<table bind:this={table}>
-		<thead>
-			<tr>
-				{#each weeks[0] as day (day.getDay())}
-					<th scope="col">{weekdayName.format(day)}</th>
-				{/each}
-			</tr>
-		</thead>
+	<span id="{id}-month" hidden>{texts.chooseMonth}</span>
+	<span id="{id}-year" hidden>{texts.chooseYear}</span>
 
-		<!-- The keys reach it from the buttons inside. -->
-		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-		<tbody onkeydown={keydown}>
-			{#each weeks as week, index (index)}
-				<tr>
-					{#each week as day (dayNumber(day))}
-						<td>
-							<!-- Opened by someone who wants to pick a day. -->
-							<!-- svelte-ignore a11y_autofocus -->
-							<button
-								type="button"
-								aria-label={fullName.format(day)}
-								aria-pressed={isSelected(day)}
-								autofocus={autofocus && isCursor(day)}
-								class={{
-									isOutside: day.getMonth() !== month,
-									isMarked: marked?.(day),
-									isInRange: isInRange(day),
-									isFirst: dayNumber(day) === from,
-									isLast: dayNumber(day) === to,
-									isSelected: isSelected(day),
-								}}
-								disabled={!isAllowed(day)}
-								onclick={() => choose(day)}
-								tabindex={isCursor(day) ? 0 : -1}
-							>
-								{day.getDate()}
-							</button>
-						</td>
-					{/each}
-				</tr>
-			{/each}
-		</tbody>
-	</table>
+	<!-- The keys reach it from the buttons inside. -->
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div bind:this={grid} onkeydown={keydown}>
+		{#if view === 'days'}
+			<DayGrid {autofocus} cell={getCell} {locale} {marked} month={cursor}/>
+		{:else}
+			<TileGrid
+				cell={getCell}
+				dates={pageTiles(view, firstDay, start)}
+				label={(view === 'months' ? monthAndYear : yearName).format}
+				onback={backToDays}
+				text={(view === 'months' ? monthName : yearName).format}
+			/>
+		{/if}
+	</div>
 </div>
 
 <style>
@@ -193,38 +242,20 @@
 		gap: 8px;
 		width: 322px;
 		max-width: 100%;
-	}
-
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		table-layout: fixed;
 		color: var(--ui-text);
 		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-md);
 	}
 
-	th {
-		padding: 0 0 5px;
-		color: var(--ui-text-dimmed);
-		font-weight: 400;
-		line-height: 1;
-		text-align: center;
-		text-transform: capitalize;
-	}
-
-	td {
-		padding: 1px 0 0;
-	}
-
+	/* In the title. They look like it, with 44px for fingers. */
 	button {
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
-		display: block;
-		width: 100%;
-		height: 46px;
-		padding: 0;
+		min-width: 44px;
+		height: 44px;
+		margin: 0 -2px;
+		padding: 0 3px;
 		border: 0;
 		border-radius: var(--ui-radius-sm);
 		background-color: transparent;
@@ -232,7 +263,8 @@
 		cursor: pointer;
 		font-family: inherit;
 		font-size: inherit;
-		font-variant-numeric: tabular-nums;
+		line-height: inherit;
+		text-transform: capitalize;
 		touch-action: manipulation;
 		-webkit-user-select: none;
 		user-select: none;
@@ -247,42 +279,5 @@
 	button:focus-visible {
 		outline: 2px solid var(--ui-focus);
 		outline-offset: 1px;
-	}
-
-	.isOutside,
-	button:disabled {
-		color: var(--ui-text-faint);
-	}
-
-	button:disabled {
-		pointer-events: none;
-	}
-
-	.isMarked {
-		background-color: var(--ui-day-marked);
-	}
-
-	.isMarked.isOutside {
-		color: var(--ui-text-dimmed);
-	}
-
-	.isInRange {
-		border-radius: 0;
-		background-color: var(--ui-accent-tint);
-	}
-
-	.isFirst {
-		border-top-left-radius: var(--ui-radius-sm);
-		border-bottom-left-radius: var(--ui-radius-sm);
-	}
-
-	.isLast {
-		border-top-right-radius: var(--ui-radius-sm);
-		border-bottom-right-radius: var(--ui-radius-sm);
-	}
-
-	button.isSelected {
-		background-color: var(--ui-accent-fill);
-		color: var(--ui-accent-on);
 	}
 </style>

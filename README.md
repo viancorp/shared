@@ -59,6 +59,9 @@ All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`).
 `NumberInput` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before. Point and comma both begin the decimals. An emptied
 field gets its number back, unless it is `nullable`. Give `min={0}` where there is nothing below: phones then show the keyboard with numbers only, which has no minus.
 
+In every calendar the month and the year of the title open twelve months or years. Choosing one leads to its days, `onchange` speaks only for a day. Months and years outside `min` and `max`
+can't be chosen. Escape goes back to the days first, then closes the window.
+
 ## Windows
 
 ```ts

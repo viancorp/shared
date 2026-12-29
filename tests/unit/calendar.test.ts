@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {addDays, addMonths, dayNumber, monthWeeks, startOfMonth} from '../../src/lib/dates/calendar.js';
+import {addDays, addMonths, addYears, dayNumber, monthNumber, monthWeeks, pageTiles, startOfMonth, views} from '../../src/lib/dates/calendar.js';
 
 describe('dayNumber', () => {
 	it('is the same for all times of a day, and grows with the days', () => {
@@ -22,6 +22,55 @@ describe('addMonths', () => {
 		expect(addMonths(new Date(2027, 0, 31), 1)).toEqual(new Date(2027, 1, 28));
 		expect(addMonths(new Date(2027, 2, 31), -1)).toEqual(new Date(2027, 1, 28));
 		expect(addMonths(new Date(2028, 1, 29), -12)).toEqual(new Date(2027, 1, 28));
+	});
+});
+
+describe('monthNumber', () => {
+	it('is the same for all days of a month, and one more for the next', () => {
+		expect(monthNumber(new Date(2026, 11, 1))).toBe(monthNumber(new Date(2026, 11, 31, 23, 59)));
+		expect(monthNumber(new Date(2027, 0, 1)) - monthNumber(new Date(2026, 11, 31))).toBe(1);
+	});
+});
+
+describe('addYears', () => {
+	it('keeps the day, or takes the last one of February', () => {
+		expect(addYears(new Date(2026, 11, 17), 3)).toEqual(new Date(2029, 11, 17));
+		expect(addYears(new Date(2028, 1, 29), 1)).toEqual(new Date(2029, 1, 28));
+	});
+});
+
+describe('the pages of months and years', () => {
+	it('has the months of the year, each on the day it was opened with', () => {
+		const start = new Date(2026, 0, 31);
+		const first = views.months.pageStart(new Date(2028, 5, 3), start);
+		const months = pageTiles('months', first, start);
+
+		expect(first).toEqual(new Date(2028, 0, 1));
+		expect(months).toHaveLength(12);
+		expect(months.slice(0, 3)).toEqual([new Date(2028, 0, 31), new Date(2028, 1, 29), new Date(2028, 2, 31)]);
+		expect(months[11]).toEqual(new Date(2028, 11, 31));
+	});
+
+	it('has twelve years around the one it was opened with, and pages of twelve on both sides', () => {
+		const start = new Date(2026, 8, 17);
+		const firstYear = (year: number) => views.years.pageStart(new Date(year, 0, 1), start).getFullYear();
+
+		expect([2010, 2021, 2022, 2026, 2033, 2034].map(firstYear)).toEqual([2010, 2010, 2022, 2022, 2022, 2034]);
+
+		const years = pageTiles('years', new Date(2034, 0, 1), start);
+		expect(years[0]).toEqual(new Date(2034, 8, 17));
+		expect(years[11]).toEqual(new Date(2045, 8, 17));
+	});
+
+	it('turns to the page beside it', () => {
+		const start = new Date(2026, 8, 17);
+
+		for (const {pageStart, pageMonths} of Object.values(views)) {
+			const next = addMonths(pageStart(start, start), pageMonths);
+
+			expect(pageStart(next, start)).toEqual(next);
+			expect(pageStart(addDays(next, -1), start)).toEqual(pageStart(start, start));
+		}
 	});
 });
 

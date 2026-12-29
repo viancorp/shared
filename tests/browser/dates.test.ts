@@ -117,3 +117,139 @@ test('names come from the language, days outside the limits can not be chosen', 
 	await expect(italian.getByRole('button', {name: 'sabato 19 dicembre 2026'})).toHaveAttribute('aria-pressed', 'false');
 	await expect(italian.getByRole('button', {name: 'martedì 22 dicembre 2026'})).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('the month and the year in the title are chosen from twelve, and change nothing by themselves', async ({page, open}) => {
+	await open('/behaviour');
+
+	const pick = page.getByLabel('Pick');
+	await pick.click();
+
+	const calendar = page.getByRole('dialog');
+	const title = calendar.getByRole('heading');
+	const button = (name: string) => calendar.getByRole('button', {name, exact: true});
+	const tiles = calendar.locator('button[aria-pressed]');
+
+	// The month: another year with the arrows, then one of its months.
+	await title.getByRole('button', {name: 'December'}).click();
+	await expect(title).toHaveText('2026');
+	await expect(tiles).toHaveCount(12);
+	await expect(button('December 2026')).toHaveAttribute('aria-pressed', 'true');
+	await button('Next year').click();
+	await expect(title).toHaveText('2027');
+	await expect(button('December 2027')).toHaveAttribute('aria-pressed', 'false');
+	await button('March 2027').click();
+	await expect(title).toHaveText('March 2027');
+
+	// The year, from the days: the same month.
+	await title.getByRole('button', {name: '2027'}).click();
+	await expect(title).toHaveText('2023 – 2034');
+	await button('Later years').click();
+	await expect(title).toHaveText('2035 – 2046');
+	await button('Earlier years').click();
+	await button('2030').click();
+	await expect(title).toHaveText('March 2030');
+
+	// The year, from the months: back to the months.
+	await title.getByRole('button', {name: 'March'}).click();
+	await title.getByRole('button', {name: '2030'}).click();
+	await button('2028').click();
+	await expect(title).toHaveText('2028');
+	await button('February 2028').click();
+	await expect(title).toHaveText('February 2028');
+
+	await expect(pick).toHaveText('12/17/26');
+	expect(await takeLog(page)).toEqual([]);
+
+	await calendar.getByRole('button', {name: 'February 29, 2028'}).click();
+	await expect(pick).toHaveText('02/29/28');
+	expect(await takeLog(page)).toEqual(['day Tue Feb 29 2028']);
+});
+
+test('months and years work with the keyboard, Escape goes back to the days first', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByLabel('Pick').press('Enter');
+
+	const calendar = page.getByRole('dialog');
+	const title = calendar.getByRole('heading');
+	const button = (name: string) => calendar.getByRole('button', {name, exact: true});
+	const day = (name: string) => calendar.getByRole('button', {name});
+
+	await title.getByRole('button', {name: 'December'}).press('Enter');
+	await expect(button('December 2026')).toBeFocused();
+	await page.keyboard.press('ArrowRight');
+	await expect(button('January 2027')).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('PageDown');
+	await expect(button('April 2028')).toBeFocused();
+
+	// Looked at, not chosen
+	await page.keyboard.press('Escape');
+	await expect(title).toHaveText('December 2026');
+	await expect(day('December 17, 2026')).toBeFocused();
+
+	await title.getByRole('button', {name: '2026'}).press('Enter');
+	await expect(button('2026')).toBeFocused();
+	await page.keyboard.press('ArrowUp');
+	await page.keyboard.press('ArrowUp');
+	await expect(button('2020')).toBeFocused();
+	await expect(title).toHaveText('2010 – 2021');
+	await page.keyboard.press('Enter');
+	await expect(day('December 17, 2020')).toBeFocused();
+
+	// Also with the cursor on none of its buttons, as after a click in Safari
+	await title.getByRole('button', {name: 'December'}).click();
+	await calendar.focus();
+	await page.keyboard.press('Escape');
+	await expect(title).toHaveText('December 2020');
+
+	await page.keyboard.press('Escape');
+	await expect(calendar).toHaveCount(0);
+	await expect(page.getByLabel('Pick')).toHaveText('12/17/26');
+	await expect(page.getByLabel('Pick')).toBeFocused();
+	expect(await takeLog(page)).toEqual([]);
+});
+
+test('months and years outside the limits can not be chosen, today\'s are marked', async ({page, open}) => {
+	await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
+	await open('/');
+
+	// From 8 December 2026 to 20 January 2027, in Italian
+	const calendar = page.getByRole('group', {name: /^Calendar/}).locator('.calendar').last();
+	const title = calendar.getByRole('heading');
+	const enabled = calendar.locator('button[aria-pressed]:enabled');
+	const today = calendar.locator('[aria-current=date]');
+
+	await title.getByRole('button', {name: 'dicembre'}).click();
+	await expect(enabled).toHaveText(['dicembre']);
+	await expect(today).toHaveCount(0);
+	await expect(calendar.getByRole('button', {name: 'Previous year'})).toHaveCount(0);
+	await calendar.getByRole('button', {name: 'Next year'}).click();
+	await expect(enabled).toHaveText(['gennaio']);
+	await expect(today).toHaveText('gennaio');
+	await expect(calendar.getByRole('button', {name: 'Next year'})).toHaveCount(0);
+
+	await enabled.click();
+	await title.getByRole('button', {name: '2027'}).click();
+	await expect(enabled).toHaveText(['2026', '2027']);
+	await expect(today).toHaveText('2027');
+
+	// January 2026 is outside: the first day there is, in its place
+	await enabled.first().click();
+	await expect(calendar.getByRole('button', {name: 'martedì 8 dicembre 2026'})).toBeFocused();
+});
+
+test('pickPeriod takes days that are years apart', async ({page, open}) => {
+	await page.clock.setFixedTime(new Date('2026-12-15T10:00:00'));
+	await open('/');
+
+	await page.getByRole('button', {name: 'Choose a period'}).click();
+	const calendar = page.getByRole('dialog');
+	await calendar.getByRole('button', {name: 'December 20, 2026'}).click();
+
+	await calendar.getByRole('heading').getByRole('button', {name: '2026'}).click();
+	await expect(calendar.getByRole('button', {name: '2025'})).toBeDisabled();
+	await calendar.getByRole('button', {name: '2028'}).click();
+	await calendar.getByRole('button', {name: 'December 3, 2028'}).click();
+
+	await expect(page.getByText('Sun Dec 20 2026 to Sun Dec 03 2028')).toBeVisible();
+});

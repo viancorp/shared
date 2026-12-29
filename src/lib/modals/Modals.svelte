@@ -5,9 +5,9 @@
 	import {createSecondClickGuard} from './second-click.js';
 	import Window from './Window.svelte';
 
-	const {windowClosed, filter} = createSecondClickGuard();
-
 	const top = $derived(last($modals)?.id);
+
+	const {windowsClosed, filter} = createSecondClickGuard(() => top);
 
 	/** What had the focus before each open window */
 	let openers: {id: string, element: Element | null}[] = [];
@@ -38,7 +38,7 @@
 		let before = closed.length ? closed[0].element : document.activeElement;
 
 		if (closed.length) {
-			windowClosed();
+			windowsClosed(closed.map(({id}) => id));
 
 			const topWindow = getWindow(last(ids));
 			const canReturn = before instanceof HTMLElement && before.isConnected && (!topWindow || topWindow.contains(before));

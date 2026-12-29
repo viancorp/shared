@@ -62,6 +62,7 @@
 <Stack m="md">
 	<ol aria-label="Log">{#each log as line, index (index)}<li>{line}</li>{/each}</ol>
 	<Button onclick={() => log = []}>Clear</Button>
+	<Button onclick={() => note(`valid ${fieldsAreValid()}`)}>Check</Button>
 
 	{#each [0] as row (discount * 0 + row)}
 		<NumberInput label="Discount" max={100} min={0} onchange={value => {
@@ -72,7 +73,6 @@
 	<NumberInput bind:value={year} label="Year"/>
 	<NumberInput label="Rate" onchange={value => note(`rate ${value}`)} precision={2} step={.1} value={.2}/>
 	<NumberInput label="Offset" max={10} min={-10} value={0}/>
-	<Button onclick={() => note(`valid ${fieldsAreValid()}`)}>Check</Button>
 	<Button onclick={() => discount = 50}>Discount 50</Button>
 	<NumberInput label="Read only" onchange={note} readonly value={5}/>
 	<output aria-label="Year is">{year}</output>

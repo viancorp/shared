@@ -37,30 +37,63 @@ test.describe('NumberInput', () => {
 		expect(await takeLog(page)).toEqual([]);
 	});
 
-	test('keeps to its limits and rounds', async ({page}) => {
+	test('does not take what is not allowed, says why, and keeps it to be corrected', async ({page}) => {
 		const discount = page.getByLabel('Discount');
-		await discount.fill('150');
-		await discount.blur();
-		await expect(discount).toHaveValue('100');
+		const refused = page.locator('.error');
 
-		const rate = page.getByLabel('Rate');
-		await rate.fill('0,456');
-		await rate.blur();
-		await expect(rate).toHaveValue('0.46');
-
-		expect(await takeLog(page)).toEqual(['discount 100', 'rate 0.46']);
-	});
-
-	test('puts back the number if it is emptied or no number', async ({page}) => {
-		const discount = page.getByLabel('Discount');
-
-		for (const text of ['', 'abc']) {
+		for (const [text, reason] of [['12,5', 'Whole numbers only'], ['150', 'At most 100'], ['-5', 'At least 0'], ['abc', 'Not a valid value']]) {
 			await discount.fill(text);
+			await expect(refused).toHaveCount(0);
 			await discount.blur();
-			await expect(discount).toHaveValue('10');
+			await expect(refused).toHaveText(reason);
+			await expect(discount).toHaveValue(text);
+			await expect(discount).toHaveAccessibleDescription(reason);
 		}
 
 		expect(await takeLog(page)).toEqual([]);
+
+		await discount.fill('12');
+		await discount.press('Enter');
+		await expect(refused).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['discount 12']);
+	});
+
+	test('forgets a refused entry when it is emptied, when it steps, and when the app has another number', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+		const refused = page.locator('.error');
+
+		const refuse = async () => {
+			await discount.fill('12,5');
+			await discount.blur();
+			await expect(refused).toHaveCount(1);
+		};
+
+		await refuse();
+		await discount.fill('');
+		await discount.blur();
+		await expect(discount).toHaveValue('10');
+		await expect(refused).toHaveCount(0);
+
+		await refuse();
+		await discount.press('ArrowUp');
+		await expect(discount).toHaveValue('15');
+		await expect(refused).toHaveCount(0);
+
+		await refuse();
+		await page.getByRole('button', {name: 'Discount 50'}).click();
+		await expect(discount).toHaveValue('50');
+		await expect(refused).toHaveCount(0);
+	});
+
+	test('fieldsAreValid finds a refused entry and puts the cursor there', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+
+		await page.getByRole('button', {name: 'Check'}).click();
+		await discount.fill('12,5');
+		await page.getByRole('button', {name: 'Check'}).click();
+
+		await expect(discount).toBeFocused();
+		expect(await takeLog(page)).toEqual(['valid true', 'valid false']);
 	});
 
 	test('steps with the arrows and the keys, once per press however long', async ({page}) => {
@@ -106,7 +139,7 @@ test.describe('NumberInput', () => {
 		await deposit.blur();
 		expect(await takeLog(page)).toEqual([]);
 
-		await deposit.fill('1.234,5');
+		await deposit.fill('1234,5');
 		await deposit.blur();
 		await expect(deposit).toHaveValue('1234,50');
 
@@ -116,9 +149,11 @@ test.describe('NumberInput', () => {
 		expect(await takeLog(page)).toEqual(['deposit 1234.5', 'deposit null']);
 	});
 
-	test('brings up a keyboard with a minus where one can be typed', async ({page}) => {
+	test('brings up a keyboard with numbers, and one with a minus only where it is needed', async ({page}) => {
 		await expect(page.getByLabel('Discount')).toHaveAttribute('inputmode', 'numeric');
-		await expect(page.getByLabel('Year', {exact: true})).toHaveAttribute('inputmode', 'text');
+		await expect(page.getByLabel('Year', {exact: true})).toHaveAttribute('inputmode', 'numeric');
+		await expect(page.getByLabel('Rate')).toHaveAttribute('inputmode', 'decimal');
+		await expect(page.getByLabel('Offset')).toHaveAttribute('inputmode', 'text');
 	});
 
 	test('does not change when it is read only', async ({page}) => {

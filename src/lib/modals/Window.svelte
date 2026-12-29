@@ -6,6 +6,7 @@
 	import Icon from '../icons/Icon.svelte';
 	import {getTexts} from '../texts.svelte.js';
 	import {dismiss, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
+	import {SECOND_CLICK_MS} from './second-click.js';
 	import {setStickyTop} from './sticky-top.js';
 
 	interface Props {
@@ -26,11 +27,10 @@
 	setStickyTop(height => stickyTop = height);
 
 	/** A double click opens a window once: until then its second click would land on whatever comes up under the mouse. */
-	const SETTLE_MS = 400;
 	let isSettled = $state(false);
 
 	onMount(() => {
-		const timer = setTimeout(() => isSettled = true, SETTLE_MS);
+		const timer = setTimeout(() => isSettled = true, SECOND_CLICK_MS);
 
 		return () => clearTimeout(timer);
 	});

@@ -13,8 +13,12 @@ const english = {
 	loading: 'One moment',
 	/** `notifications.error` without a message of its own */
 	error: 'Something went wrong',
-	/** A typed number that is not one, or a page that is not there */
+	/** Why a typed number was not taken. They stand below the field, which can be narrow. */
 	invalidValue: 'Not a valid value',
+	wholeNumber: 'Whole numbers only',
+	maxDecimals: (digits: number) => `At most ${digits} decimal${digits === 1 ? '' : 's'}`,
+	atLeast: (number: string) => `At least ${number}`,
+	atMost: (number: string) => `At most ${number}`,
 	/** Title when `EditableText` asks for the new value */
 	editValue: 'New value',
 	/** Title when `PageSelector` asks for a page */

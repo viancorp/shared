@@ -1,29 +1,36 @@
 <script lang="ts">
-	import {formatNumber, parseNumber} from '../fields/number.js';
+	import {formatNumber, numberKeyboard, readNumber} from '../fields/number.js';
 	import TextInput from '../fields/TextInput.svelte';
 	import {pageLanguage} from '../language.js';
 	import {getTexts} from '../texts.svelte.js';
-	import {onFill, type PromptOptions, type WindowProps} from './modals.js';
+	import {type NumberPromptOptions, onFill, type WindowProps} from './modals.js';
 	import Question from './Question.svelte';
 
-	interface Props extends WindowProps<string | number>, PromptOptions {
+	interface Props extends WindowProps<string | number | null>, NumberPromptOptions {
 		title: string;
 		isNumber?: boolean;
 	}
 
-	let {close, title, message, label, initialValue, confirmText, cancelText, isCode, isNumber = false}: Props = $props();
+	let {
+		close, title, message, label, initialValue, confirmText, cancelText, isCode, isNumber = false, nullable, min, max, precision,
+	}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
-	let text = $state(typeof initialValue === 'number' ? formatNumber(initialValue, pageLanguage()) : initialValue ?? '');
-	let isRefused = $state(false);
+	let text = $state(typeof initialValue === 'number' ? formatNumber(initialValue, pageLanguage(), precision) : initialValue ?? '');
+	/** Why the answer was refused */
+	let fault = $state<string>();
 
+	const limits = $derived({min, max, precision});
 	const texts = $derived(getTexts());
 
 	function confirm() {
-		const answer = isNumber ? parseNumber(text) : text;
+		if (!isNumber) return close(text);
+		if (nullable && !text.trim()) return close(null);
 
-		if (answer === undefined) isRefused = true;
-		else close(answer);
+		const answer = readNumber(text, limits, pageLanguage());
+
+		if (answer.fault === undefined) close(answer.number);
+		else fault = answer.fault;
 	}
 
 	onFill(filled => {
@@ -47,9 +54,10 @@
 		autofocus
 		bind:value={text}
 		data-code={isCode ? '' : undefined}
-		error={isRefused && texts.invalidValue}
+		error={fault}
+		inputmode={isNumber ? numberKeyboard(limits) : undefined}
 		{label}
-		oninput={() => isRefused = false}
+		oninput={() => fault = undefined}
 		onkeydown={event => {
 			if (event.key !== 'Enter' || event.isComposing) return;
 

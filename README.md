@@ -59,7 +59,13 @@ All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`). All
 `<NativeSelect bind:value={() => status, askFirst} .../>`.
 
 `NumberInput` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before. Point and comma both begin the decimals. An emptied
-field gets its number back, unless it is `nullable`. Give `min={0}` where there is nothing below: phones then show the keyboard with numbers only, which has no minus.
+field gets its number back, unless it is `nullable`.
+
+**A number is never made to fit.** An entry outside `min` and `max`, with more decimals than `precision` (none, if not given), or that is no number stays in the field, with the
+reason below it, and `value` stays as it was. A button that saves asks `fieldsAreValid()` first: it says no and puts the cursor there. A `<form>` is not sent either. A `value` with
+more decimals than `precision` is shown with all of them. `modals.prompt` and `EditableText` take the same `min`, `max`, `precision` and `nullable` with `isNumber`.
+
+Phones show the keyboard with numbers, with a point where there is a `precision`. That one has no minus on an iPhone: with a `min` below 0 it is the one with letters.
 
 In every calendar the month and the year of the title open twelve months or years. Choosing one leads to its days, `onchange` speaks only for a day. Months and years outside `min` and `max`
 can't be chosen. Escape goes back to the days first, then closes the window.
@@ -73,7 +79,7 @@ await modals.full(OrderWindow, {id}, {title: 'Order'}).onClose;                 
 await modals.alert('Not found', {message, color: 'red', okText});
 if (await modals.confirm('Delete?', {message, danger: true, yesText, noText})) ...
 const name = await modals.prompt('Name', {message, label, initialValue, confirmText, cancelText});
-const count = await modals.prompt('How many', {isNumber: true});                  // closes only with a number
+const count = await modals.prompt('How many', {isNumber: true, min: 1});          // closes only with a number
 const size = await modals.select('Size', ['S', 'M'], {message, label, initialValue, confirmText, cancelText});
 const period = await pickPeriod({min, max, marked});                              // [Date, Date]
 
@@ -101,10 +107,12 @@ A window is a component that takes `close`. TypeScript knows its props and its a
 - `title` names the window for screen readers. It is not shown.
 - A window takes the focus: the field with `autofocus`, its text selected, or else the window itself, never a button. A barcode scanner ends with Enter and would press it. Nothing
   behind the window can take the focus.
-- **A window that has just opened takes no clicks for 0.4 seconds**: the second click of a double click would land on whatever comes up under the mouse. The keyboard works at once.
+- **The second click of a double click does nothing.** A window that has just opened takes no clicks for 0.4 seconds, and where a click closed one the next
+  click at the same place, as soon, is dropped. The keyboard works at once.
 - The cross stays in view while a window scrolls. `WindowTop`, first in a window of the whole screen, does the same for what is in it, and the titles of a table stay below it. On a
   screen where it would take more than a quarter of the height it scrolls away.
 - A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
+- A window that code closes while it asks whether it may close takes the question with it.
 - **Back** closes the window on top, each has its own step in the history. That works with SvelteKit 3; the tests under "Back" in `tests/browser/modals.test.ts`
   are the contract: run them with each new major of kit.
 - **When the page changes, windows stay open.** Back then goes back a page first and closes a window after that. If windows should go with the page, call `modals.closeAll()` in kit's

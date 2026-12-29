@@ -270,17 +270,23 @@ test('a prompt for a number does not close with anything else', async ({page, op
 	const prompt = page.getByRole('dialog', {name: 'Number'});
 	const field = prompt.getByRole('textbox');
 
-	for (const text of ['', 'many']) {
+	await expect(field).toHaveAttribute('inputmode', 'decimal');
+
+	for (const [text, reason] of [['many', 'Not a valid value'], ['1,55', 'At most 1 decimal'], ['11', 'At most 10']]) {
 		await field.fill(text);
+		await expect(prompt.locator('.error')).toHaveCount(0);
 		await field.press('Enter');
-		await expect(prompt.getByText('Not a valid value')).toBeVisible();
+		await expect(prompt.locator('.error')).toHaveText(reason);
 	}
 
 	await field.fill('1,5');
-	await expect(prompt.getByText('Not a valid value')).toHaveCount(0);
 	await field.press('Enter');
 	await expect(prompt).toHaveCount(0);
-	expect(await takeLog(page)).toEqual(['1.5']);
+
+	await page.getByRole('button', {name: 'Ask a number'}).click();
+	await field.press('Enter');
+	await expect(prompt).toHaveCount(0);
+	expect(await takeLog(page)).toEqual(['1.5', 'null']);
 });
 
 test('a choice starts with the value it was given, also if that is 0', async ({page, open}) => {
@@ -293,6 +299,53 @@ test('a choice starts with the value it was given, also if that is 0', async ({p
 	await question.getByRole('button', {name: 'Confirm'}).click();
 	await expect(question).toHaveCount(0);
 	expect(await takeLog(page)).toEqual(['0']);
+});
+
+test('a window that code closes takes its own question with it', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Saved soon'}).click();
+	await page.getByRole('dialog').getByLabel('Name').fill('Ada');
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog', {name: 'Leave without saving?'})).toBeVisible();
+
+	await expect(page.getByRole('dialog')).toHaveCount(0, {timeout: 4000});
+	expect(await takeLog(page)).toEqual(['full saved']);
+});
+
+test('the second click of a double click that closes a window does nothing below it', async ({page, open}) => {
+	await open('/behaviour');
+
+	// A button on the page, just where the cross will be
+	await page.evaluate(() => {
+		const button = Object.assign(document.createElement('button'), {textContent: 'below 0', onclick: () => button.textContent = `below ${parseInt(button.textContent.slice(6)) + 1}`});
+		button.style.cssText = 'position: fixed; top: 0; right: 0; width: 200px; height: 80px';
+		document.body.append(button);
+	});
+
+	const below = page.getByRole('button', {name: /^below/});
+	const cross = {x: page.viewportSize()!.width - 26, y: 26};
+
+	const openWindow = async () => {
+		await page.getByRole('button', {name: 'Full', exact: true}).evaluate((button: HTMLElement) => button.click());
+		await page.waitForTimeout(500);
+	};
+
+	await openWindow();
+	await page.mouse.dblclick(cross.x, cross.y);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(below).toHaveText('below 0');
+
+	// Somewhere else, or later, it is meant.
+	await openWindow();
+	await page.mouse.click(cross.x, cross.y);
+	await page.mouse.click(cross.x - 100, cross.y);
+	await expect(below).toHaveText('below 1');
+
+	await openWindow();
+	await page.mouse.click(cross.x, cross.y);
+	await page.waitForTimeout(500);
+	await page.mouse.click(cross.x, cross.y);
+	await expect(below).toHaveText('below 2');
 });
 
 test('closeAll closes them from the top, without asking', async ({page, open}) => {

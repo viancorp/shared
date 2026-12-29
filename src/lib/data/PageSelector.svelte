@@ -15,7 +15,6 @@
 	import {Card} from '../layout/card.js';
 	import Group from '../layout/Group.svelte';
 	import {modals} from '../modals/modals.js';
-	import {notifications} from '../notifications/notifications.js';
 	import {styles} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 
@@ -29,11 +28,9 @@
 	}
 
 	async function ask() {
-		const number = await modals.prompt(texts.page, {isNumber: true});
-		if (number === undefined) return;
+		const number = await modals.prompt(texts.page, {isNumber: true, min: 1, max: totalPages});
 
-		if (Number.isInteger(number) && number >= 1 && number <= totalPages) go(number - 1);
-		else notifications.error(texts.invalidValue);
+		if (number !== undefined) go(number - 1);
 	}
 </script>
 

@@ -2,7 +2,10 @@
 <script lang="ts">
 	import {handleBack} from './back-button.js';
 	import {dismiss, dismissDownTo, modals} from './modals.js';
+	import {createSecondClickGuard} from './second-click.js';
 	import Window from './Window.svelte';
+
+	const {windowClosed, filter} = createSecondClickGuard();
 
 	const top = $derived(last($modals)?.id);
 
@@ -35,6 +38,8 @@
 		let before = closed.length ? closed[0].element : document.activeElement;
 
 		if (closed.length) {
+			windowClosed();
+
 			const topWindow = getWindow(last(ids));
 			const canReturn = before instanceof HTMLElement && before.isConnected && (!topWindow || topWindow.contains(before));
 
@@ -85,7 +90,7 @@
 </script>
 
 <svelte:window onkeydown={keydown} onpopstate={() => handleBack(dismissDownTo)}/>
-<svelte:document onfocusin={keepFocus}/>
+<svelte:document onclickcapture={filter} onfocusin={keepFocus} onmousedowncapture={filter} onpointerdowncapture={filter}/>
 
 {#each $modals as modal (modal.id)}
 	<Window isOnTop={modal.id === top} {modal}/>

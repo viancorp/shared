@@ -40,10 +40,16 @@ test('PageSelector goes to a page that exists', async ({page, open}) => {
 	await expect(selector).toContainText('5/5');
 	await expect(selector.getByRole('button', {name: 'Next page'})).toBeDisabled();
 
-	for (const wrong of ['6', '0', '-1', '1.5']) {
-		await go(wrong);
-		await expect(selector).toContainText('5/5');
+	await selector.getByRole('button', {name: /^Page/}).click();
+
+	for (const [wrong, reason] of [['6', 'At most 5'], ['0', 'At least 1'], ['1.5', 'Whole numbers only']]) {
+		await page.getByRole('dialog').getByRole('textbox').fill(wrong);
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('dialog').getByText(reason)).toBeVisible();
 	}
+
+	await page.keyboard.press('Escape');
+	await expect(selector).toContainText('5/5');
 });
 
 test('a notification can be undone, also over a window', async ({page, open}) => {

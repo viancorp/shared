@@ -1,6 +1,7 @@
 import {type Component, getContext} from 'svelte';
 import {get, writable} from 'svelte/store';
 import type {Choice} from '../fields/choice.js';
+import type {NumberLimits} from '../fields/number.js';
 import {warnAboutSecondCopy} from '../single-copy.js';
 import type {Color, Size} from '../style.js';
 import AlertModal from './AlertModal.svelte';
@@ -76,6 +77,11 @@ export interface PromptOptions extends QuestionOptions {
 	isCode?: boolean;
 }
 
+export interface NumberPromptOptions extends PromptOptions, NumberLimits {
+	/** May be left empty: that is `null`. */
+	nullable?: boolean;
+}
+
 export interface SelectOptions<Value> extends QuestionOptions {
 	/** The first one if not given */
 	initialValue?: Value | null;
@@ -97,7 +103,8 @@ export const WINDOW_ID = Symbol();
 const stack = writable<OpenModal[]>([]);
 
 let count = 0;
-let asking = false;
+/** The window that is asking whether it may close */
+let asking: string | undefined;
 
 function find(id: string | undefined): OpenModal | undefined {
 	return get(stack).find(modal => modal.id === id);
@@ -153,9 +160,14 @@ function leaveField(id: string): void {
 	if (field instanceof HTMLElement && document.getElementById(id)?.contains(field)) field.blur();
 }
 
-/** Closes a window from code. It does not ask. */
+/** Closes a window from code. It does not ask. If it was just asking, for the user, the question goes too. */
 function close(id: string, answer?: unknown): void {
 	if (!find(id)) return;
+
+	if (asking === id) {
+		asking = undefined;
+		closeAbove(id);
+	}
 
 	leaveField(id);
 
@@ -165,6 +177,12 @@ function close(id: string, answer?: unknown): void {
 
 	stack.update(modals => modals.filter(other => other !== modal));
 	modal.resolve(answer);
+}
+
+function closeAbove(id: string): void {
+	const ids = get(stack).map(modal => modal.id);
+
+	for (const above of ids.slice(ids.indexOf(id) + 1).reverse()) close(above);
 }
 
 /** Closes all windows, the one on top first, without asking. */
@@ -181,12 +199,12 @@ export async function dismiss(id: string): Promise<void> {
 	if (mayClose) {
 		if (asking) return;
 
-		asking = true;
+		asking = id;
 
 		try {
 			if (!await mayClose()) return;
 		} finally {
-			asking = false;
+			if (asking === id) asking = undefined;
 		}
 	}
 
@@ -243,10 +261,11 @@ async function confirm(title: string, options: ConfirmOptions = {}): Promise<boo
 }
 
 /** Asks for a text, or with `isNumber` for a number: then it does not close with anything else. `undefined` if cancelled. */
-function prompt(title: string, options: PromptOptions & {isNumber: true}): Promise<number | undefined>;
+function prompt(title: string, options: NumberPromptOptions & {isNumber: true, nullable?: false}): Promise<number | undefined>;
+function prompt(title: string, options: NumberPromptOptions & {isNumber: true}): Promise<number | null | undefined>;
 function prompt(title: string, options?: PromptOptions & {isNumber?: false}): Promise<string | undefined>;
-function prompt(title: string, options: PromptOptions & {isNumber?: boolean} = {}): Promise<string | number | undefined> {
-	return openWindow<string | number>(PromptModal, {title, ...options}, {...dialog, title}).onClose;
+function prompt(title: string, options: NumberPromptOptions & {isNumber?: boolean} = {}): Promise<string | number | null | undefined> {
+	return openWindow<string | number | null>(PromptModal, {title, ...options}, {...dialog, title}).onClose;
 }
 
 /** Asks for one of several. `undefined` if cancelled. */

@@ -34,6 +34,9 @@ modals.full(Plain, {name: 'a'}, {size: 'sm'});
 
 expectType<Promise<string | undefined>>()(modals.prompt('a', {label: 'b'}), true);
 expectType<Promise<number | undefined>>()(modals.prompt('a', {isNumber: true}), true);
+expectType<Promise<number | null | undefined>>()(modals.prompt('a', {isNumber: true, nullable: true}), true);
+// @ts-expect-error only for a number
+modals.prompt('a', {min: 1});
 expectType<Promise<'S' | 'M' | undefined>>()(modals.select('a', ['S', 'M']), true);
 expectType<Promise<1 | 2 | undefined>>()(modals.select('a', [{value: 1, label: 'One'}, {value: 2}]), true);
 expectType<Promise<boolean>>()(modals.confirm('a', {danger: true}), true);

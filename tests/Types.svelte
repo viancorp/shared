@@ -24,6 +24,7 @@
 <DatePicker onchange={next => day = next} value={day}/>
 
 <EditableText isNumber onchange={next => amount = next}/>
+<EditableText isNumber nullable onchange={next => maybe = next}/>
 <EditableText items={['a']} onchange={next => next.trim()}/>
 
 {maybe}

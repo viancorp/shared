@@ -2,7 +2,7 @@
 <script lang="ts">
 	import FullWindow from '../../example/FullWindow.svelte';
 	import {
-		Button, Checkbox, ChipGroup, DatePicker, EditableText, hotkeys, modals, NativeSelect, notifications, NumberInput, onScan, RadioGroup, Stack, Switch, TextInput,
+		Button, Checkbox, ChipGroup, DatePicker, EditableText, fieldsAreValid, hotkeys, modals, NativeSelect, notifications, NumberInput, onScan, RadioGroup, Stack, Switch, TextInput,
 	} from '../../lib/index.js';
 	import NoteWindow from './NoteWindow.svelte';
 
@@ -71,6 +71,9 @@
 	{/each}
 	<NumberInput bind:value={year} label="Year"/>
 	<NumberInput label="Rate" onchange={value => note(`rate ${value}`)} precision={2} step={.1} value={.2}/>
+	<NumberInput label="Offset" max={10} min={-10} value={0}/>
+	<Button onclick={() => note(`valid ${fieldsAreValid()}`)}>Check</Button>
+	<Button onclick={() => discount = 50}>Discount 50</Button>
 	<NumberInput label="Read only" onchange={note} readonly value={5}/>
 	<output aria-label="Year is">{year}</output>
 
@@ -116,6 +119,15 @@
 	<Button onclick={() => modals.full(NoteWindow, {onnote: note}, {title: 'A window'}).onClose.then(() => note('closed'))}>Note</Button>
 	<Button onclick={() => modals.full(FullWindow, {}, {title: 'Whole screen'}).onClose.then(answer => note(`full ${answer}`))}>Full</Button>
 	<Button
+		onclick={() => {
+			const modal = modals.full(FullWindow, {}, {title: 'Whole screen'});
+			void modal.onClose.then(answer => note(`full ${answer}`));
+			setTimeout(() => modal.close('saved'), 2000);
+		}}
+	>
+		Saved soon
+	</Button>
+	<Button
 		onclick={async () => {
 			const {goto} = await import('$app/navigation');
 			const modal = modals.open(NoteWindow, {onnote: note}, {title: 'A window'});
@@ -131,7 +143,7 @@
 	<NativeSelect items={[1, 2, 2, 3]} label="Floor" onchange={value => note(`floor ${typeof value} ${value}`)} value={2}/>
 	<RadioGroup bind:value={() => 'a', next => note(`radio ${next}`)} items={[{value: 'a', label: 'Radio A'}, {value: 'b', label: 'Radio B'}]} label="Fixed" id="fixed"/>
 	<ChipGroup items={[{value: 1, label: 'Chip 1'}, {value: 2, label: 'Chip 2'}, {value: 2, label: 'Chip 2 again'}]} onchange={value => note(`chips ${JSON.stringify(value)}`)}/>
-	<Button onclick={() => modals.prompt('Number', {isNumber: true}).then(note)}>Ask a number</Button>
+	<Button onclick={() => modals.prompt('Number', {isNumber: true, max: 10, nullable: true, precision: 1}).then(note)}>Ask a number</Button>
 	<Button onclick={() => modals.select('Floor', [2, 1, 0], {initialValue: 0}).then(note)}>Ask a floor</Button>
 	<Button
 		onclick={async () => {

@@ -164,6 +164,14 @@ test.describe('NativeSelect', () => {
 		await expect.poll(shown).toBe('away');
 		await expect(status.locator('option')).toHaveCount(3);
 	});
+
+	test('has room for something in place of its arrows', async ({page}) => {
+		await page.goto('/');
+
+		const frame = page.locator('.frame', {has: page.getByLabel('With something in place of the arrows')});
+		await expect(frame.locator('.end')).toHaveText('12');
+		await expect(frame.locator('svg')).toHaveCount(0);
+	});
 });
 
 test('values may be numbers, and the same one twice', async ({page}) => {

@@ -16,6 +16,7 @@
 	let writes = 0;
 	let loading = $state(false);
 	let day = $state(new Date(2026, 11, 17, 9));
+	let returns = $state([{done: false}]);
 
 	const note = (text: unknown) => log.push(String(text));
 
@@ -83,6 +84,12 @@
 		note(`day ${date.toDateString()}`);
 		day = date;
 	}} value={day}/>
+
+	{#each returns as item (item)}
+		<DatePicker disabled={item.done} label="Due back" onchange={date => note(`due back ${date.toDateString()}`)} value={day}/>
+	{/each}
+	<Button onclick={() => returns = [{done: false}]}>Draw anew</Button>
+	<Button onclick={() => returns[0].done = true}>Returned</Button>
 
 	<TextInput label="Scan" onkeydown={scan}/>
 	<Button

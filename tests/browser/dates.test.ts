@@ -1,16 +1,19 @@
 import {expect, takeLog, test} from './page.js';
 
-test('DatePicker says the new day once, and nothing for the same one', async ({page, open}) => {
+test('DatePicker says the new day once, and the same one only to take its time away', async ({page, open}) => {
 	await open('/behaviour');
 
 	const pick = page.getByLabel('Pick');
 	const calendar = page.getByRole('dialog');
 	await expect(pick).toHaveText('12/17/26');
 
-	await pick.click();
-	await calendar.getByRole('button', {name: 'December 17, 2026'}).click();
-	await expect(calendar).toHaveCount(0);
-	expect(await takeLog(page)).toEqual([]);
+	// The value is nine o'clock on that day, then midnight.
+	for (const said of [['day Thu Dec 17 2026'], []]) {
+		await pick.click();
+		await calendar.getByRole('button', {name: 'December 17, 2026'}).click();
+		await expect(calendar).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(said);
+	}
 
 	await pick.click();
 	await calendar.getByRole('button', {name: 'Next month'}).click();
@@ -51,6 +54,24 @@ test('Escape closes the calendar without a change', async ({page, open}) => {
 
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	expect(await takeLog(page)).toEqual([]);
+});
+
+test('the calendar goes with its picker', async ({page, open}) => {
+	await open('/behaviour');
+
+	// As when someone else changes the list. The page is behind the window, so the mouse can't do it.
+	const pressBehind = (name: string) => page.getByRole('button', {name, includeHidden: true}).evaluate((button: HTMLElement) => button.click());
+
+	for (const change of ['Draw anew', 'Returned']) {
+		await page.getByLabel('Due back').click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+
+		await pressBehind(change);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		expect(await takeLog(page)).toEqual([]);
+	}
+
+	await expect(page.getByLabel('Due back')).toBeDisabled();
 });
 
 test('a day that may be empty is emptied in the calendar or with a right click', async ({page, open}) => {

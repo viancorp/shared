@@ -8,7 +8,7 @@
 		Omit<FieldProps, 'rightSection'>,
 		CalendarLimits {
 		value?: Date | null;
-		/** The new day, at midnight. Not if it is the same as before. */
+		/** The new day, at midnight. Not if the value is that already. The same day counts if the value has a time: it is midnight now. */
 		onchange?: (date: Nullable extends true ? Date | null : Date) => void;
 		/** May be emptied: in the calendar, or with a right click */
 		nullable?: Nullable;
@@ -20,13 +20,13 @@
 </script>
 
 <script lang="ts" generics="Nullable extends boolean = false">
+	import {onDestroy} from 'svelte';
 	import {splitField} from '../fields/field.js';
 	import Field from '../fields/Field.svelte';
 	import {pageLanguage} from '../language.js';
-	import {modals} from '../modals/modals.js';
+	import {type Modal, modals} from '../modals/modals.js';
 	import {styles} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
-	import {dayNumber} from './calendar.js';
 	import CalendarWindow from './CalendarWindow.svelte';
 	import {calendarWindowOptions} from './pick-period.js';
 
@@ -40,22 +40,31 @@
 	const shortDate = $derived(new Intl.DateTimeFormat(locale, {day: '2-digit', month: '2-digit', year: '2-digit'}));
 	const text = $derived(value ? (format ?? shortDate.format)(value) : '');
 
+	let calendar: Modal<Date | null> | undefined;
+
 	function set(date: Date | null) {
-		if (date && value ? dayNumber(date) === dayNumber(value) : date === (value ?? null)) return;
+		if (date?.getTime() === value?.getTime()) return;
 
 		value = date;
 		onchange?.(date as Nullable extends true ? Date | null : Date);
 	}
 
 	async function pick() {
-		const picked = await modals.open(
+		calendar = modals.open(
 			CalendarWindow,
 			{value, min, max, marked, locale, nullable: Boolean(nullable)},
 			{...calendarWindowOptions, title: getTexts().chooseDay},
-		).onClose;
+		);
 
+		const picked = await calendar.onClose;
 		if (picked !== undefined) set(picked);
 	}
+
+	// Its row can be drawn anew, or locked, while the calendar is open. A day chosen then would bring back the old values.
+	onDestroy(() => calendar?.close());
+	$effect(() => {
+		if (disabled) calendar?.close();
+	});
 
 	const handlers = {
 		onclick: pick,

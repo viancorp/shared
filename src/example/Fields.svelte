@@ -57,6 +57,9 @@ of text"/>
 			<NativeSelect data={['road', 'mountain']} label="A value that is not in the list" value="tandem"/>
 			<NativeSelect data={['road', 'mountain']} label="Empty" placeholder="Choose"/>
 			<NativeSelect data={['road', 'mountain']} disabled label="Disabled" value="road"/>
+			<NativeSelect data={['road', 'mountain']} label="With something in place of the arrows" value="road">
+				{#snippet rightSection()}12{/snippet}
+			</NativeSelect>
 		</SimpleGrid>
 	</Example>
 

@@ -55,7 +55,6 @@
 		-webkit-tap-highlight-color: transparent;
 		display: block;
 		width: 100%;
-		min-height: 1.3em;
 		padding: 0;
 		border: 0;
 		background: none;
@@ -65,7 +64,9 @@
 		touch-action: manipulation;
 	}
 
+	/* Also without text there is something to click. */
 	button.editable {
+		min-height: 1.3em;
 		cursor: pointer;
 	}
 

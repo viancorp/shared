@@ -4,6 +4,7 @@ export {default as Button, type ButtonProps} from './buttons/Button.svelte';
 export {default as Accordion, type AccordionProps} from './data/Accordion.svelte';
 export {default as EditableText, type EditableTextProps} from './data/EditableText.svelte';
 export {default as Image, type ImageProps} from './data/Image.svelte';
+export {default as OrderedList, type OrderedListProps} from './data/OrderedList.svelte';
 export {default as PageSelector, type PageSelectorProps} from './data/PageSelector.svelte';
 export {default as Scrollable, type ScrollableProps} from './data/Scrollable.svelte';
 export {default as Table, type TableProps} from './data/Table.svelte';

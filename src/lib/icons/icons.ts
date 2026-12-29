@@ -3,6 +3,7 @@
  * Outlines from Tabler Icons, MIT, Copyright (c) 2020-2026 Paweł Kuna. See THIRD-PARTY.md.
  */
 export const icons = {
+	chevronUp: 'm6 15l6-6l6 6',
 	chevronDown: 'm6 9l6 6l6-6',
 	chevronLeft: 'm15 6l-6 6l6 6',
 	chevronRight: 'm9 6l6 6l-6 6',

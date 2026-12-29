@@ -19,6 +19,10 @@ const english = {
 	editValue: 'New value',
 	/** Title when `PageSelector` asks for a page */
 	page: 'Page',
+	/** In an `OrderedList`. The first is also the title when it asks for the new place. */
+	place: 'Place',
+	moveUp: 'Move up',
+	moveDown: 'Move down',
 	previousPage: 'Previous page',
 	nextPage: 'Next page',
 	previousMonth: 'Previous month',

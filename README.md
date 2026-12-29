@@ -59,6 +59,15 @@ All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`).
 `NumberInput` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before. Point and comma both begin the decimals. An emptied
 field gets its number back, unless it is `nullable`. Give `min={0}` where there is nothing below: phones then show the keyboard with numbers only, which has no minus.
 
+`OrderedList` draws its rows from a snippet. Each has two arrows, and its place as a number that can be changed, for a long way. It moves nothing itself: `onmove(from, to)` gives two
+indexes, and the rows follow when the app changes `items`. A few quick clicks on an arrow all move the same row, although after the first one another row is under the finger.
+
+```svelte
+<OrderedList getKey={song => song.id} getLabel={song => song.title} items={songs} onmove={reorder}>
+	{#snippet children(song)}{song.title}{/snippet}
+</OrderedList>
+```
+
 In every calendar the month and the year of the title open twelve months or years. Choosing one leads to its days, `onchange` speaks only for a day. Months and years outside `min` and `max`
 can't be chosen. Escape goes back to the days first, then closes the window.
 

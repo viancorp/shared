@@ -116,7 +116,7 @@ notifications.success('All returned', {action: {label: 'Undo', onclick: undo}, d
 notifications.warn('The last one');  // stays until it is closed
 notifications.error();               // the text `error` of setTexts
 
-const {success, error} = notifications.loading();
+const {success, error} = notifications.loading();  // the text `loading` of setTexts, or loading('Saving the photo')
 save().then(() => success('Saved')).catch(error);  // the reason goes to the console, people see the text `error`
 ```
 

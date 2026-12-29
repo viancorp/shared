@@ -65,10 +65,10 @@ export const notifications = {
 	/** With a message, or with the reason a promise failed: that goes to the console, and the notification has `texts.error`. */
 	error: (messageOrReason?: unknown, options?: NotificationOptions): void => showError(++count, messageOrReason, options),
 
-	/** Stays until one of the two is called. They take the same as the calls above: `save().then(() => success('Saved')).catch(error)` */
-	loading: () => {
+	/** Stays until one of the two is called, with a message or with `texts.loading`. They take the same as the calls above: `save().then(() => success('Saved')).catch(error)` */
+	loading: (message?: string) => {
 		const id = ++count;
-		show(id, 'loading');
+		show(id, 'loading', message);
 
 		return {
 			success: (message: string, options?: NotificationOptions): void => show(id, 'success', message, options),

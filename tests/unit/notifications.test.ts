@@ -50,6 +50,13 @@ describe('notifications', () => {
 		expect(shown()).toHaveLength(1);
 	});
 
+	it('say what is loading, or the text of the app', () => {
+		notifications.loading();
+		notifications.loading('Saving the photo');
+
+		expect(shown()).toEqual([['loading', undefined], ['loading', 'Saving the photo']]);
+	});
+
 	it('turn loading into the result, in the same place', () => {
 		const {success} = notifications.loading();
 		notifications.warn('Another');

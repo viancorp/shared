@@ -11,7 +11,7 @@
 		isNumber?: boolean;
 	}
 
-	let {close, title, message, label, initialValue, confirmText, cancelText, isNumber = false}: Props = $props();
+	let {close, title, message, label, initialValue, confirmText, cancelText, isCode, isNumber = false}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
 	let text = $state(typeof initialValue === 'number' ? formatNumber(initialValue, pageLanguage()) : initialValue ?? '');
@@ -46,6 +46,7 @@
 		autocomplete="off"
 		autofocus
 		bind:value={text}
+		data-code={isCode ? '' : undefined}
 		error={isRefused && texts.invalidValue}
 		{label}
 		oninput={() => isRefused = false}

@@ -8,6 +8,8 @@
 		/** To choose from, in place of typing */
 		data?: readonly (IsNumber extends true ? number : string)[];
 		isNumber?: IsNumber;
+		/** Asks for a code: a scanner may type it. See `onScan`. */
+		isCode?: boolean;
 		onchange: (value: IsNumber extends true ? number : string) => void;
 		disabled?: boolean;
 	}
@@ -18,7 +20,7 @@
 	import {styles, takeSpacing} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 
-	let {initialValue, data, isNumber, onchange, disabled = false, class: className, style, children, ...props}: EditableTextProps<IsNumber> = $props();
+	let {initialValue, data, isNumber, isCode, onchange, disabled = false, class: className, style, children, ...props}: EditableTextProps<IsNumber> = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 
@@ -27,7 +29,7 @@
 
 		if (data?.length) return modals.select<string | number>(title, data, {initialValue});
 		if (isNumber) return modals.prompt(title, {initialValue, isNumber: true});
-		return modals.prompt(title, {initialValue}).then(text => text?.trim());
+		return modals.prompt(title, {initialValue, isCode}).then(text => text?.trim());
 	}
 
 	async function edit() {

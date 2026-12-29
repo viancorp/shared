@@ -72,6 +72,8 @@ interface QuestionOptions {
 
 export interface PromptOptions extends QuestionOptions {
 	initialValue?: string | number | null;
+	/** Asks for a code: a scanner may type it. See `onScan`. */
+	isCode?: boolean;
 }
 
 export interface SelectOptions<Value> extends QuestionOptions {

@@ -38,6 +38,7 @@ export {default as Textarea, type TextareaProps} from './fields/Textarea.svelte'
 export {default as TextInput, type TextInputProps} from './fields/TextInput.svelte';
 
 export {type Hotkey, type HotkeyOptions, hotkeys} from './keys/hotkeys.js';
+export {onScan} from './keys/scan.js';
 
 export {default as Box} from './layout/Box.svelte';
 export {Card} from './layout/card.js';

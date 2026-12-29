@@ -111,6 +111,15 @@ A window is a component that takes `close`. TypeScript knows its props and its a
 hotkeys([['F2', payAll, {inFields: true}], ['ArrowLeft', previousDay]]);  // inFields: also in a field, which tells its value first
 ```
 
+`onScan` is for a hand scanner, a keyboard that types very fast and ends with Enter:
+
+```ts
+onScan(code => openOrder(code));  // while the component starts, like hotkeys
+```
+
+With the cursor in a field of the page the code goes there. While a window is open a code is dropped and leaves nothing behind, neither in a field nor in a list, and presses no
+button. Unless a code is asked for: `isCode` in the options of `modals.prompt` and on `EditableText`, the attribute `data-code` on any other field.
+
 ## Notifications
 
 ```ts

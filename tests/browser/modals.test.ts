@@ -1,3 +1,4 @@
+import type {Locator, Page} from '@playwright/test';
 import {expect, takeLog, test} from './page.js';
 
 
@@ -92,6 +93,118 @@ test.describe('focus', () => {
 	});
 });
 
+test.describe('a window that has just opened', () => {
+	test.beforeEach(({open}) => open('/behaviour'));
+
+	/** With the keyboard, which leaves the mouse where it is. */
+	async function openQuestion(page: Page) {
+		await page.getByRole('button', {name: 'Confirm', exact: true}).press('Enter');
+		await expect(page.getByRole('dialog', {name: 'Sure?'})).toBeFocused();
+	}
+
+	async function getMiddle(target: Locator): Promise<[x: number, y: number]> {
+		const {x, y, width, height} = (await target.boundingBox())!;
+
+		return [x + width / 2, y + height / 2];
+	}
+
+	test('takes no click yet, a moment later it does', async ({page}) => {
+		await openQuestion(page);
+		await page.waitForTimeout(500);
+		const yes = await getMiddle(page.getByRole('button', {name: 'Yes'}));
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['false']);
+
+		await openQuestion(page);
+		await page.mouse.click(...yes);
+		await page.waitForTimeout(500);
+		await expect(page.getByRole('dialog')).toHaveCount(1);
+		expect(await takeLog(page)).toEqual([]);
+
+		await page.mouse.click(...yes);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['true']);
+	});
+
+	test('does not close by the second click of a double click, and keeps the cursor', async ({page}) => {
+		const note = page.getByRole('button', {name: 'Note', exact: true});
+		await note.scrollIntoViewIfNeeded();
+		await page.mouse.dblclick(...await getMiddle(note));
+		await expect(page.getByLabel('Note', {exact: true})).toBeFocused();
+
+		await page.waitForTimeout(500);
+		await expect(page.getByLabel('Note', {exact: true})).toBeFocused();
+		await expect(page.getByRole('dialog')).toHaveCount(1);
+		expect(await takeLog(page)).toEqual([]);
+	});
+
+	test('the same for one over another', async ({page}) => {
+		await page.getByRole('button', {name: 'Note', exact: true}).click();
+		await page.getByRole('button', {name: 'On top'}).dblclick();
+		await page.mouse.click(2, 300);
+
+		await page.waitForTimeout(500);
+		await expect(page.getByRole('dialog', {name: 'On top?'})).toBeVisible();
+	});
+
+	test('answers the keyboard at once', async ({page}) => {
+		await openQuestion(page);
+		await page.keyboard.press('Shift+Tab');
+		await page.keyboard.press('Enter');
+
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['true']);
+	});
+});
+
+test.describe('a long window', () => {
+	test.beforeEach(async ({page, open}) => {
+		await open('/behaviour');
+		await page.getByRole('button', {name: 'Full', exact: true}).click();
+		await expect(page.getByLabel('Name')).toBeFocused();
+	});
+
+	const getTop = async (target: Locator) => (await target.boundingBox())!.y;
+	const getBottom = async (target: Locator) => (await target.boundingBox())!.y + (await target.boundingBox())!.height;
+
+	test('the cross and what is in a WindowTop stay where they are, the titles of a table come below', async ({page}) => {
+		await page.setViewportSize({width: 1000, height: 900});
+		const cross = page.getByRole('button', {name: 'Close', exact: true});
+		await expect.poll(() => getTop(cross)).toBe(10); // it opens a little smaller
+
+		await page.getByLabel('Note 30').scrollIntoViewIfNeeded();
+		expect(await getTop(cross)).toBe(10);
+		await expect(page.getByLabel('Name')).toBeInViewport({ratio: 1});
+		expect(await getTop(page.getByRole('columnheader', {name: 'Name'}))).toBeGreaterThanOrEqual(await getBottom(page.getByLabel('Name')));
+
+		await cross.click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
+	test('Shift and Tab bring each field out of the WindowTop', async ({page}) => {
+		await page.setViewportSize({width: 1000, height: 900});
+		await page.getByLabel('Note 40').focus();
+
+		for (let row = 39; row > 0; row--) {
+			await page.keyboard.press('Shift+Tab');
+			const field = page.getByLabel(`Note ${row}`, {exact: true});
+			await expect(field).toBeFocused();
+			expect(await getTop(field)).toBeGreaterThanOrEqual(await getBottom(page.getByLabel('Name')));
+		}
+	});
+
+	test('on a short screen the WindowTop scrolls away, the cross stays', async ({page}) => {
+		await page.setViewportSize({width: 1000, height: 400});
+		await expect.poll(() => getTop(page.getByRole('alert'))).toBe(20);
+		await page.getByLabel('Note 30').scrollIntoViewIfNeeded();
+
+		await expect(page.getByLabel('Name')).not.toBeInViewport();
+		await expect(page.getByRole('button', {name: 'Close', exact: true})).toBeInViewport({ratio: 1});
+		expect(await getTop(page.getByRole('columnheader', {name: 'Name'}))).toBe(0);
+	});
+});
+
 test.describe('stacking', () => {
 	test.beforeEach(({open}) => open('/'));
 
@@ -121,6 +234,7 @@ test.describe('stacking', () => {
 		await page.mouse.up();
 		await expect(page.getByRole('dialog')).toHaveCount(1);
 
+		await page.waitForTimeout(500);
 		await page.mouse.click(2, 600);
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
@@ -260,7 +374,7 @@ test.describe('asking before closing', () => {
 		await expect(page.getByRole('dialog').getByLabel('Name')).toBeFocused();
 	});
 
-	const ways: Record<string, (page: import('@playwright/test').Page) => Promise<unknown>> = {
+	const ways: Record<string, (page: Page) => Promise<unknown>> = {
 		'the cross': page => page.getByRole('dialog').getByRole('button', {name: 'Close'}).click(),
 		'Escape': page => page.keyboard.press('Escape'),
 		'Back': page => page.evaluate(() => history.back()),

@@ -1,11 +1,12 @@
 <!-- One open window. Not exported. -->
 <script lang="ts">
-	import {setContext} from 'svelte';
+	import {onMount, setContext} from 'svelte';
 	import {prefersReducedMotion} from 'svelte/motion';
 	import {fade, scale} from 'svelte/transition';
 	import Icon from '../icons/Icon.svelte';
 	import {getTexts} from '../texts.svelte.js';
 	import {dismiss, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
+	import {setStickyTop} from './sticky-top.js';
 
 	interface Props {
 		modal: OpenModal;
@@ -20,6 +21,20 @@
 
 	setContext(WINDOW_ID, id);
 
+	/** Pixels at the top that a `WindowTop` keeps for itself */
+	let stickyTop = $state(0);
+	setStickyTop(height => stickyTop = height);
+
+	/** A double click opens a window once: until then its second click would land on whatever comes up under the mouse. */
+	const SETTLE_MS = 400;
+	let isSettled = $state(false);
+
+	onMount(() => {
+		const timer = setTimeout(() => isSettled = true, SETTLE_MS);
+
+		return () => clearTimeout(timer);
+	});
+
 	/** For contents of 360, 440, 560, 720 and 900 pixels, and the padding beside them */
 	const widths: Partial<Record<ModalSize, string>> = {xs: '400px', sm: '480px', md: '600px', lg: '760px', xl: '940px', full: 'none', auto: 'fit-content'};
 
@@ -29,12 +44,18 @@
 <!-- The keyboard has Escape. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-	class={['scrim', {centered, isFull: size === 'full'}]}
+	class={['scrim', {centered, isFull: size === 'full', isSettled}]}
 	inert={!isOnTop}
 	onclick={event => {
 		if (pressedBeside && event.target === event.currentTarget) void dismiss(id);
 	}}
-	onpointerdown={event => pressedBeside = event.target === event.currentTarget}
+	onmousedown={event => {
+		// It would take the cursor out of the field it waits in.
+		if (!isSettled) event.preventDefault();
+	}}
+	onpointerdown={event => pressedBeside = isSettled && event.target === event.currentTarget}
+	style:--ui-table-header-top="{stickyTop}px"
+	style:scroll-padding-top="{stickyTop}px"
 	transition:fade|global={{duration: 150}}
 >
 	<div
@@ -48,9 +69,11 @@
 		transition:scale|global={{duration: 150, start: prefersReducedMotion.current ? 1 : .95}}
 	>
 		{#if withCloseButton}
-			<button type="button" class="cross" aria-label={getTexts().close} onclick={() => dismiss(id)}>
-				<Icon name="close" size={20}/>
-			</button>
+			<div class="corner">
+				<button type="button" class="cross" aria-label={getTexts().close} onclick={() => dismiss(id)}>
+					<Icon name="close" size={20}/>
+				</button>
+			</div>
 		{/if}
 
 		<Content {...contentProps}/>
@@ -77,12 +100,18 @@
 		padding: 0;
 	}
 
+	/* The keyboard works at once. */
+	.scrim:not(.isSettled) .window {
+		pointer-events: none;
+	}
+
 	.window {
+		--window-padding: 16px;
 		position: relative;
 		isolation: isolate;
 		align-self: flex-start;
 		width: 100%;
-		padding: 16px 20px;
+		padding: var(--window-padding) 20px;
 		border-radius: var(--ui-radius-md);
 		outline: none;
 		background-color: var(--ui-background);
@@ -95,8 +124,8 @@
 	}
 
 	.window.isFull {
+		--window-padding: 20px;
 		min-height: 100%;
-		padding: 20px;
 		padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 		border-radius: 0;
 	}
@@ -106,15 +135,21 @@
 		box-sizing: border-box;
 	}
 
-	/* Above whatever the content puts in the corner, such as the sticky header of a table. */
+	/* Takes no room, and stays in view while the window scrolls. Above whatever the content puts there, such as the header of a table. */
+	.corner {
+		position: sticky;
+		z-index: 1000;
+		top: var(--window-padding);
+		height: 0;
+	}
+
 	.cross {
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
 		position: absolute;
-		z-index: 1000;
-		top: 10px;
-		right: 10px;
+		top: calc(10px - var(--window-padding));
+		right: -10px;
 		display: flex;
 		align-items: center;
 		justify-content: center;

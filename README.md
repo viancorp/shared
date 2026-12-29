@@ -96,6 +96,9 @@ A window is a component that takes `close`. TypeScript knows its props and its a
 - `title` names the window for screen readers. It is not shown.
 - A window takes the focus: the field with `autofocus`, its text selected, or else the window itself, never a button. A barcode scanner ends with Enter and would press it. Nothing
   behind the window can take the focus.
+- **A window that has just opened takes no clicks for 0.4 seconds**: the second click of a double click would land on whatever comes up under the mouse. The keyboard works at once.
+- The cross stays in view while a window scrolls. `WindowTop`, first in a window of the whole screen, does the same for what is in it, and the titles of a table stay below it. On a
+  screen where it would take more than a quarter of the height it scrolls away.
 - A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
 - **Back** closes the window on top, each has its own step in the history. That works with SvelteKit 3; the tests under "Back" in `tests/browser/modals.test.ts`
   are the contract: run them with each new major of kit.

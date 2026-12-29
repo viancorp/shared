@@ -143,6 +143,7 @@
 	li {
 		box-sizing: border-box;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		padding: 4px 12px 4px 4px;
 		border-left: 3px solid transparent;
@@ -163,8 +164,9 @@
 		margin-right: 12px;
 	}
 
+	/* Below the arrows where it has no room beside them */
 	.content {
-		flex: 1;
+		flex: 1 1 160px;
 		min-width: 0;
 	}
 

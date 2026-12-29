@@ -1,4 +1,4 @@
-<!-- Shape and sizes from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
+<!-- Sizes from svelteui, shape from SVG-Loaders, both MIT. See THIRD-PARTY.md. -->
 <script lang="ts" module>
 	import type {SVGAttributes} from 'svelte/elements';
 	import type {Color, Size, SpacingProps} from '../style.js';

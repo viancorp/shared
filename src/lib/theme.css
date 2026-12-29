@@ -1,6 +1,6 @@
 /*
  * All colours, sizes and radii, then the page reset. An app changes the look by setting variables again after this file.
- * Palette, sizes and reset from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
+ * Sizes from svelteui, shades from Open Color and Mantine, reset from normalize.css, all MIT. See THIRD-PARTY.md.
  */
 :root {
 	--ui-color-scheme: dark;

@@ -46,7 +46,7 @@
 	}
 
 	.notifications > div {
-		min-width: min(300px, 100%);
+		min-width: min(300px, calc(100vw - 40px));
 		pointer-events: auto;
 	}
 </style>

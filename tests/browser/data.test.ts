@@ -120,3 +120,19 @@ test('a colour with a name can be read in the browser too', async ({page, open})
 	await expect(colours.getByRole('button', {name: 'black'}).first()).toHaveCSS('color', 'rgb(255, 255, 255)');
 	await expect(colours.getByRole('button', {name: 'Tomato'}).nth(1)).toHaveCSS('background-color', 'rgba(255, 99, 71, 0.35)');
 });
+
+test('a short notification is as wide as the others', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Return', exact: true}).click();
+
+	const notification = page.locator('.notification', {hasText: 'Returned'});
+	await expect.poll(async () => (await notification.boundingBox())?.width).toBe(300);
+});
+
+test('a small window has 440 pixels for its contents', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Confirm', exact: true}).click();
+
+	const contents = page.getByRole('dialog', {name: 'Sure?'}).locator('> div');
+	await expect.poll(async () => (await contents.boundingBox())?.width).toBe(440);
+});

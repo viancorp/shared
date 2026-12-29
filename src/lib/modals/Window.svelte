@@ -20,7 +20,8 @@
 
 	setContext(WINDOW_ID, id);
 
-	const widths: Partial<Record<ModalSize, string>> = {xs: '360px', sm: '440px', md: '560px', lg: '720px', xl: '900px', full: 'none', auto: 'fit-content'};
+	/** For contents of 360, 440, 560, 720 and 900 pixels, and the padding beside them */
+	const widths: Partial<Record<ModalSize, string>> = {xs: '400px', sm: '480px', md: '600px', lg: '760px', xl: '940px', full: 'none', auto: 'fit-content'};
 
 	let pressedBeside = false;
 </script>

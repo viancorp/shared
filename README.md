@@ -105,7 +105,7 @@ A window is a component that takes `close`. TypeScript knows its props and its a
 `hotkeys` are keys that work while a component is there. It calls this while it starts, and they work only for what is on top, page or window:
 
 ```ts
-hotkeys([['F2', payAll, {inFields: true}], ['ArrowLeft', previousDay]]);  // inFields: also while the cursor is in a field
+hotkeys([['F2', payAll, {inFields: true}], ['ArrowLeft', previousDay]]);  // inFields: also in a field, which tells its value first
 ```
 
 ## Notifications

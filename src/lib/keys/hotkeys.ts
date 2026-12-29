@@ -24,8 +24,14 @@ export function matchesHotkey(keys: string, event: KeyboardEvent): boolean {
 	return modifiersMatch && (event.key.toLowerCase() === key || event.code.toLowerCase() === `key${key}`);
 }
 
-function isField(target: EventTarget | null): boolean {
+function isField(target: EventTarget | null): target is HTMLElement {
 	return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+}
+
+/** A field tells its value when the cursor leaves it. The handler must have it, or what it changes brings back the text from before. */
+function tellValue(field: HTMLElement): void {
+	field.blur();
+	field.focus({preventScroll: true});
 }
 
 /**
@@ -42,6 +48,7 @@ export function hotkeys(all: Hotkey[]): void {
 			if (!matchesHotkey(keys, event) || (isField(event.target) && !options?.inFields)) continue;
 
 			event.preventDefault();
+			if (isField(event.target)) tellValue(event.target);
 			handler(event);
 		}
 	}

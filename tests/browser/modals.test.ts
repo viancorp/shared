@@ -347,6 +347,12 @@ test('hotkeys belong to the window on top, and may work in a field', async ({pag
 	await page.keyboard.press('F2');
 	expect(await takeLog(page)).toEqual(['F2 in the window']);
 
+	// What is typed counts before the key does.
+	await page.keyboard.type('new');
+	await page.keyboard.press('F2');
+	expect(await takeLog(page)).toEqual(['note new', 'F2 in the window']);
+	await expect(page.getByLabel('Note')).toBeFocused();
+
 	await page.getByRole('button', {name: 'On top'}).click();
 	await page.keyboard.press('F2');
 	expect(await takeLog(page)).toEqual([]);

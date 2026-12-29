@@ -1,0 +1,74 @@
+<script lang="ts">
+	import {Accordion, ActionIcon, Code, EditableText, Group, Image, PageSelector, Scrollable, Table, Text, Timeline, Title} from '../lib/index.js';
+	import Example from './Example.svelte';
+	import PlusIcon from './PlusIcon.svelte';
+	import Section from './Section.svelte';
+
+	const picture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40" fill="teal"/></svg>')}`;
+
+	let page = $state(0);
+	let note = $state('Click to change');
+	let order = $state(3);
+	let size = $state('M');
+</script>
+
+<Section title="Data">
+	<Example name="Table and EditableText">
+		<Table>
+			<thead>
+				<tr><th>Text</th><th>Number</th><th>One of these</th><th>Disabled</th><th></th></tr>
+			</thead>
+			<tbody>
+				{#each ['Ada', 'Grace', 'Edith'] as name (name)}
+					<tr>
+						<td><EditableText initialValue={note} onchange={value => note = value}>{note}</EditableText></td>
+						<td><EditableText initialValue={order} isNumber onchange={value => order = value}><Code>{order}</Code></EditableText></td>
+						<td><EditableText data={['S', 'M', 'L']} initialValue={size} onchange={value => size = value}>{size}</EditableText></td>
+						<td><EditableText disabled onchange={() => undefined}>{name}</EditableText></td>
+						<td><Group noWrap position="right"><ActionIcon label="Add"><PlusIcon/></ActionIcon></Group></td>
+					</tr>
+				{/each}
+			</tbody>
+		</Table>
+	</Example>
+
+	<Example name="PageSelector">
+		<PageSelector bind:page totalPages={5}/>
+	</Example>
+
+	<Example name="Accordion">
+		<Accordion variant="filled">
+			{#snippet control()}Filled{/snippet}
+			Content
+		</Accordion>
+		<Accordion open>
+			{#snippet control()}<Title order={4} weight="bold">Open from the start</Title>{/snippet}
+			Content
+		</Accordion>
+		<Accordion>
+			{#snippet control()}<Title order={4} weight="bold">Closed</Title>{/snippet}
+			Content
+		</Accordion>
+	</Example>
+
+	<Example name="Timeline">
+		<Timeline>
+			{#each ['Brakes', 'Chain'] as title (title)}
+				<Timeline.Item {title}>
+					<Text color="dimmed" mb={5} size="sm">Ada</Text>
+					<Text size="xs">Yesterday</Text>
+				</Timeline.Item>
+			{/each}
+		</Timeline>
+	</Example>
+
+	<Example name="Scrollable">
+		<Scrollable height="80px">
+			{#each {length: 10}, line (line)}<div>Line {line + 1}</div>{/each}
+		</Scrollable>
+	</Example>
+
+	<Example name="Image">
+		<Group><Image src={picture} width={80}/><Image src={picture} style="border-radius: 3px" width="30vw"/></Group>
+	</Example>
+</Section>

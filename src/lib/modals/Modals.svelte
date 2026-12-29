@@ -1,0 +1,88 @@
+<!-- The open windows. Once, in the root layout. -->
+<script lang="ts">
+	import {handleBack} from './back-button.js';
+	import {dismiss, dismissDownTo, modals} from './modals.js';
+	import Window from './Window.svelte';
+
+	const top = $derived($modals.at(-1)?.id);
+
+	/** What had the focus before each open window */
+	let openers: {id: string, element: Element | null}[] = [];
+	let lastFocused: HTMLElement | undefined;
+
+	function getWindow(id: string | undefined): HTMLElement | null {
+		return id ? document.getElementById(id) : null;
+	}
+
+	function focusFirst(window: HTMLElement) {
+		const field = window.querySelector<HTMLElement>('[autofocus]');
+
+		(field ?? window).focus({preventScroll: true});
+		if (field instanceof HTMLInputElement) field.select();
+	}
+
+	// Into a window when it opens, back to where it was when it closes.
+	$effect(() => {
+		const ids = $modals.map(modal => modal.id);
+
+		const closed = openers.filter(opener => !ids.includes(opener.id));
+		openers = openers.filter(opener => ids.includes(opener.id));
+
+		let before = closed.length ? closed[0].element : document.activeElement;
+
+		if (closed.length) {
+			const topWindow = getWindow(ids.at(-1));
+			const canReturn = before instanceof HTMLElement && before.isConnected && (!topWindow || topWindow.contains(before));
+
+			(canReturn ? before as HTMLElement : topWindow)?.focus({preventScroll: true});
+		}
+
+		for (const id of ids.slice(openers.length)) {
+			openers.push({id, element: before});
+
+			const window = getWindow(id);
+			if (window) focusFirst(window);
+
+			before = document.activeElement;
+		}
+	});
+
+	// Nothing behind the top window can take the focus.
+	function keepFocus({target}: FocusEvent) {
+		const topWindow = getWindow(top);
+		if (!topWindow || !(target instanceof HTMLElement)) return;
+
+		if (topWindow.contains(target)) lastFocused = target;
+		else (lastFocused && topWindow.contains(lastFocused) ? lastFocused : topWindow).focus({preventScroll: true});
+	}
+
+	function keydown(event: KeyboardEvent) {
+		if (!top || event.defaultPrevented || event.isComposing) return;
+
+		if (event.key === 'Escape') void dismiss(top);
+		if (event.key === 'Tab') keepTabInside(event);
+	}
+
+	function keepTabInside(event: KeyboardEvent) {
+		const topWindow = getWindow(top);
+		if (!topWindow) return;
+
+		const stops = [...topWindow.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')]
+			.filter(element => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0);
+
+		const from = document.activeElement;
+		const isAtEnd = event.shiftKey ? from === stops[0] || from === topWindow : from === stops.at(-1);
+
+		if (stops.length && !isAtEnd) return;
+
+		event.preventDefault();
+		stops.at(event.shiftKey ? -1 : 0)?.focus();
+	}
+</script>
+
+<svelte:window onkeydown={keydown} onpopstate={() => handleBack(dismissDownTo)}/>
+<svelte:document onfocusin={keepFocus}/>
+
+{#each $modals as modal (modal.id)}
+	<Window isOnTop={modal.id === top} {modal}/>
+{/each}

@@ -1,0 +1,193 @@
+import {expect, takeLog, test} from './page.js';
+
+test.beforeEach(({open}) => open('/behaviour'));
+
+test.describe('NumberInput', () => {
+	test('says a typed number once, when the user has finished', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+
+		await discount.fill('');
+		await discount.pressSequentially('35');
+		await expect(discount).toBeFocused();
+		await expect(discount).toHaveValue('35');
+		expect(await takeLog(page)).toEqual([]);
+
+		await discount.press('Tab');
+		expect(await takeLog(page)).toEqual(['discount 35']);
+	});
+
+	test('takes Enter, and says nothing again on leaving', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+
+		await discount.fill('20');
+		await discount.press('Enter');
+		await discount.blur();
+
+		expect(await takeLog(page)).toEqual(['discount 20']);
+	});
+
+	test('says nothing if the number is as before', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+
+		await discount.focus();
+		await discount.blur();
+		await discount.fill('10');
+		await discount.blur();
+
+		expect(await takeLog(page)).toEqual([]);
+	});
+
+	test('keeps to its limits and rounds', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+		await discount.fill('150');
+		await discount.blur();
+		await expect(discount).toHaveValue('100');
+
+		const rate = page.getByLabel('Rate');
+		await rate.fill('0,456');
+		await rate.blur();
+		await expect(rate).toHaveValue('0.46');
+
+		expect(await takeLog(page)).toEqual(['discount 100', 'rate 0.46']);
+	});
+
+	test('puts back the number if it is emptied or no number', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+
+		for (const text of ['', 'abc']) {
+			await discount.fill(text);
+			await discount.blur();
+			await expect(discount).toHaveValue('10');
+		}
+
+		expect(await takeLog(page)).toEqual([]);
+	});
+
+	test('steps with the arrows and the keys, once per press however long', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+		const field = discount.locator('..');
+
+		await field.locator('button').first().click({delay: 800});
+		expect(await takeLog(page)).toEqual(['discount 15']);
+
+		await field.locator('button').last().click();
+		await discount.focus();
+		await page.keyboard.down('ArrowDown');
+		await page.keyboard.down('ArrowDown');
+		await page.keyboard.up('ArrowDown');
+		expect(await takeLog(page)).toEqual(['discount 10', 'discount 5']);
+
+		await page.getByLabel('Rate').press('ArrowUp');
+		expect(await takeLog(page)).toEqual(['rate 0.3']);
+	});
+
+	test('steps from what is typed', async ({page}) => {
+		const discount = page.getByLabel('Discount');
+
+		await discount.fill('40');
+		await discount.press('ArrowUp');
+		await expect(discount).toHaveValue('45');
+		expect(await takeLog(page)).toEqual(['discount 45']);
+	});
+
+	test('works with bind:value', async ({page}) => {
+		await page.getByLabel('Year', {exact: true}).fill('2027');
+		await expect(page.getByLabel('Year is')).toHaveText('2026');
+
+		await page.getByLabel('Year', {exact: true}).blur();
+		await expect(page.getByLabel('Year is')).toHaveText('2027');
+	});
+
+	test('does not change when it is read only', async ({page}) => {
+		await page.getByLabel('Read only').press('ArrowUp');
+		await expect(page.getByLabel('Read only')).toHaveValue('5');
+		await expect(page.getByLabel('Read only').locator('..').locator('button')).toHaveCount(0);
+	});
+
+	test('with buttons on the sides stops at the limits', async ({page, open}) => {
+		await open('/');
+
+		const field = page.getByRole('group', {name: 'NumberInput'}).getByRole('spinbutton').nth(4);
+		const more = page.getByRole('group', {name: 'NumberInput'}).getByRole('button', {name: 'More'}).first();
+
+		for (let i = 0; i < 6; i++) await more.click();
+		await expect(field).toHaveValue('4');
+	});
+});
+
+test.describe('NativeSelect', () => {
+	test('goes back to its value if the choice is refused', async ({page}) => {
+		const status = page.getByLabel('Status');
+
+		await status.selectOption('busy');
+		await expect(status).toHaveValue('free');
+		await page.getByRole('dialog').getByRole('button', {name: 'No'}).click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(status).toHaveValue('free');
+
+		await status.selectOption('busy');
+		await page.getByRole('dialog').getByRole('button', {name: 'Yes'}).click();
+		await expect(status).toHaveValue('busy');
+	});
+
+	test('shows its value before and after the options have it', async ({page}) => {
+		const status = page.getByLabel('Status');
+		const shown = () => status.evaluate((select: HTMLSelectElement) => select.selectedOptions[0].textContent);
+
+		await page.getByRole('button', {name: 'Away'}).click();
+		await expect.poll(shown).toBe('away');
+
+		await page.getByRole('button', {name: 'More options'}).click();
+		await expect.poll(shown).toBe('away');
+		await expect(status.locator('option')).toHaveCount(3);
+	});
+});
+
+test.describe('Checkbox and Switch', () => {
+	test('write only when they are clicked, and once', async ({page}) => {
+		expect(await takeLog(page)).toEqual([]);
+
+		await page.getByLabel('Insured', {exact: true}).check();
+		await expect(page.getByLabel('Insured too')).toBeChecked();
+		expect(await takeLog(page)).toEqual(['write 1: true']);
+
+		await page.getByLabel('Insured too').press('Space');
+		await expect(page.getByLabel('Insured', {exact: true})).not.toBeChecked();
+		expect(await takeLog(page)).toEqual(['write 2: false']);
+	});
+
+	test('stay as they are if the click is refused', async ({page}) => {
+		await page.getByText('Never', {exact: true}).click();
+
+		await expect(page.getByLabel('Never')).not.toBeChecked();
+		expect(await takeLog(page)).toEqual(['refused']);
+	});
+});
+
+test('RadioGroup, SegmentedControl and ChipGroup follow the keyboard and each other', async ({page, open}) => {
+	await open('/');
+
+	const choices = page.getByRole('group', {name: 'RadioGroup and ChipGroup'});
+	const radios = choices.getByRole('radiogroup', {name: 'One of these'});
+
+	await radios.getByLabel('Today').focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(radios.getByLabel('Tomorrow')).toBeChecked();
+	await expect(page.getByRole('group', {name: 'SegmentedControl'}).getByRole('button', {name: 'Tomorrow'}).first()).toHaveAttribute('aria-pressed', 'true');
+
+	const chips = choices.getByRole('group', {name: 'Any of these'});
+	await chips.getByLabel('Code 39').press('Space');
+	await expect(chips.getByLabel('Code 39')).toBeChecked();
+	await expect(chips.getByLabel('QR code')).toBeChecked();
+});
+
+test('PasswordInput shows and hides what is typed', async ({page, open}) => {
+	await open('/');
+
+	const password = page.getByLabel('PasswordInput');
+	await expect(password).toHaveAttribute('type', 'password');
+
+	await page.getByRole('button', {name: 'Show password'}).click();
+	await expect(password).toHaveAttribute('type', 'text');
+	await expect(password).toHaveValue('secret');
+});

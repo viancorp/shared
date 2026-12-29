@@ -3,7 +3,8 @@
  * Palette, sizes and reset from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
  */
 :root {
-	color-scheme: dark;
+	--ui-color-scheme: dark;
+	color-scheme: var(--ui-color-scheme);
 
 	/* What things are for. Start here to give an app its own look. */
 	--ui-background: var(--ui-dark-7);
@@ -14,14 +15,24 @@
 	--ui-text: var(--ui-dark-0);
 	--ui-text-strong: #fff;
 	--ui-text-dimmed: var(--ui-dark-2);
+	--ui-text-faint: var(--ui-dark-3);
 	--ui-field: var(--ui-dark-8);
 	--ui-field-border: var(--ui-dark-5);
 	--ui-placeholder: var(--ui-gray-5);
-	--ui-focus: var(--ui-accent-6);
+	--ui-field-focus: var(--ui-accent-fill);
+	--ui-focus: var(--ui-accent-solid);
 	--ui-error: var(--ui-red-6);
 	--ui-disabled: var(--ui-dark-4);
 	--ui-disabled-text: var(--ui-dark-6);
+	--ui-divider: var(--ui-gray-4);
+	--ui-tooltip: var(--ui-gray-3);
+	--ui-tooltip-text: var(--ui-dark-9);
+	--ui-knob: #fff; /* of a switch */
+	--ui-radio-dot: #fff;
+	--ui-overlay: #fff;
 	--ui-scrim: rgb(0 0 0 / .6);
+	--ui-shadow: 0 4px 20px rgb(0 0 0 / .4);
+	--ui-answer-no: var(--ui-gray-7);
 	--ui-scrollbar: #777;
 	--ui-scrollbar-track: rgb(255 255 255 / .06);
 
@@ -32,18 +43,57 @@
 	--ui-table-header: sticky; /* or static, to let it scroll away */
 	--ui-day-marked: rgb(255 212 59 / .4);
 
-	/* The colour of whatever has no colour of its own: buttons, links to a field, the chosen day. */
-	--ui-accent-0: var(--ui-blue-0);
-	--ui-accent-1: var(--ui-blue-1);
-	--ui-accent-2: var(--ui-blue-2);
-	--ui-accent-3: var(--ui-blue-3);
-	--ui-accent-4: var(--ui-blue-4);
-	--ui-accent-5: var(--ui-blue-5);
-	--ui-accent-6: var(--ui-blue-6);
-	--ui-accent-7: var(--ui-blue-7);
-	--ui-accent-8: var(--ui-blue-8);
-	--ui-accent-9: var(--ui-blue-9);
+	/*
+	 * How each colour is used. A theme sets these again, not the shades.
+	 *   fill, fill-hover   background of a filled button or badge, and under the mouse
+	 *   on                 text on it
+	 *   tint, tint-hover   see-through background of the light kind
+	 *   ink                text in that colour, on the page or on the tint
+	 *   line               borders and rules
+	 *   solid              small things: a tick, a spinner, the edge of a notification
+	 */
+	--ui-on-color: #fff;
+	--ui-dark-fill: var(--ui-dark-8); --ui-dark-fill-hover: var(--ui-dark-7); --ui-dark-on: var(--ui-on-color); --ui-dark-ink: var(--ui-dark-0); --ui-dark-line: var(--ui-dark-4); --ui-dark-solid: var(--ui-dark-6);
+	--ui-dark-tint: rgb(20 21 23 / .35); --ui-dark-tint-hover: rgb(26 27 30 / .45);
+	--ui-gray-fill: var(--ui-gray-8); --ui-gray-fill-hover: var(--ui-gray-7); --ui-gray-on: var(--ui-on-color); --ui-gray-ink: var(--ui-gray-2); --ui-gray-line: var(--ui-gray-4); --ui-gray-solid: var(--ui-gray-6);
+	--ui-gray-tint: rgb(52 58 64 / .35); --ui-gray-tint-hover: rgb(73 80 87 / .45);
+	--ui-red-fill: var(--ui-red-8); --ui-red-fill-hover: var(--ui-red-7); --ui-red-on: var(--ui-on-color); --ui-red-ink: var(--ui-red-2); --ui-red-line: var(--ui-red-4); --ui-red-solid: var(--ui-red-6);
+	--ui-red-tint: rgb(224 49 49 / .35); --ui-red-tint-hover: rgb(240 62 62 / .45);
+	--ui-pink-fill: var(--ui-pink-8); --ui-pink-fill-hover: var(--ui-pink-7); --ui-pink-on: var(--ui-on-color); --ui-pink-ink: var(--ui-pink-2); --ui-pink-line: var(--ui-pink-4); --ui-pink-solid: var(--ui-pink-6);
+	--ui-pink-tint: rgb(194 37 92 / .35); --ui-pink-tint-hover: rgb(214 51 108 / .45);
+	--ui-grape-fill: var(--ui-grape-8); --ui-grape-fill-hover: var(--ui-grape-7); --ui-grape-on: var(--ui-on-color); --ui-grape-ink: var(--ui-grape-2); --ui-grape-line: var(--ui-grape-4); --ui-grape-solid: var(--ui-grape-6);
+	--ui-grape-tint: rgb(156 54 181 / .35); --ui-grape-tint-hover: rgb(174 62 201 / .45);
+	--ui-violet-fill: var(--ui-violet-8); --ui-violet-fill-hover: var(--ui-violet-7); --ui-violet-on: var(--ui-on-color); --ui-violet-ink: var(--ui-violet-2); --ui-violet-line: var(--ui-violet-4); --ui-violet-solid: var(--ui-violet-6);
+	--ui-violet-tint: rgb(103 65 217 / .35); --ui-violet-tint-hover: rgb(112 72 232 / .45);
+	--ui-indigo-fill: var(--ui-indigo-8); --ui-indigo-fill-hover: var(--ui-indigo-7); --ui-indigo-on: var(--ui-on-color); --ui-indigo-ink: var(--ui-indigo-2); --ui-indigo-line: var(--ui-indigo-4); --ui-indigo-solid: var(--ui-indigo-6);
+	--ui-indigo-tint: rgb(59 91 219 / .35); --ui-indigo-tint-hover: rgb(66 99 235 / .45);
+	--ui-blue-fill: var(--ui-blue-8); --ui-blue-fill-hover: var(--ui-blue-7); --ui-blue-on: var(--ui-on-color); --ui-blue-ink: var(--ui-blue-2); --ui-blue-line: var(--ui-blue-4); --ui-blue-solid: var(--ui-blue-6);
+	--ui-blue-tint: rgb(25 113 194 / .35); --ui-blue-tint-hover: rgb(28 126 214 / .45);
+	--ui-cyan-fill: var(--ui-cyan-8); --ui-cyan-fill-hover: var(--ui-cyan-7); --ui-cyan-on: var(--ui-on-color); --ui-cyan-ink: var(--ui-cyan-2); --ui-cyan-line: var(--ui-cyan-4); --ui-cyan-solid: var(--ui-cyan-6);
+	--ui-cyan-tint: rgb(12 133 153 / .35); --ui-cyan-tint-hover: rgb(16 152 173 / .45);
+	--ui-teal-fill: var(--ui-teal-8); --ui-teal-fill-hover: var(--ui-teal-7); --ui-teal-on: var(--ui-on-color); --ui-teal-ink: var(--ui-teal-2); --ui-teal-line: var(--ui-teal-4); --ui-teal-solid: var(--ui-teal-6);
+	--ui-teal-tint: rgb(9 146 104 / .35); --ui-teal-tint-hover: rgb(12 166 120 / .45);
+	--ui-green-fill: var(--ui-green-8); --ui-green-fill-hover: var(--ui-green-7); --ui-green-on: var(--ui-on-color); --ui-green-ink: var(--ui-green-2); --ui-green-line: var(--ui-green-4); --ui-green-solid: var(--ui-green-6);
+	--ui-green-tint: rgb(47 158 68 / .35); --ui-green-tint-hover: rgb(55 178 77 / .45);
+	--ui-lime-fill: var(--ui-lime-8); --ui-lime-fill-hover: var(--ui-lime-7); --ui-lime-on: var(--ui-on-color); --ui-lime-ink: var(--ui-lime-2); --ui-lime-line: var(--ui-lime-4); --ui-lime-solid: var(--ui-lime-6);
+	--ui-lime-tint: rgb(102 168 15 / .35); --ui-lime-tint-hover: rgb(116 184 22 / .45);
+	--ui-yellow-fill: var(--ui-yellow-8); --ui-yellow-fill-hover: var(--ui-yellow-7); --ui-yellow-on: var(--ui-on-color); --ui-yellow-ink: var(--ui-yellow-2); --ui-yellow-line: var(--ui-yellow-4); --ui-yellow-solid: var(--ui-yellow-6);
+	--ui-yellow-tint: rgb(240 140 0 / .35); --ui-yellow-tint-hover: rgb(245 159 0 / .45);
+	--ui-orange-fill: var(--ui-orange-8); --ui-orange-fill-hover: var(--ui-orange-7); --ui-orange-on: var(--ui-on-color); --ui-orange-ink: var(--ui-orange-2); --ui-orange-line: var(--ui-orange-4); --ui-orange-solid: var(--ui-orange-6);
+	--ui-orange-tint: rgb(232 89 12 / .35); --ui-orange-tint-hover: rgb(247 103 7 / .45);
+
+	/* The colour of whatever has none of its own: buttons, the focus, the chosen day. */
+	--ui-accent-fill: var(--ui-blue-fill);
+	--ui-accent-fill-hover: var(--ui-blue-fill-hover);
+	--ui-accent-on: var(--ui-blue-on);
+	--ui-accent-ink: var(--ui-blue-ink);
+	--ui-accent-line: var(--ui-blue-line);
+	--ui-accent-solid: var(--ui-blue-solid);
 	--ui-accent-tint: var(--ui-blue-tint);
+	--ui-accent-tint-hover: var(--ui-blue-tint-hover);
+
+	/* 1 in a light theme. Colours from outside the palette are made readable for it. */
+	--ui-light: 0;
 
 	--ui-font: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji;
 	--ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
@@ -76,12 +126,13 @@
 	/* Set this to the height of a bar at the bottom of the screen: notifications stay above it. */
 	--ui-bottom-bar: 0px;
 
-	/* A tooltip in a window is above that window anyway. */
+	/* Below a window. In a window they are above it anyway. */
+	--ui-z-overlay: 120;
 	--ui-z-tooltip: 150;
 	--ui-z-modal: 200;
 	--ui-z-notification: 1000;
 
-	/* Shades 0 (light) to 9 (dark). The tint is shade 8 at 35%, for light backgrounds. */
+	/* Shades 0 (light) to 9 (dark) */
 	--ui-dark-0: #c1c2c5;
 	--ui-dark-1: #a6a7ab;
 	--ui-dark-2: #909296;
@@ -92,7 +143,6 @@
 	--ui-dark-7: #1a1b1e;
 	--ui-dark-8: #141517;
 	--ui-dark-9: #101113;
-	--ui-dark-tint: rgb(20 21 23 / .35);
 
 	--ui-gray-0: #f8f9fa;
 	--ui-gray-1: #f1f3f5;
@@ -104,7 +154,6 @@
 	--ui-gray-7: #495057;
 	--ui-gray-8: #343a40;
 	--ui-gray-9: #212529;
-	--ui-gray-tint: rgb(52 58 64 / .35);
 
 	--ui-red-0: #fff5f5;
 	--ui-red-1: #ffe3e3;
@@ -116,7 +165,6 @@
 	--ui-red-7: #f03e3e;
 	--ui-red-8: #e03131;
 	--ui-red-9: #c92a2a;
-	--ui-red-tint: rgb(224 49 49 / .35);
 
 	--ui-pink-0: #fff0f6;
 	--ui-pink-1: #ffdeeb;
@@ -128,7 +176,6 @@
 	--ui-pink-7: #d6336c;
 	--ui-pink-8: #c2255c;
 	--ui-pink-9: #a61e4d;
-	--ui-pink-tint: rgb(194 37 92 / .35);
 
 	--ui-grape-0: #f8f0fc;
 	--ui-grape-1: #f3d9fa;
@@ -140,7 +187,6 @@
 	--ui-grape-7: #ae3ec9;
 	--ui-grape-8: #9c36b5;
 	--ui-grape-9: #862e9c;
-	--ui-grape-tint: rgb(156 54 181 / .35);
 
 	--ui-violet-0: #f3f0ff;
 	--ui-violet-1: #e5dbff;
@@ -152,7 +198,6 @@
 	--ui-violet-7: #7048e8;
 	--ui-violet-8: #6741d9;
 	--ui-violet-9: #5f3dc4;
-	--ui-violet-tint: rgb(103 65 217 / .35);
 
 	--ui-indigo-0: #edf2ff;
 	--ui-indigo-1: #dbe4ff;
@@ -164,7 +209,6 @@
 	--ui-indigo-7: #4263eb;
 	--ui-indigo-8: #3b5bdb;
 	--ui-indigo-9: #364fc7;
-	--ui-indigo-tint: rgb(59 91 219 / .35);
 
 	--ui-blue-0: #e7f5ff;
 	--ui-blue-1: #d0ebff;
@@ -176,7 +220,6 @@
 	--ui-blue-7: #1c7ed6;
 	--ui-blue-8: #1971c2;
 	--ui-blue-9: #1864ab;
-	--ui-blue-tint: rgb(25 113 194 / .35);
 
 	--ui-cyan-0: #e3fafc;
 	--ui-cyan-1: #c5f6fa;
@@ -188,7 +231,6 @@
 	--ui-cyan-7: #1098ad;
 	--ui-cyan-8: #0c8599;
 	--ui-cyan-9: #0b7285;
-	--ui-cyan-tint: rgb(12 133 153 / .35);
 
 	--ui-teal-0: #e6fcf5;
 	--ui-teal-1: #c3fae8;
@@ -200,7 +242,6 @@
 	--ui-teal-7: #0ca678;
 	--ui-teal-8: #099268;
 	--ui-teal-9: #087f5b;
-	--ui-teal-tint: rgb(9 146 104 / .35);
 
 	--ui-green-0: #ebfbee;
 	--ui-green-1: #d3f9d8;
@@ -212,7 +253,6 @@
 	--ui-green-7: #37b24d;
 	--ui-green-8: #2f9e44;
 	--ui-green-9: #2b8a3e;
-	--ui-green-tint: rgb(47 158 68 / .35);
 
 	--ui-lime-0: #f4fce3;
 	--ui-lime-1: #e9fac8;
@@ -224,7 +264,6 @@
 	--ui-lime-7: #74b816;
 	--ui-lime-8: #66a80f;
 	--ui-lime-9: #5c940d;
-	--ui-lime-tint: rgb(102 168 15 / .35);
 
 	--ui-yellow-0: #fff9db;
 	--ui-yellow-1: #fff3bf;
@@ -236,7 +275,6 @@
 	--ui-yellow-7: #f59f00;
 	--ui-yellow-8: #f08c00;
 	--ui-yellow-9: #e67700;
-	--ui-yellow-tint: rgb(240 140 0 / .35);
 
 	--ui-orange-0: #fff4e6;
 	--ui-orange-1: #ffe8cc;
@@ -248,7 +286,6 @@
 	--ui-orange-7: #f76707;
 	--ui-orange-8: #e8590c;
 	--ui-orange-9: #d9480f;
-	--ui-orange-tint: rgb(232 89 12 / .35);
 }
 
 html {

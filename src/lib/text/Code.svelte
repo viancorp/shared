@@ -1,12 +1,16 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLAttributes} from 'svelte/elements';
-	import {type Color, styles, variantColors} from '../style.js';
+	import type {Color} from '../style.js';
 
-	interface Props extends HTMLAttributes<HTMLElement> {
+	export interface CodeProps extends HTMLAttributes<HTMLElement> {
 		color?: Color;
 	}
+</script>
 
-	let {color = 'gray', class: className, style, children, ...rest}: Props = $props();
+<script lang="ts">
+	import {styles, variantColors} from '../style.js';
+
+	let {color = 'gray', class: className, style, children, ...rest}: CodeProps = $props();
 </script>
 
 <code {...rest} class={['code', {dark: color === 'dark'}, className]} style={styles(variantColors(color), style)}>

@@ -2,7 +2,7 @@
 <script lang="ts">
 	import FullWindow from '../../example/FullWindow.svelte';
 	import {
-		Button, Checkbox, DatePicker, hotkey, modals, NativeSelect, notifications, NumberInput, Stack, Switch, TextInput,
+		Button, Checkbox, ChipGroup, DatePicker, hotkeys, modals, NativeSelect, notifications, NumberInput, RadioGroup, Stack, Switch, TextInput,
 	} from '../../lib/index.js';
 	import NoteWindow from './NoteWindow.svelte';
 
@@ -14,6 +14,7 @@
 	let options = $state(['free', 'busy']);
 	let insured = $state<boolean | undefined>();
 	let writes = 0;
+	let loading = $state(false);
 	let day = $state(new Date(2026, 11, 17, 9));
 
 	const note = (text: unknown) => log.push(String(text));
@@ -30,6 +31,12 @@
 		},
 	};
 
+	hotkeys([
+		['F2', () => note('F2 on the page'), {inFields: true}],
+		['F4', () => note('F4 on the page')],
+		['ctrl+k', () => note('ctrl+k')],
+	]);
+
 	async function askStatus(next: string | null | undefined) {
 		if (await modals.confirm(`Change to ${next}?`)) status = next ?? '';
 	}
@@ -39,7 +46,7 @@
 
 		note(`scan ${event.currentTarget.value}`);
 		event.currentTarget.value = '';
-		void modals.alert('Not found', '', 'red');
+		void modals.alert('Not found', {color: 'red'});
 	}
 
 	// A field that wants the cursor back all the time, like a box for a scanner
@@ -48,12 +55,6 @@
 		setTimeout(() => field.focus(), 50);
 	}
 </script>
-
-<div {@attach hotkey([
-	['F2', () => note('F2 on the page'), {inFields: true}],
-	['F4', () => note('F4 on the page')],
-	['ctrl+k', () => note('ctrl+k')],
-])}></div>
 
 <Stack m="md">
 	<ol aria-label="Log">{#each log as line, index (index)}<li>{line}</li>{/each}</ol>
@@ -79,8 +80,8 @@
 	<Switch bind:checked={record.insured} label="Insured too"/>
 
 	<DatePicker label="Pick" onchange={date => {
-		note(`day ${date?.toDateString()}`);
-		if (date) day = date;
+		note(`day ${date.toDateString()}`);
+		day = date;
 	}} value={day}/>
 
 	<TextInput label="Scan" onkeydown={scan}/>
@@ -100,13 +101,13 @@
 	>
 		Ask the camera
 	</Button>
-	<Button onclick={() => modals.confirm('Sure?', '', true).then(note)}>Confirm</Button>
-	<Button onclick={() => modals.full(NoteWindow, {onnote: note}).onClose.then(() => note('closed'))}>Note</Button>
-	<Button onclick={() => modals.full(FullWindow).onClose.then(answer => note(`full ${answer}`))}>Full</Button>
+	<Button onclick={() => modals.confirm('Sure?', {danger: true}).then(note)}>Confirm</Button>
+	<Button onclick={() => modals.full(NoteWindow, {onnote: note}, {title: 'A window'}).onClose.then(() => note('closed'))}>Note</Button>
+	<Button onclick={() => modals.full(FullWindow, {}, {title: 'Whole screen'}).onClose.then(answer => note(`full ${answer}`))}>Full</Button>
 	<Button
 		onclick={async () => {
 			const {goto} = await import('$app/navigation');
-			const modal = modals.open(NoteWindow, {onnote: note});
+			const modal = modals.open(NoteWindow, {onnote: note}, {title: 'A window'});
 			await new Promise(resolve => setTimeout(resolve, 300));
 			modal.close();
 			await goto('/other');
@@ -114,7 +115,39 @@
 	>
 		Close and go
 	</Button>
-	<Button onclick={() => notifications.success('Returned', {label: 'Undo', onclick: () => note('undone')})}>Return</Button>
+	<Button onclick={() => notifications.success('Returned', {action: {label: 'Undo', onclick: () => note('undone')}})}>Return</Button>
+	<NumberInput label="Deposit" locale="it" nullable onchange={value => note(`deposit ${value}`)} precision={2} value={12.5}/>
+	<NativeSelect data={[1, 2, 2, 3]} label="Floor" onchange={value => note(`floor ${typeof value} ${value}`)} value={2}/>
+	<RadioGroup bind:value={() => 'a', next => note(`radio ${next}`)} items={[{value: 'a', label: 'Radio A'}, {value: 'b', label: 'Radio B'}]} label="Fixed" id="fixed"/>
+	<ChipGroup items={[{value: 1, label: 'Chip 1'}, {value: 2, label: 'Chip 2'}, {value: 2, label: 'Chip 2 again'}]} onchange={value => note(`chips ${JSON.stringify(value)}`)}/>
+	<Button onclick={() => modals.prompt('Number', {isNumber: true}).then(note)}>Ask a number</Button>
+	<Button
+		onclick={async () => {
+			const {goto} = await import('$app/navigation');
+			modals.open(NoteWindow, {onnote: note}, {title: 'First'}).onClose.then(() => note('first closed'));
+			modals.open(NoteWindow, {onnote: note}, {title: 'Second'}).onClose.then(() => note('second closed'));
+			await goto('/other');
+		}}
+	>
+		Open and go
+	</Button>
+	<Button
+		onclick={() => {
+			modals.open(NoteWindow, {onnote: note}, {title: 'First'}).onClose.then(() => note('first closed'));
+			modals.open(NoteWindow, {onnote: note}, {title: 'Second'}).onClose.then(() => note('second closed'));
+			setTimeout(modals.closeAll, 300);
+		}}
+	>
+		Close all
+	</Button>
+	<form onsubmit={event => {
+		event.preventDefault();
+		note('sent');
+	}}>
+		<TextInput label="In a form"/>
+		<Button {loading} type="submit">Send</Button>
+	</form>
+	<Button onclick={() => loading = !loading}>Toggle loading</Button>
 	<Button loading onclick={() => note('pressed')}>Busy</Button>
 	<TextInput label="Greedy" onblur={refocus}/>
 </Stack>

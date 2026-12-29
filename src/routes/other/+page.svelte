@@ -5,5 +5,5 @@
 </script>
 
 <Center mt="40vh">
-	<Button onclick={() => modals.open(SmallWindow, {level: 1}, {size: 'sm'})}>Other page</Button>
+	<Button onclick={() => modals.open(SmallWindow, {level: 1}, {title: 'Window 1', size: 'sm'})}>Other page</Button>
 </Center>

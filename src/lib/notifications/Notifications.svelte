@@ -24,7 +24,7 @@
 				loading={item.status === 'loading'}
 				onclose={item.status === 'loading' ? undefined : () => notifications.close(item.id)}
 				role={item.status === 'error' || item.status === 'warn' ? 'alert' : 'status'}
-				title={item.message || getTexts().loading}
+				title={item.message ?? (item.status === 'loading' ? getTexts().loading : getTexts().error)}
 			/>
 		</div>
 	{/each}

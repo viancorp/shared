@@ -1,21 +1,33 @@
 <!-- Covers the parent, which must be positioned, while it can't be used. -->
-<script lang="ts">
-	import type {HTMLAttributes} from 'svelte/elements';
-	import {type Color, shade, styles} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Color} from '../style.js';
 
-	interface Props extends HTMLAttributes<HTMLDivElement> {
+	export interface OverlayProps extends Omit<BoxProps, 'color' | 'children'> {
 		color?: Color;
 		opacity?: number;
+		/** Above the page and below windows, if not given */
 		zIndex?: number;
 	}
+</script>
 
-	let {color = '#fff', opacity = .6, zIndex = 200, class: className, style, ...rest}: Props = $props();
+<script lang="ts">
+	import {styles, takeSpacing, tone} from '../style.js';
+
+	let {color, opacity = .6, zIndex, class: className, style, ...props}: OverlayProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
 <div
 	{...rest}
 	class={['overlay', className]}
-	style={styles(`background-color:${shade(color, 6)}`, `opacity:${opacity}`, `z-index:${zIndex}`, style)}
+	style={styles(
+		`background-color:${color ? tone(color, 'solid') : 'var(--ui-overlay)'}`,
+		`opacity:${opacity}`,
+		`z-index:${zIndex ?? 'var(--ui-z-overlay)'}`,
+		spacing,
+		style,
+	)}
 ></div>
 
 <style>

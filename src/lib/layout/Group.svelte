@@ -1,7 +1,7 @@
-<script lang="ts">
-	import {type BoxProps, type Length, length, styles, takeSpacing} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Length} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface GroupProps extends BoxProps {
 		position?: 'left' | 'center' | 'right' | 'apart';
 		align?: string;
 		spacing?: Length;
@@ -9,11 +9,15 @@
 		grow?: boolean;
 		noWrap?: boolean;
 	}
+</script>
+
+<script lang="ts">
+	import {length, styles, takeSpacing} from '../style.js';
 
 	let {
 		position = 'left', align = 'center', spacing = 'md', grow = false, noWrap = false,
 		class: className, style, children, ...props
-	}: Props = $props();
+	}: GroupProps = $props();
 
 	const box = $derived(takeSpacing(props));
 </script>

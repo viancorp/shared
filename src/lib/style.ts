@@ -1,4 +1,5 @@
 import type {HTMLAttributes} from 'svelte/elements';
+import {tonesOf, type Tones} from './colour.js';
 
 /** The scale used for sizes, spaces, radii and text. Its values are in theme.css. */
 export type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -12,7 +13,7 @@ const palette = [
 	'accent', 'dark', 'gray', 'red', 'pink', 'grape', 'violet', 'indigo', 'blue', 'cyan', 'teal', 'green', 'lime', 'yellow', 'orange',
 ] as const;
 
-/** A name from the palette, or any CSS colour. */
+/** A name from the palette, or any CSS colour but `var()`, whose value can't be known. */
 export type Color = (typeof palette)[number] | (string & {});
 
 function isPalette(color: Color): boolean {
@@ -29,16 +30,9 @@ export function length(value: Length, scale: 'space' | 'radius' | 'font-size' = 
 	return isSize(value) ? `var(--ui-${scale}-${value})` : value;
 }
 
-/** A shade of a palette colour, 0 (light) to 9 (dark). A colour from outside the palette has only one. */
-export function shade(color: Color, number: number): string {
-	return isPalette(color) ? `var(--ui-${color}-${number})` : color;
-}
-
-/** A see-through background in that colour. */
-export function tint(color: Color): string {
-	if (isPalette(color)) return `var(--ui-${color}-tint)`;
-
-	return /^#[\da-f]{6}$/i.test(color) ? color + '59' : color;
+/** A colour for one of its uses. theme.css lists them. */
+export function tone(color: Color, use: keyof Tones): string {
+	return isPalette(color) ? `var(--ui-${color}-${use})` : tonesOf(color)[use];
 }
 
 /** Joins declarations for a style attribute, without the empty ones. */
@@ -46,15 +40,11 @@ export function styles(...declarations: (string | false | null | undefined)[]): 
 	return declarations.filter(Boolean).join(';');
 }
 
-/** The colours a component with variants is drawn with. The shades are those of a dark page. */
+/** Everything a component with variants is drawn with. */
 export function variantColors(color: Color): string {
-	return styles(
-		`--fill:${shade(color, 8)}`,
-		`--fill-hover:${shade(color, 7)}`,
-		`--tint:${tint(color)}`,
-		`--line:${shade(color, 4)}`,
-		`--ink:${shade(color, color === 'dark' ? 0 : 2)}`,
-	);
+	const uses: (keyof Tones)[] = ['fill', 'fill-hover', 'on', 'tint', 'tint-hover', 'line', 'ink'];
+
+	return styles(...uses.map(use => `--${use}:${tone(color, use)}`));
 }
 
 export interface SpacingProps {

@@ -34,7 +34,7 @@
 	<Example name="Card, with border, with a section to the edges, Paper">
 		<Card>Card</Card>
 		<Card p="xs" withBorder>Card withBorder</Card>
-		<Card><Card.Section><div style="height: 40px; background-color: var(--ui-accent-8)"></div></Card.Section><Text mt="md">Card.Section above</Text></Card>
+		<Card><Card.Section><div style="height: 40px; background-color: var(--ui-accent-fill)"></div></Card.Section><Text mt="md">Card.Section above</Text></Card>
 		<Paper withBorder>Paper</Paper>
 	</Example>
 

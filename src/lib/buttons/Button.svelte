@@ -1,11 +1,10 @@
 <!-- Sizes, padding and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
+<script lang="ts" module>
 	import type {Snippet} from 'svelte';
 	import type {HTMLButtonAttributes} from 'svelte/elements';
-	import Loader from '../feedback/Loader.svelte';
-	import {type Color, isSize, type Length, length, type Size, type SpacingProps, styles, takeSpacing, variantColors} from '../style.js';
+	import type {Color, Length, Size, SpacingProps} from '../style.js';
 
-	interface Props extends Omit<HTMLButtonAttributes, 'color'>, SpacingProps {
+	export interface ButtonProps extends Omit<HTMLButtonAttributes, 'color'>, SpacingProps {
 		variant?: 'filled' | 'light' | 'subtle' | 'outline';
 		color?: Color;
 		/** A size, or the height in pixels */
@@ -14,26 +13,35 @@
 		compact?: boolean;
 		uppercase?: boolean;
 		fullSize?: boolean;
-		/** Shows that it is busy, and can't be pressed */
+		/** Shows that it is busy. It can't be pressed then, and does not send a form. */
 		loading?: boolean;
 		leftIcon?: Snippet;
 		rightIcon?: Snippet;
 	}
+</script>
+
+<script lang="ts">
+	import Loader from '../feedback/Loader.svelte';
+	import {isSize, length, styles, takeSpacing, variantColors} from '../style.js';
 
 	let {
 		variant = 'filled', color = 'accent', size = 'sm', radius = 'sm',
 		compact = false, uppercase = false, fullSize = false, loading = false,
 		leftIcon, rightIcon, onclick, class: className, style, children, ...props
-	}: Props = $props();
+	}: ButtonProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
+
+	function stop(event: MouseEvent) {
+		event.preventDefault();
+	}
 </script>
 
 <button
 	type="button"
 	{...rest}
 	aria-busy={loading || undefined}
-	onclick={loading ? undefined : onclick}
+	onclick={loading ? stop : onclick}
 	class={['button', variant, isSize(size) && size, {compact, uppercase, fullSize, loading}, className]}
 	style={styles(
 		variantColors(color),
@@ -44,7 +52,7 @@
 	)}
 >
 	{#if loading}
-		<span class="left"><Loader color="white" size="xs"/></span>
+		<span class="left"><Loader size="xs" style="stroke:var(--on)"/></span>
 	{:else if leftIcon}
 		<span class="left">{@render leftIcon()}</span>
 	{/if}
@@ -154,7 +162,7 @@
 
 	.filled {
 		background-color: var(--fill);
-		color: var(--ui-text-strong);
+		color: var(--on);
 	}
 
 	.light {
@@ -163,7 +171,6 @@
 
 	.outline {
 		border: 1px solid var(--line);
-		color: var(--line);
 	}
 
 	@media (hover: hover) {
@@ -172,7 +179,7 @@
 		}
 
 		.light:hover {
-			filter: brightness(1.2);
+			background-color: var(--tint-hover);
 		}
 
 		.subtle:hover,

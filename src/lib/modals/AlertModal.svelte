@@ -1,27 +1,24 @@
 <script lang="ts">
-	import {type Color, shade} from '../style.js';
+	import {tone} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 	import DialogButton from './DialogButton.svelte';
+	import type {AlertOptions, WindowProps} from './modals.js';
 
-	interface Props {
-		modalID: string;
-		close: () => void;
+	interface Props extends WindowProps, AlertOptions {
 		title: string;
-		message: string;
-		color: Color;
 	}
 
-	let {modalID, close, title, message, color}: Props = $props();
+	let {close, title, message, color = 'green', okText}: Props = $props();
 </script>
 
 <div class="alert">
-	<h2 id="{modalID}-title" style:color={shade(color, 6)}>{title}</h2>
+	<h2 style:color={tone(color, 'solid')}>{title}</h2>
 
 	{#if message}
 		<p>{message}</p>
 	{/if}
 
-	<DialogButton {color} onclick={() => close()}>{getTexts().ok}</DialogButton>
+	<DialogButton {color} onclick={() => close()}>{okText ?? getTexts().ok}</DialogButton>
 </div>
 
 <style>

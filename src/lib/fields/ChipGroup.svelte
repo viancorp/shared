@@ -2,42 +2,55 @@
 	Any number of these. For one of several there are RadioGroup and SegmentedControl.
 	Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
 -->
-<script lang="ts">
-	import CheckMark from '../icons/CheckMark.svelte';
-	import {type Color, type Length, shade, type SpacingProps} from '../style.js';
+<script lang="ts" module>
+	import type {Color, Size} from '../style.js';
 	import type {Choice} from './choice.js';
+	import type {ChoicesProps} from './Choices.svelte';
+
+	export interface ChipGroupProps<Value extends string | number = string> extends ChoicesProps {
+		/** The chosen ones */
+		value?: Value[] | null;
+		items: readonly Choice<Value>[];
+		onchange?: (value: Value[]) => void;
+		color?: Color;
+	}
+</script>
+
+<script lang="ts" generics="Value extends string | number">
+	import {tick} from 'svelte';
+	import CheckMark from '../icons/CheckMark.svelte';
+	import {tone} from '../style.js';
 	import Choices from './Choices.svelte';
 
-	interface Props extends SpacingProps {
-		value?: string[];
-		items: Choice[];
-		onchange?: (value: string[]) => void;
-		label?: string;
-		size?: 'xs' | 'sm';
-		color?: Color;
-		spacing?: Length;
-		disabled?: boolean;
-	}
+	let {value = $bindable(), items, onchange, size = 'sm', color = 'accent', disabled = false, ...rest}: ChipGroupProps<Value> = $props();
 
-	let {value = $bindable(), items, onchange, label, size = 'sm', color = 'accent', spacing, disabled = false, ...margins}: Props = $props();
+	const marks: Record<Size, number> = {xs: 10, sm: 12, md: 14, lg: 16, xl: 18};
 
 	const chosen = $derived(value ?? []);
 
-	function toggle(item: string) {
+	async function toggle(item: Value, input: HTMLInputElement) {
 		const next = chosen.includes(item) ? chosen.filter(other => other !== item) : [...chosen, item];
 
 		value = next;
 		onchange?.(next);
+
+		await tick();
+		input.checked = chosen.includes(item);
 	}
 </script>
 
-<Choices {...margins} fontSize={size} {label} role="group" {spacing}>
-	{#each items as item (item.value)}
-		<label class={['chip', size, {isChosen: chosen.includes(item.value)}]} style:--line={shade(color, 5)}>
-			<input type="checkbox" checked={chosen.includes(item.value)} {disabled} onchange={() => toggle(item.value)}/>
+<Choices role="group" {...rest} {size}>
+	{#each items as item, index (index)}
+		<label class={['chip', size, {isChosen: chosen.includes(item.value)}]} style:--line={tone(color, 'solid')}>
+			<input
+				type="checkbox"
+				checked={chosen.includes(item.value)}
+				disabled={disabled || item.disabled}
+				onchange={event => toggle(item.value, event.currentTarget)}
+			/>
 			<span class="ring"></span>
 			{#if chosen.includes(item.value)}
-				<span class="mark"><CheckMark width={size === 'xs' ? 10 : 12}/></span>
+				<span class="mark"><CheckMark width={marks[size]}/></span>
 			{/if}
 			{item.label}
 		</label>
@@ -67,6 +80,21 @@
 	.xs {
 		height: 24px;
 		padding: 0 16px;
+	}
+
+	.md {
+		height: 32px;
+		padding: 0 24px;
+	}
+
+	.lg {
+		height: 36px;
+		padding: 0 28px;
+	}
+
+	.xl {
+		height: 40px;
+		padding: 0 32px;
 	}
 
 	/* On top of the whole chip and invisible. It is what a click or a finger hits. */
@@ -106,6 +134,18 @@
 		padding: 0 7px;
 	}
 
+	.md.isChosen {
+		padding: 0 13px;
+	}
+
+	.lg.isChosen {
+		padding: 0 16px;
+	}
+
+	.xl.isChosen {
+		padding: 0 19px;
+	}
+
 	.mark {
 		display: flex;
 		margin-right: 8px;
@@ -125,8 +165,9 @@
 	/* Fingers need 44px. The look stays. */
 	@media (pointer: coarse) {
 		input {
-			top: -9px;
-			height: calc(100% + 18px);
+			top: 50%;
+			min-height: 44px;
+			transform: translateY(-50%);
 		}
 	}
 </style>

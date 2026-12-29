@@ -1,36 +1,23 @@
 <script lang="ts">
 	import {getTexts} from '../texts.svelte.js';
+	import type {ConfirmOptions, WindowProps} from './modals.js';
 	import Question from './Question.svelte';
 
-	interface Props {
-		modalID: string;
-		close: (answer: boolean) => void;
+	interface Props extends WindowProps<boolean>, ConfirmOptions {
 		title: string;
-		message: string;
-		danger: boolean;
 	}
 
-	let {modalID, close, title, message, danger}: Props = $props();
+	let {close, title, message, danger = false, yesText, noText}: Props = $props();
 
 	const texts = $derived(getTexts());
 </script>
 
 <Question
-	cancelText={texts.no}
-	color={danger ? 'red' : 'blue'}
-	confirmText={texts.yes}
-	{modalID}
+	cancelText={noText ?? texts.no}
+	color={danger ? 'red' : 'accent'}
+	confirmText={yesText ?? texts.yes}
+	{message}
 	oncancel={() => close(false)}
 	onconfirm={() => close(true)}
 	{title}
->
-	{#if message}
-		<p>{message}</p>
-	{/if}
-</Question>
-
-<style>
-	p {
-		margin: 0;
-	}
-</style>
+/>

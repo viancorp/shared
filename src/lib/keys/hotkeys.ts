@@ -1,5 +1,5 @@
-import type {Attachment} from 'svelte/attachments';
-import {openModalIDs} from '../modals/modals.js';
+import {getContext, onMount} from 'svelte';
+import {getTopModal, WINDOW_ID} from '../modals/modals.js';
 
 export interface HotkeyOptions {
 	/** Also while the cursor is in a field. For keys that write nothing, such as F2. */
@@ -29,26 +29,26 @@ function isField(target: EventTarget | null): boolean {
 }
 
 /**
- * Keys that work while the element is there: `<div {@attach hotkey([['F2', payAll]])}></div>`.
+ * Keys that work while the component is there. It calls this while it starts, like `onDestroy`: `hotkeys([['F2', payAll]])`.
  * Only for what is on top: not on the page while a window is open, nor in a window below another.
  */
-export function hotkey(hotkeys: Hotkey[]): Attachment<HTMLElement> {
-	return node => {
-		const ownWindow = node.closest('[aria-modal]')?.id;
+export function hotkeys(all: Hotkey[]): void {
+	const ownWindow: string | undefined = getContext(WINDOW_ID);
 
-		function keydown(event: KeyboardEvent) {
-			if (openModalIDs().at(-1) !== ownWindow) return;
+	function keydown(event: KeyboardEvent) {
+		if (getTopModal()?.id !== ownWindow) return;
 
-			for (const [keys, handler, options] of hotkeys) {
-				if (!matchesHotkey(keys, event) || (isField(event.target) && !options?.inFields)) continue;
+		for (const [keys, handler, options] of all) {
+			if (!matchesHotkey(keys, event) || (isField(event.target) && !options?.inFields)) continue;
 
-				event.preventDefault();
-				handler(event);
-			}
+			event.preventDefault();
+			handler(event);
 		}
+	}
 
+	onMount(() => {
 		document.addEventListener('keydown', keydown);
 
 		return () => document.removeEventListener('keydown', keydown);
-	};
+	});
 }

@@ -24,7 +24,9 @@
 				<Badge {color}>New</Badge>
 				<Badge {color} variant="filled">New</Badge>
 			{/each}
-			<Badge radius="sm" size="lg" variant="filled">Large</Badge>
+			{#each ['xs', 'sm', 'md', 'lg', 'xl'] as const as size (size)}
+				<Badge radius="sm" {size} variant="filled">{size}</Badge>
+			{/each}
 		</Group>
 	</Example>
 

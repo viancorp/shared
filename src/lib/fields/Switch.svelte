@@ -1,24 +1,31 @@
 <!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
-	import {tick} from 'svelte';
+<script lang="ts" module>
 	import type {HTMLInputAttributes} from 'svelte/elements';
-	import {type SpacingProps, styles, takeSpacing} from '../style.js';
+	import type {SpacingProps} from '../style.js';
 
-	interface Props extends Omit<HTMLInputAttributes, 'checked' | 'type' | 'size' | 'role' | 'children'>, SpacingProps {
+	export interface SwitchProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'role' | 'children'>, SpacingProps {
 		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
 		checked?: boolean | null;
+		onchange?: (checked: boolean) => void;
 		label?: string;
 	}
+</script>
 
-	let {checked = $bindable(), label, onchange, class: className, style, ...props}: Props = $props();
+<script lang="ts">
+	import {tick} from 'svelte';
+	import {styles, takeSpacing} from '../style.js';
+
+	let {checked = $bindable(), label, onchange, class: className, style, ...props}: SwitchProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 
 	async function change(event: Event & {currentTarget: HTMLInputElement}) {
 		const input = event.currentTarget;
 
-		checked = input.checked;
-		onchange?.(event);
+		const next = input.checked;
+
+		checked = next;
+		onchange?.(next);
 
 		await tick();
 		input.checked = Boolean(checked);
@@ -68,14 +75,14 @@
 		width: 14px;
 		height: 14px;
 		border-radius: 50%;
-		background-color: #fff;
+		background-color: var(--ui-knob);
 		transform: translateX(2px);
 		transition: transform 150ms linear;
 	}
 
 	input:checked {
-		border-color: var(--ui-accent-6);
-		background-color: var(--ui-accent-6);
+		border-color: var(--ui-accent-solid);
+		background-color: var(--ui-accent-solid);
 	}
 
 	input:checked::before {
@@ -88,13 +95,13 @@
 	}
 
 	input:disabled {
-		border-color: var(--ui-dark-3);
+		border-color: var(--ui-text-faint);
 		background-color: var(--ui-disabled);
 		cursor: not-allowed;
 	}
 
 	input:disabled::before {
-		background-color: var(--ui-dark-3);
+		background-color: var(--ui-text-faint);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

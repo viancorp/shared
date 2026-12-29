@@ -1,14 +1,18 @@
-<script lang="ts">
-	import {type BoxProps, type Length, length, styles, takeSpacing} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Length} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface SkeletonProps extends BoxProps {
 		/** Covers the content. When it is false only the content is there. */
 		visible?: boolean;
 		width?: Length;
 		height?: Length;
 	}
+</script>
 
-	let {visible = true, width = '100%', height = 'auto', class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {length, styles, takeSpacing} from '../style.js';
+
+	let {visible = true, width = '100%', height = 'auto', class: className, style, children, ...props}: SkeletonProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>

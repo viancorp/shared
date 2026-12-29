@@ -1,6 +1,6 @@
 # @viancorp/ui
 
-The Svelte 5 components of the staff apps. It knows nothing of shops, rentals or Firebase, and has no words of its own.
+The Svelte 5 components of the staff apps. It knows nothing of shops, rentals or Firebase.
 
 ## Use
 
@@ -12,7 +12,7 @@ The Svelte 5 components of the staff apps. It knows nothing of shops, rentals or
 
 	let {children} = $props();
 
-	setTexts({yes: 'Si', no: 'No', ok: 'OK', /* TypeScript lists the rest */});
+	setTexts({yes: 'Si', no: 'No', cancel: 'Annulla'});
 </script>
 
 <Modals/>
@@ -21,76 +21,142 @@ The Svelte 5 components of the staff apps. It knows nothing of shops, rentals or
 {@render children()}
 ```
 
-Names of days and months are in the language of the page (`<html lang="it">`).
+The words are English until the app gives its own. `Texts` lists them all, and what `setTexts` leaves out stays English. Names of days and months, and how decimals are
+written, follow the language of the page (`<html lang="it">`).
 
-`pnpm dev` shows every component in every state on http://127.0.0.1:3010. The code of that page is in `src/example`.
+- **In the browser only.** Windows and notifications are kept once per page, not per user: don't show them while rendering on a server.
+- **One copy per page.** With two versions of the package installed, what one opens the other does not show. In development the console says so.
+- **In tests** `reset()` closes everything and brings the English words back.
 
-## Rules that hold for all
+`pnpm dev` shows every component in every state on http://127.0.0.1:3010, dark and light. The code of that page is in `src/example`.
 
-- **Sizes** are `xs` to `xl`, or a number of pixels. **Colours** are a name from the palette (`red`, `teal`, `accent` ...) or any CSS colour.
-- **Margins and paddings**: `m mx my mt mr mb ml`, `p px py pt pr pb pl`.
-- **Everything else goes to the real element**: `onclick`, `autocomplete`, `aria-label`, `{@attach}`. On a field, `class` and `style` go to its frame.
-- **Events of real elements are the browser's** (`TextInput`, `Textarea`, `NativeSelect`, `Checkbox`, `Switch`, `Button`). Fields made of parts give the
-  new value: `NumberInput`, `DatePicker`, `SegmentedControl`, `RadioGroup`, `ChipGroup`, `EditableText`, `PageSelector`, `Calendar`.
-- **Refusing a change**: with `value={x} onchange={...}` a field shows the user's choice until `x` changes. If the app may say no, bind to a function, and the field
-  always shows `x`: `<NativeSelect bind:value={() => status, askFirst} .../>`. The same with `checked`.
+## Rules for all components
 
-`NumberInput` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before. An emptied field gets its number back.
+- **Margins and paddings**: `m mx my mt mr mb ml`, `p px py pt pr pb pl`, each a size (`xs` to `xl`), a number of pixels or any CSS length.
+- **Everything the component does not know goes to its element**, with `class` and `style`. In fields `class` and `style` go to the frame or the label, and the rest (`autocomplete`,
+  `aria-label`, `onclick`, `{@attach}`) to the real `<input>`, `<select>` or `<button>`. `SkeletonTable` passes its props to each row.
+- **Sizes** are `xs sm md lg xl` wherever there is a `size`. Button, ActionIcon, Loader, Container, Text and Title also take a number of pixels.
+- **Colours** are a name from the palette (`red`, `teal`, `accent` ...) or any CSS colour (`#8a5a2b`, `rgb(...)`, `Tomato`). Text on it stays readable in every variant. Only `var(...)` can't be
+  worked out: it fills, with the page's own text colour.
+- **Types**: each component exports its props (`ButtonProps`, `NumberInputProps` ...) for wrappers.
+
+### What `onchange` gives
+
+| | |
+|---|---|
+| The browser's event, `event.currentTarget.value` | `TextInput`, `PasswordInput`, `Textarea` |
+| `true` or `false` | `Checkbox`, `Switch` |
+| The new value, a text or a number as in `data` or `items` | `NativeSelect`, `RadioGroup`, `SegmentedControl`; `ChipGroup` all chosen ones |
+| A number | `NumberInput` (`null` when emptied, with `nullable`), `PageSelector` (the first page is 0) |
+| A `Date` | `Calendar`, `DatePicker` (`null` when emptied, with `nullable`) |
+| A text, or a number with `isNumber` | `EditableText` |
+
+All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`).
+
+**Refusing a change**: with `value={x} onchange={...}` a field shows the user's choice until `x` changes. If the app may say no, bind to a function. Then the field always shows `x`:
+`<NativeSelect bind:value={() => status, askFirst} .../>`.
+
+`NumberInput` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before. Point and comma both begin the decimals. An emptied
+field gets its number back, unless it is `nullable`. Give `min={0}` where there is nothing below: phones then show the keyboard with numbers only, which has no minus.
 
 ## Windows
 
 ```ts
-modals.open(Component, {prop: 1}, {size: 'sm'});  // the component also gets `close(answer)` and `modalID`
-const answer = await modals.full(Component).onClose;
+const order = await modals.open(OrderWindow, {id}, {title: 'Order', size: 'sm'}).onClose;
+await modals.full(OrderWindow, {id}, {title: 'Order'}).onClose;                   // the whole screen
 
-if (await modals.confirm('Title', 'Message', true)) ...   // true: red button
-await modals.alert('Title', 'Message', 'red');
-const text = await modals.prompt('Title', {label, initialValue});  // false if cancelled
-const period = await pickPeriod();                                 // undefined if closed
+await modals.alert('Not found', {message, color: 'red', okText});
+if (await modals.confirm('Delete?', {message, danger: true, yesText, noText})) ...
+const name = await modals.prompt('Name', {message, label, initialValue, confirmText, cancelText});
+const count = await modals.prompt('How many', {isNumber: true});                  // closes only with a number
+const size = await modals.select('Size', ['S', 'M'], {message, label, initialValue, confirmText, cancelText});
+const period = await pickPeriod({min, max, marked});                              // [Date, Date]
+
+modals.closeAll();                                                                // from the top, without asking
+modals.any(); modals.count(); modals.autoFillPrompt(barcode);
 ```
 
-- Cross, Escape, Back and a click beside a window close the one on top. Each has its own step in the browser's history.
-- A window takes the focus when it opens: the field with `autofocus`, its text selected, or else the window itself, never a button. A barcode scanner ends with Enter and would
-  press it. Nothing behind the window can take the focus.
-- To ask before it closes, call this in the window's component. `close()` from code does not ask.
+**Cancelled is `undefined`**, for all of them: cross, Escape, Back, a click beside the window, or "Cancel". `confirm` is the exception, there it is `false`.
 
-  ```ts
-  modals.beforeClose(() => !changed || modals.confirm('Leave without saving?'));
-  ```
+A window is a component that takes `close`. TypeScript knows its props and its answer:
 
+```svelte
+<script lang="ts">
+	import {modals, type WindowProps} from '@viancorp/ui';
+
+	interface Props extends WindowProps<Order> { id: string }
+
+	let {id, close}: Props = $props();
+
+	// Asks before the user closes it. `close(order)` from code does not ask.
+	modals.beforeClose(() => !changed || modals.confirm('Leave without saving?'));
+</script>
+```
+
+- `title` names the window for screen readers. It is not shown.
+- A window takes the focus: the field with `autofocus`, its text selected, or else the window itself, never a button. A barcode scanner ends with Enter and would press it. Nothing
+  behind the window can take the focus.
 - A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
+- **Back** closes the window on top, each has its own step in the history. That works with SvelteKit 3; the tests under "Back" in `tests/browser/modals.test.ts`
+  are the contract: run them with each new major of kit.
+- **When the page changes, windows stay open.** Back then goes back a page first and closes a window after that. If windows should go with the page, call `modals.closeAll()` in kit's
+  `beforeNavigate`.
 
-`hotkey` works for the window on top only: `<div {@attach hotkey([['F2', payAll, {inFields: true}]])}></div>`. Without `inFields` it is silent while the cursor is in a field.
+`hotkeys` are keys that work while a component is there. It calls this while it starts, and they work only for what is on top, page or window:
+
+```ts
+hotkeys([['F2', payAll, {inFields: true}], ['ArrowLeft', previousDay]]);  // inFields: also while the cursor is in a field
+```
 
 ## Notifications
 
 ```ts
 notifications.success('Saved');
-notifications.success('All returned', {label: 'Undo', onclick: undo});  // 6 seconds
+notifications.success('All returned', {action: {label: 'Undo', onclick: undo}, duration: 8000});
+notifications.warn('The last one');  // stays until it is closed
+notifications.error();               // the text `error` of setTexts
 
 const {success, error} = notifications.loading();
-save().then(() => success('Saved')).catch(error);
+save().then(() => success('Saved')).catch(error);  // the reason goes to the console, people see the text `error`
 ```
+
+Without a `duration`: 3 seconds, an error 5, one with an action 6.
 
 ## An own look
 
-All colours, sizes and radii are variables in [theme.css](src/lib/theme.css). An app sets its own after importing it:
+All colours, sizes and radii are variables in [theme.css](src/lib/theme.css), with what each is for. An app sets its own after importing it:
 
 ```css
 :root {
 	--ui-background: #10151c;
-	--ui-accent-6: #0ca678;  /* 0 to 9 and tint: buttons, focus, the chosen day */
-	--ui-bottom-bar: 70px;   /* notifications stay above a bar of this height */
+	--ui-accent-fill: #087f5b;  /* and fill-hover, on, ink, line, solid, tint, tint-hover */
+	--ui-bottom-bar: 70px;      /* notifications stay above a bar of this height */
 }
 ```
 
+A light theme needs nothing more. [light.css](src/example/light.css) is a start.
+
+## Browsers
+
+Safari and iOS 14.1, Chrome and Edge 87, Firefox 78, if the app is built for them (`build.target`). `pnpm check` and `pnpm test` refuse what is newer. What is lost in older ones:
+
+| Below | |
+|---|---|
+| Safari 15.5, Chrome 102, Firefox 112 (`inert`) | A screen reader can read what is behind a window. Focus and Tab stay inside all the same. |
+| Safari 15.4, Chrome 86, Firefox 85 (`:focus-visible`) | The browser's own focus ring in place of ours |
+| Safari 15.4 (`overflow-wrap: anywhere`) | A very long word may stick out of its box |
+| Safari 16 (`overscroll-behavior`) | The page behind a window can scroll along at its end |
+
 ## Coming from svelteui
 
-| svelteui | here |
+| svelteui and viancorp-* | here |
 |---|---|
 | `on:click`, `slot="leftIcon"` | `onclick`, `{#snippet leftIcon()}` |
 | `override`, `use` | `style`, `{@attach}` |
-| `colors.red500` | `var(--ui-red-5)` |
+| `colors.red500`, `colors.dark600` | `var(--ui-red-5)`, `var(--ui-surface)` |
+| `ActionIcon` | with a `label`, always |
+| `on:change={e => ... e.target.value}` on `NativeSelect`, `e.target.checked` on `Checkbox` and `Switch` | `onchange={value => ...}`, `onchange={checked => ...}` |
+| `on:change={e => ... e.detail}` | `onchange={value => ...}` |
 | `Card padding`, `Card.Section padding` | `Card p`, nothing on the section |
 | `CustomCard` (the apps' own) | `Card` |
 | `Button color="white" variant="light"` | `Button color="dark"` |
@@ -101,23 +167,30 @@ All colours, sizes and radii are variables in [theme.css](src/lib/theme.css). An
 | `Notification withCloseButton` | `onclose` |
 | `Skeleton width={50}` (percent) | `width="50%"` |
 | `DatePicker customFormat="dd/LL/yy"`, closing days | `format={date => ...}`, `marked={date => ...}` |
+| `Text style="font-weight: 600"` | `weight="semibold"` |
+| `<div use:hotkey={[...]}></div>` | `hotkeys([...])` in the script |
 | `modals.open(PeriodPicker)` | `pickPeriod()` |
-| `use:hotkey={[...]}` | `{@attach hotkey([...])}` |
+| `modals.open(X, props, {size})` | `{title, size}` |
+| `ModalInternalCloseFN`, `export let close` | `WindowProps<Answer>` |
+| `modals.confirm(title, message, true)` | `modals.confirm(title, {message, danger: true})` |
+| `modals.alert(title, message, 'red')` | `modals.alert(title, {message, color: 'red'})` |
+| `if (input === false) return;` after `prompt` or `select` | `if (input === undefined) return;` |
+| `defaultResolveValue: false` | nothing, cancelled is `undefined` |
+| `error(null, message)` of `notifications.loading()` | `error(message)` |
 
 ## Work on it
 
 | | |
 |---|---|
-| `pnpm check` | types |
-| `pnpm test` | logic |
+| `pnpm check` | types, also those in `tests/types.ts` |
+| `pnpm test` | logic, and that nothing is too new for the browsers above |
 | `pnpm test:browser` | behaviour, in Chromium. Once before: `pnpm exec playwright install chromium`, or `CHROMIUM=/usr/bin/chromium` |
-
-It must run on Safari 14: no `:has()`, `color-mix()`, `@layer` or `dvh`.
 
 ## Publish
 
-Inside this workspace the apps use the source. A published package has `dist`: `publishConfig` in package.json changes the paths, which only pnpm does, so not `npm publish`.
+Inside this workspace the apps use the source. A published package has `dist`: `publishConfig` in package.json changes the paths, which only pnpm does, so not `npm publish`. It also
+says where it goes: GitHub Packages, for viancorp only.
 
-1. Set the version. A changed name, prop or variable is a new major, or a new minor while it is 0.x.
+1. Set the version and write [CHANGELOG.md](CHANGELOG.md). A changed name, prop or variable is a new major, or a new minor while it is 0.x. A new text is neither.
 2. `pnpm check && pnpm test && pnpm test:browser`
-3. `pnpm publish`. It builds and checks `dist` first. The registry comes from the `.npmrc` of the repository: `@viancorp:registry=...`.
+3. `pnpm publish --dry-run`, then `pnpm publish`. Both build and check `dist` first.

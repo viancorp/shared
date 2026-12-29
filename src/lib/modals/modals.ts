@@ -1,5 +1,7 @@
 import {type Component, getContext} from 'svelte';
 import {get, writable} from 'svelte/store';
+import type {NativeSelectItem} from '../fields/NativeSelect.svelte';
+import {warnAboutSecondCopy} from '../single-copy.js';
 import type {Color, Size} from '../style.js';
 import AlertModal from './AlertModal.svelte';
 import {enter} from './back-button.js';
@@ -7,48 +9,84 @@ import ConfirmModal from './ConfirmModal.svelte';
 import PromptModal from './PromptModal.svelte';
 import SelectModal from './SelectModal.svelte';
 
+warnAboutSecondCopy();
+
 /** `auto` is as wide as the content, `full` the whole screen, a number pixels. */
 export type ModalSize = Size | 'full' | 'auto' | number;
 
 export interface ModalOptions {
+	/** Name of the window for screen readers. It is not shown. */
+	title?: string;
 	size?: ModalSize;
 	/** In the middle of the screen. Otherwise at the top. */
 	centered?: boolean;
 	withCloseButton?: boolean;
-	/** What the window resolves to when it is closed without an answer */
-	defaultResolveValue?: any;
 }
 
-/** The `close` prop that every window gets, with `modalID`. */
-export type ModalInternalCloseFN = (returnValue?: any) => void;
-
-export interface Modal<T> {
-	close: ModalInternalCloseFN;
-	/** Resolves when the window is closed */
-	onClose: Promise<T>;
+/** What every window gets besides its own props: `interface Props extends WindowProps<string> {...}` */
+export interface WindowProps<Answer = undefined> {
+	/** Closes the window. Without an answer it counts as cancelled. */
+	close: (answer?: Answer) => void;
+	modalID: string;
 }
 
-export interface PromptOptions {
+export interface Modal<Answer> {
+	close: (answer?: Answer) => void;
+	/** Resolves when the window is closed. `undefined` if that was without an answer. */
+	onClose: Promise<Answer | undefined>;
+}
+
+type AnswerOf<Props> = 'close' extends keyof Props
+	? NonNullable<Props['close']> extends (answer?: infer Answer) => void ? Exclude<Answer, undefined> : never
+	: never;
+
+type OwnProps<Props> = Omit<Props, keyof WindowProps>;
+
+/** The props may be left out if the window needs none. */
+type OpenArguments<Props, Options> = {} extends OwnProps<Props>
+	? [props?: OwnProps<Props>, options?: Options]
+	: [props: OwnProps<Props>, options?: Options];
+
+export interface AlertOptions {
+	message?: string;
+	/** Of the title and the button. Green if not given. */
+	color?: Color;
+	okText?: string;
+}
+
+export interface ConfirmOptions {
+	message?: string;
+	/** A red button, for what can't be undone */
+	danger?: boolean;
+	yesText?: string;
+	noText?: string;
+}
+
+interface QuestionOptions {
+	message?: string;
+	/** Of the field */
 	label?: string;
+	confirmText?: string;
+	cancelText?: string;
+}
+
+export interface PromptOptions extends QuestionOptions {
 	initialValue?: string | number | null;
-	confirmText?: string;
-	cancelText?: string;
 }
 
-export interface SelectOptions {
-	label?: string;
-	initialValue?: string;
-	confirmText?: string;
-	cancelText?: string;
+export interface SelectOptions<Value> extends QuestionOptions {
+	/** The first one if not given */
+	initialValue?: Value | null;
 }
 
 export interface OpenModal {
 	id: string;
 	component: Component<any, any, any>;
-	props: Record<string, any>;
+	props: Record<string, unknown>;
 	options: ModalOptions;
-	resolve: (returnValue: any) => void;
+	resolve: (answer: any) => void;
 	mayClose?: () => boolean | Promise<boolean>;
+	fill?: (text: string) => void;
 }
 
 /** Context key: the id of the window a component is in */
@@ -59,20 +97,21 @@ const stack = writable<OpenModal[]>([]);
 let count = 0;
 let asking = false;
 
-function find(id: string): OpenModal | undefined {
+function find(id: string | undefined): OpenModal | undefined {
 	return get(stack).find(modal => modal.id === id);
 }
 
-/** Ids of the open windows, the one on top last. */
-export function openModalIDs(): string[] {
-	return get(stack).map(modal => modal.id);
+export function getTopModal(): OpenModal | undefined {
+	const modals = get(stack);
+
+	return modals[modals.length - 1];
 }
 
-function open<T = any>(component: Component<any, any, any>, props: Record<string, any> = {}, options: ModalOptions = {}): Modal<T> {
+function openWindow<Answer>(component: Component<any, any, any>, props: object = {}, options: ModalOptions = {}): Modal<Answer> {
 	const id = `ui-modal-${++count}`;
-	const closeThis = (returnValue?: any) => close(id, returnValue);
+	const closeThis = (answer?: Answer) => close(id, answer);
 
-	const onClose = new Promise<T>(resolve => {
+	const onClose = new Promise<Answer | undefined>(resolve => {
 		stack.update(modals => [...modals, {
 			id,
 			component,
@@ -87,8 +126,22 @@ function open<T = any>(component: Component<any, any, any>, props: Record<string
 	return {close: closeThis, onClose};
 }
 
-function full<T = any>(component: Component<any, any, any>, props?: Record<string, any>, options?: Omit<ModalOptions, 'size'>): Modal<T> {
-	return open(component, props, {...options, size: 'full'});
+function open<Props extends Record<string, any>>(
+	component: Component<Props, any, any>,
+	...[props, options]: OpenArguments<Props, ModalOptions>
+): Modal<AnswerOf<Props>> {
+	if (import.meta.env?.DEV && !options?.title) {
+		console.warn('modals: a window without `title` has no name for screen readers', component);
+	}
+
+	return openWindow(component, props, options);
+}
+
+function full<Props extends Record<string, any>>(
+	component: Component<Props, any, any>,
+	...[props, options]: OpenArguments<Props, Omit<ModalOptions, 'size'>>
+): Modal<AnswerOf<Props>> {
+	return open(component, ...[props, {...options, size: 'full'}] as unknown as OpenArguments<Props, ModalOptions>);
 }
 
 /** A field tells its value when the cursor leaves it. Without this it would be lost with the window. */
@@ -99,14 +152,22 @@ function leaveField(id: string): void {
 }
 
 /** Closes a window from code. It does not ask. */
-function close(id: string, returnValue?: any): void {
+function close(id: string, answer?: unknown): void {
+	if (!find(id)) return;
+
 	leaveField(id);
 
+	// Leaving a field can have closed it.
 	const modal = find(id);
 	if (!modal) return;
 
 	stack.update(modals => modals.filter(other => other !== modal));
-	modal.resolve(returnValue === undefined ? modal.options.defaultResolveValue : returnValue);
+	modal.resolve(answer);
+}
+
+/** Closes all windows, the one on top first, without asking. */
+export function closeAllModals(): void {
+	for (const {id} of [...get(stack)].reverse()) close(id);
 }
 
 /** Closes a window for the user: cross, Escape, Back or a click beside it. */
@@ -147,42 +208,57 @@ export function dismissDownTo(depth: number): boolean {
 	return above.length > 0;
 }
 
+function getOwnWindow(caller: string): OpenModal {
+	const modal = find(getContext(WINDOW_ID));
+	if (!modal) throw new Error(`${caller} only works in a component that is in a window`);
+
+	return modal;
+}
+
 /**
  * Asks before the user closes this window. A component in the window calls it while it starts, like `onDestroy`:
  * `modals.beforeClose(() => !changed || modals.confirm('Leave without saving?'))`
  */
 function beforeClose(mayClose: () => boolean | Promise<boolean>): void {
-	const modal = find(getContext(WINDOW_ID));
-	if (!modal) throw new Error('modals.beforeClose() only works in a component that is in a window');
-
-	modal.mayClose = mayClose;
+	getOwnWindow('modals.beforeClose()').mayClose = mayClose;
 }
 
-const dialog: ModalOptions = {withCloseButton: false, centered: true, size: 'sm', defaultResolveValue: false};
-
-function confirm(title: string, message = '', danger = false): Promise<boolean> {
-	return open<boolean>(ConfirmModal, {title, message, danger}, dialog).onClose;
+/** What `autoFillPrompt` does with this window. */
+export function onFill(fill: (text: string) => void): void {
+	getOwnWindow('onFill()').fill = fill;
 }
 
-async function alert(title: string, message = '', color: Color = 'green'): Promise<void> {
-	await open(AlertModal, {title, message, color}, dialog).onClose;
+const dialog: ModalOptions = {withCloseButton: false, centered: true, size: 'sm'};
+
+/** Tells something. */
+async function alert(title: string, options: AlertOptions = {}): Promise<void> {
+	await openWindow(AlertModal, {title, ...options}, {...dialog, title}).onClose;
 }
 
-function prompt(title: string, options: PromptOptions & {isNumber: true}): Promise<number | false>;
-function prompt(title: string, options?: PromptOptions): Promise<string | false>;
-function prompt(title: string, options: PromptOptions & {isNumber?: boolean} = {}): Promise<string | number | false> {
-	return open(PromptModal, {title, ...options}, dialog).onClose;
+/** Asks yes or no. Closing it is a no. */
+async function confirm(title: string, options: ConfirmOptions = {}): Promise<boolean> {
+	return await openWindow<boolean>(ConfirmModal, {title, ...options}, {...dialog, title}).onClose ?? false;
 }
 
-function select(title: string, data: (string | {value: string, label?: string})[], options: SelectOptions = {}): Promise<string | false> {
-	return open(SelectModal, {title, data, ...options}, dialog).onClose;
+/** Asks for a text, or with `isNumber` for a number: then it does not close with anything else. `undefined` if cancelled. */
+function prompt(title: string, options: PromptOptions & {isNumber: true}): Promise<number | undefined>;
+function prompt(title: string, options?: PromptOptions & {isNumber?: false}): Promise<string | undefined>;
+function prompt(title: string, options: PromptOptions & {isNumber?: boolean} = {}): Promise<string | number | undefined> {
+	return openWindow<string | number>(PromptModal, {title, ...options}, {...dialog, title}).onClose;
 }
 
-/** Answers an open prompt, for a barcode read by the camera for example. */
+/** Asks for one of several. `undefined` if cancelled. */
+function select<const Value extends string | number>(
+	title: string,
+	data: readonly NativeSelectItem<Value>[],
+	options: SelectOptions<Value> = {},
+): Promise<Value | undefined> {
+	return openWindow<Value>(SelectModal, {title, data, ...options}, {...dialog, title}).onClose;
+}
+
+/** Answers the prompt on top, for a barcode read by the camera for example. */
 function autoFillPrompt(text: string): void {
-	const top = get(stack).at(-1);
-
-	if (top?.component === PromptModal) top.props.close(text);
+	getTopModal()?.fill?.(text);
 }
 
 export const modals = {
@@ -192,9 +268,10 @@ export const modals = {
 	open,
 	full,
 	close,
+	closeAll: closeAllModals,
 	beforeClose,
-	confirm,
 	alert,
+	confirm,
 	prompt,
 	select,
 	autoFillPrompt,

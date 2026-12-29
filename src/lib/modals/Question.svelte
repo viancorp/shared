@@ -5,8 +5,8 @@
 	import DialogButton from './DialogButton.svelte';
 
 	interface Props {
-		modalID: string;
 		title: string;
+		message?: string;
 		confirmText: string;
 		cancelText: string;
 		color: Color;
@@ -15,16 +15,20 @@
 		children?: Snippet;
 	}
 
-	let {modalID, title, confirmText, cancelText, color, onconfirm, oncancel, children}: Props = $props();
+	let {title, message, confirmText, cancelText, color, onconfirm, oncancel, children}: Props = $props();
 </script>
 
 <div class="question">
-	<h3 id="{modalID}-title">{title}</h3>
+	<h3>{title}</h3>
+
+	{#if message}
+		<p>{message}</p>
+	{/if}
 
 	{@render children?.()}
 
 	<div class="answers">
-		<DialogButton color="gray" onclick={oncancel}>{cancelText}</DialogButton>
+		<DialogButton onclick={oncancel}>{cancelText}</DialogButton>
 		<DialogButton {color} onclick={onconfirm}>{confirmText}</DialogButton>
 	</div>
 </div>
@@ -45,6 +49,10 @@
 		font-size: 1.125rem;
 		font-weight: 600;
 		overflow-wrap: anywhere;
+	}
+
+	p {
+		margin: 0;
 	}
 
 	.answers {

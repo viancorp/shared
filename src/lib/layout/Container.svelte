@@ -1,12 +1,16 @@
-<script lang="ts">
-	import {type BoxProps, isSize, type Size, styles, takeSpacing} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Size} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface ContainerProps extends BoxProps {
 		/** Widest it gets: a size, or pixels */
 		size?: Size | number;
 	}
+</script>
 
-	let {size = 'md', class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {isSize, styles, takeSpacing} from '../style.js';
+
+	let {size = 'md', class: className, style, children, ...props}: ContainerProps = $props();
 
 	const widths: Record<Size, number> = {xs: 540, sm: 720, md: 960, lg: 1140, xl: 1320};
 

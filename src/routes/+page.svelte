@@ -8,12 +8,21 @@
 	import Layout from '../example/Layout.svelte';
 	import Texts from '../example/Texts.svelte';
 	import Windows from '../example/Windows.svelte';
-	import {Container, Stack, Title} from '../lib/index.js';
+	import {Container, Group, Stack, Switch, Title} from '../lib/index.js';
+
+	let isLight = $state(false);
 </script>
 
 <Container py="xl">
 	<Stack spacing={40}>
-		<Title>@viancorp/ui</Title>
+		<Group position="apart">
+			<Title>@viancorp/ui</Title>
+			<Switch
+				bind:checked={isLight}
+				label="Light"
+				onchange={checked => document.documentElement.classList.toggle('light', checked)}
+			/>
+		</Group>
 
 		<Buttons/>
 		<Fields/>

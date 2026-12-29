@@ -1,8 +1,8 @@
 <!-- Asks before it closes, once something was typed. -->
 <script lang="ts">
-	import {Alert, Button, DatePicker, Group, modals, Stack, Table, TextInput} from '../lib/index.js';
+	import {Alert, Button, DatePicker, Group, modals, Stack, Table, TextInput, type WindowProps} from '../lib/index.js';
 
-	let {close}: {close: (answer?: string) => void} = $props();
+	let {close}: WindowProps<string> = $props();
 
 	let name = $state('');
 

@@ -1,10 +1,19 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLOlAttributes} from 'svelte/elements';
+	import type {SpacingProps} from '../style.js';
 
-	let {class: className, children, ...rest}: HTMLOlAttributes = $props();
+	export interface TimelineProps extends HTMLOlAttributes, SpacingProps {}
 </script>
 
-<ol {...rest} class={['timeline', className]}>
+<script lang="ts">
+	import {styles, takeSpacing} from '../style.js';
+
+	let {class: className, style, children, ...props}: TimelineProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+</script>
+
+<ol {...rest} class={['timeline', className]} style={styles(spacing, style)}>
 	{@render children?.()}
 </ol>
 

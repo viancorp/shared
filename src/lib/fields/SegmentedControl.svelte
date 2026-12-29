@@ -1,25 +1,28 @@
 <!-- One of a few, all in sight. -->
-<script lang="ts">
-	import Button from '../buttons/Button.svelte';
-	import {Card} from '../layout/card.js';
-	import Group from '../layout/Group.svelte';
-	import Stack from '../layout/Stack.svelte';
+<script lang="ts" module>
 	import type {BoxProps, Size} from '../style.js';
 	import type {Choice} from './choice.js';
 
-	interface Props extends Omit<BoxProps, 'onchange' | 'children'> {
-		value?: string;
-		items: (Choice & {disabled?: boolean})[];
-		onchange?: (value: string) => void;
+	export interface SegmentedControlProps<Value extends string | number = string> extends Omit<BoxProps, 'onchange' | 'children'> {
+		value?: Value | null;
+		items: readonly Choice<Value>[];
+		onchange?: (value: Value) => void;
 		size?: Size;
 		vertical?: boolean;
 		/** Shows the choice, but it can't be changed */
 		disabled?: boolean;
 	}
+</script>
 
-	let {value = $bindable(), items, onchange, size = 'sm', vertical = false, disabled = false, ...rest}: Props = $props();
+<script lang="ts" generics="Value extends string | number">
+	import Button from '../buttons/Button.svelte';
+	import {Card} from '../layout/card.js';
+	import Group from '../layout/Group.svelte';
+	import Stack from '../layout/Stack.svelte';
 
-	function choose(item: string) {
+	let {value = $bindable(), items, onchange, size = 'sm', vertical = false, disabled = false, ...rest}: SegmentedControlProps<Value> = $props();
+
+	function choose(item: Value) {
 		if (disabled || item === value) return;
 
 		value = item;
@@ -28,7 +31,7 @@
 </script>
 
 {#snippet buttons()}
-	{#each items as item (item.value)}
+	{#each items as item, index (index)}
 		<Button
 			aria-disabled={disabled || undefined}
 			aria-pressed={item.value === value}

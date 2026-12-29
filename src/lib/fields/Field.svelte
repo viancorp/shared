@@ -31,7 +31,7 @@
 		<label for={controlID}>{label}{#if required}<span class="required" aria-hidden="true">&nbsp;*</span>{/if}</label>
 	{/if}
 
-	<div class={['frame', {filled, disabled, invalid: error, withSection: rightSection}, className]} {style}>
+	<div class={['frame', {filled, disabled, invalid: error}, className]} {style}>
 		{@render control({
 			id: controlID,
 			'aria-invalid': error ? true : undefined,
@@ -92,7 +92,7 @@
 	}
 
 	.required {
-		color: var(--ui-red-5);
+		color: var(--ui-error);
 	}
 
 	.frame {
@@ -114,7 +114,7 @@
 	}
 
 	.frame:focus-within {
-		border-color: var(--ui-accent-8);
+		border-color: var(--ui-field-focus);
 	}
 
 	.disabled {
@@ -147,7 +147,8 @@
 		text-align: inherit;
 	}
 
-	.withSection > :global(:is(input, select, textarea)) {
+	/* Room for its arrows */
+	.frame > :global(select) {
 		padding-right: 36px;
 	}
 
@@ -172,10 +173,7 @@
 	}
 
 	.section {
-		position: absolute;
-		top: 0;
-		right: 0;
-		bottom: 0;
+		flex: none;
 		display: flex;
 		align-items: center;
 		justify-content: center;

@@ -2,15 +2,11 @@
 	One message with a coloured edge, or a spinner. On its own in a page, or shown by `notifications`.
 	Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
 -->
-<script lang="ts">
-	import ActionIcon from '../buttons/ActionIcon.svelte';
-	import Loader from '../feedback/Loader.svelte';
-	import Icon from '../icons/Icon.svelte';
-	import {type BoxProps, type Color, shade, styles, takeSpacing} from '../style.js';
-	import {getTexts} from '../texts.svelte.js';
+<script lang="ts" module>
+	import type {BoxProps, Color} from '../style.js';
 	import type {NotificationAction} from './notifications.js';
 
-	interface Props extends Omit<BoxProps, 'title' | 'onclose'> {
+	export interface NotificationProps extends Omit<BoxProps, 'title' | 'onclose'> {
 		title: string;
 		color?: Color;
 		loading?: boolean;
@@ -18,8 +14,16 @@
 		/** Shows a cross */
 		onclose?: () => void;
 	}
+</script>
 
-	let {title, color = 'accent', loading = false, action, onclose, class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import ActionIcon from '../buttons/ActionIcon.svelte';
+	import Loader from '../feedback/Loader.svelte';
+	import Icon from '../icons/Icon.svelte';
+	import {styles, takeSpacing, tone} from '../style.js';
+	import {getTexts} from '../texts.svelte.js';
+
+	let {title, color = 'accent', loading = false, action, onclose, class: className, style, children, ...props}: NotificationProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
@@ -28,7 +32,7 @@
 	role="alert"
 	{...rest}
 	class={['notification', {loading}, className]}
-	style={styles(`--edge:${shade(color, 6)}`, spacing, style)}
+	style={styles(`--edge:${tone(color, 'solid')}`, spacing, style)}
 >
 	{#if loading}
 		<Loader {color} size={28}/>
@@ -63,7 +67,7 @@
 		padding: 11px 5px 11px 22px;
 		border-radius: var(--ui-radius-sm);
 		background-color: var(--ui-surface);
-		box-shadow: 0 4px 20px rgb(0 0 0 / .4);
+		box-shadow: var(--ui-shadow);
 		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-sm);
 		line-height: 1.4;
@@ -117,7 +121,7 @@
 		border: 0;
 		border-radius: var(--ui-radius-sm);
 		background-color: transparent;
-		color: var(--ui-accent-4);
+		color: var(--ui-accent-line);
 		cursor: pointer;
 		font-family: inherit;
 		font-size: inherit;

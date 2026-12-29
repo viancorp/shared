@@ -1,3 +1,14 @@
+<script lang="ts" module>
+	import type {BoxProps} from '../style.js';
+
+	export interface PageSelectorProps extends Omit<BoxProps, 'onchange' | 'children'> {
+		/** The first is 0 */
+		page: number;
+		totalPages: number;
+		onchange?: (page: number) => void;
+	}
+</script>
+
 <script lang="ts">
 	import ActionIcon from '../buttons/ActionIcon.svelte';
 	import Icon from '../icons/Icon.svelte';
@@ -5,16 +16,10 @@
 	import Group from '../layout/Group.svelte';
 	import {modals} from '../modals/modals.js';
 	import {notifications} from '../notifications/notifications.js';
+	import {styles} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 
-	interface Props {
-		/** The first is 0 */
-		page: number;
-		totalPages: number;
-		onchange?: (page: number) => void;
-	}
-
-	let {page = $bindable(), totalPages, onchange}: Props = $props();
+	let {page = $bindable(), totalPages, onchange, style, ...rest}: PageSelectorProps = $props();
 
 	const texts = $derived(getTexts());
 
@@ -25,14 +30,14 @@
 
 	async function ask() {
 		const number = await modals.prompt(texts.page, {isNumber: true});
-		if (number === false) return;
+		if (number === undefined) return;
 
 		if (Number.isInteger(number) && number >= 1 && number <= totalPages) go(number - 1);
 		else notifications.error(texts.invalidValue);
 	}
 </script>
 
-<Group align="end" style="height: 100%">
+<Group align="end" {...rest} style={styles('height:100%', style)}>
 	<Card p={0}>
 		<Group noWrap spacing="xs">
 			<ActionIcon disabled={page <= 0} label={texts.previousPage} onclick={() => go(page - 1)} variant="filled">

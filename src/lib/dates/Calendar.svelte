@@ -3,6 +3,8 @@
 	Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
 -->
 <script lang="ts" module>
+	import type {BoxProps} from '../style.js';
+
 	/** Which days there are to choose from */
 	export interface CalendarLimits {
 		/** First and last day that can be chosen */
@@ -14,7 +16,7 @@
 		locale?: string;
 	}
 
-	export interface CalendarProps extends CalendarLimits {
+	export interface CalendarProps extends CalendarLimits, Omit<BoxProps, 'onchange' | 'children' | 'autofocus'> {
 		value?: Date | null;
 		/** First and last day of a period. It may still have no end. */
 		range?: [Date | null, Date | null];
@@ -30,15 +32,19 @@
 	import Icon from '../icons/Icon.svelte';
 	import {pageLanguage} from '../language.js';
 	import Group from '../layout/Group.svelte';
+	import {styles, takeSpacing} from '../style.js';
 	import Title from '../text/Title.svelte';
 	import {getTexts} from '../texts.svelte.js';
 	import {addDays, addMonths, dayNumber, monthWeeks, startOfMonth} from './calendar.js';
 
 	let {
-		value, range = [null, null], onchange, min, max, marked, locale = pageLanguage(), autofocus = false,
+		value = $bindable(), range = [null, null], onchange, min, max, marked, locale = pageLanguage(), autofocus = false,
+		class: className, style, ...props
 	}: CalendarProps = $props();
 
 	let table: HTMLTableElement;
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 
 	/** The day Tab leads to. Its month is the one on screen. */
 	// svelte-ignore state_referenced_locally
@@ -80,6 +86,11 @@
 		return from !== null && to !== null && dayNumber(date) >= from && dayNumber(date) <= to;
 	}
 
+	function choose(date: Date) {
+		value = date;
+		onchange?.(date);
+	}
+
 	const steps: Record<string, (date: Date) => Date> = {
 		ArrowLeft: date => addDays(date, -1),
 		ArrowRight: date => addDays(date, 1),
@@ -103,7 +114,7 @@
 	}
 </script>
 
-<div class="calendar">
+<div {...rest} class={['calendar', className]} style={styles(spacing, style)}>
 	<Group noWrap position="apart">
 		<ActionIcon
 			disabled={!hasPrevious}
@@ -162,7 +173,7 @@
 									isSelected: isSelected(day),
 								}}
 								disabled={!isAllowed(day)}
-								onclick={() => onchange?.(day)}
+								onclick={() => choose(day)}
 								tabindex={isCursor(day) ? 0 : -1}
 							>
 								{day.getDate()}
@@ -240,7 +251,7 @@
 
 	.isOutside,
 	button:disabled {
-		color: var(--ui-dark-3);
+		color: var(--ui-text-faint);
 	}
 
 	button:disabled {
@@ -271,7 +282,7 @@
 	}
 
 	button.isSelected {
-		background-color: var(--ui-accent-8);
-		color: var(--ui-text-strong);
+		background-color: var(--ui-accent-fill);
+		color: var(--ui-accent-on);
 	}
 </style>

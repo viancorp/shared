@@ -1,22 +1,20 @@
-<script lang="ts">
-	import NativeSelect from '../fields/NativeSelect.svelte';
+<script lang="ts" generics="Value extends string | number">
+	import NativeSelect, {type NativeSelectItem} from '../fields/NativeSelect.svelte';
 	import {getTexts} from '../texts.svelte.js';
-	import type {SelectOptions} from './modals.js';
+	import type {SelectOptions, WindowProps} from './modals.js';
 	import Question from './Question.svelte';
 
-	interface Props extends SelectOptions {
-		modalID: string;
-		close: (answer: string | false) => void;
+	interface Props extends WindowProps<Value>, SelectOptions<Value> {
 		title: string;
-		data: (string | {value: string, label?: string})[];
+		data: readonly NativeSelectItem<Value>[];
 	}
 
-	let {modalID, close, title, data, label, initialValue, confirmText, cancelText}: Props = $props();
+	let {close, title, message, data, label, initialValue, confirmText, cancelText}: Props = $props();
 
-	const first = $derived(typeof data[0] === 'string' ? data[0] : data[0]?.value);
+	const first = $derived(typeof data[0] === 'object' ? data[0].value : data[0]);
 
 	// svelte-ignore state_referenced_locally
-	let value = $state(initialValue || first || '');
+	let value = $state<Value | undefined>(initialValue || first);
 
 	const texts = $derived(getTexts());
 </script>
@@ -25,10 +23,10 @@
 	cancelText={cancelText ?? texts.cancel}
 	color="green"
 	confirmText={confirmText ?? texts.confirm}
-	{modalID}
-	oncancel={() => close(false)}
+	{message}
+	oncancel={() => close()}
 	onconfirm={() => close(value)}
 	{title}
 >
-	<NativeSelect aria-labelledby={label ? undefined : `${modalID}-title`} autofocus bind:value {data} {label} size="md"/>
+	<NativeSelect aria-label={label ? undefined : title} autofocus bind:value {data} {label} size="md"/>
 </Question>

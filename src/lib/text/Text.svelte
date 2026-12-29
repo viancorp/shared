@@ -1,7 +1,7 @@
-<script lang="ts">
-	import {type BoxProps, type Color, type Length, length, shade, styles, takeSpacing} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Color, Length} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface TextProps extends BoxProps {
 		/** Tag to draw it as */
 		element?: string;
 		size?: Length;
@@ -9,18 +9,22 @@
 		color?: 'dimmed' | Color;
 		align?: 'left' | 'center' | 'right';
 	}
+</script>
+
+<script lang="ts">
+	import {length, styles, takeSpacing, tone} from '../style.js';
 
 	let {
 		element = 'div', size = 'md', weight = 'normal', color, align = 'left',
 		class: className, style, children, ...props
-	}: Props = $props();
+	}: TextProps = $props();
 
 	const weights = {normal: 400, medium: 500, semibold: 600, bold: 700};
 
 	const textColor = $derived.by(() => {
 		if (!color || color === 'dark') return 'var(--ui-text)';
 		if (color === 'dimmed') return 'var(--ui-text-dimmed)';
-		return shade(color, 6);
+		return tone(color, 'solid');
 	});
 
 	const box = $derived(takeSpacing(props));

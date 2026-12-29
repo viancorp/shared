@@ -1,10 +1,19 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLTableAttributes} from 'svelte/elements';
+	import type {SpacingProps} from '../style.js';
 
-	let {class: className, children, ...rest}: HTMLTableAttributes = $props();
+	export interface TableProps extends HTMLTableAttributes, SpacingProps {}
 </script>
 
-<table {...rest} class={['table', className]}>
+<script lang="ts">
+	import {styles, takeSpacing} from '../style.js';
+
+	let {class: className, style, children, ...props}: TableProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+</script>
+
+<table {...rest} class={['table', className]} style={styles(spacing, style)}>
 	{@render children?.()}
 </table>
 

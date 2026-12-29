@@ -13,7 +13,9 @@ test('EditableText asks with the text it has, and refuses what is no number', as
 	await row.getByRole('button', {name: '3', exact: true}).press('Enter');
 	await page.keyboard.type('many');
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('alert').filter({hasText: 'Not a valid value'})).toBeVisible();
+	await expect(page.getByRole('dialog').getByText('Not a valid value')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(row.getByRole('button', {name: '3', exact: true})).toBeVisible();
 
 	await row.getByRole('button', {name: 'M', exact: true}).click();
@@ -38,7 +40,7 @@ test('PageSelector goes to a page that exists', async ({page, open}) => {
 	await expect(selector).toContainText('5/5');
 	await expect(selector.getByRole('button', {name: 'Next page'})).toBeDisabled();
 
-	for (const wrong of ['6', '0', '-1', '1.5', 'x']) {
+	for (const wrong of ['6', '0', '-1', '1.5']) {
 		await go(wrong);
 		await expect(selector).toContainText('5/5');
 	}
@@ -77,4 +79,44 @@ test('a loading Button is not pressed, also not with the keyboard', async ({page
 
 	await page.getByRole('button', {name: 'Busy'}).press('Enter');
 	expect(await takeLog(page)).toEqual([]);
+});
+
+test('a loading Button does not send its form, by click or by Enter', async ({page, open}) => {
+	await open('/behaviour');
+
+	await page.getByRole('button', {name: 'Send'}).click();
+	expect(await takeLog(page)).toEqual(['sent']);
+
+	await page.getByRole('button', {name: 'Toggle loading'}).click();
+	await page.getByLabel('In a form').press('Enter');
+	await page.getByRole('button', {name: 'Send'}).dispatchEvent('click');
+	expect(await takeLog(page)).toEqual([]);
+});
+
+test('every colour a component asks for is in the theme, dark and light', async ({page, open}) => {
+	await open('/');
+
+	const missing = () => page.evaluate(() => {
+		const root = getComputedStyle(document.documentElement);
+		const asked = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).flatMap(rule => rule.cssText.match(/var\(--ui-[\w-]+\)/g) ?? []);
+		const inline = [...document.querySelectorAll('[style]')].flatMap(element => element.getAttribute('style')!.match(/var\(--ui-[\w-]+\)/g) ?? []);
+
+		return [...new Set([...asked, ...inline])].map(name => name.slice(4, -1)).filter(name => !root.getPropertyValue(name));
+	});
+
+	expect(await missing()).toEqual([]);
+
+	await page.getByRole('switch', {name: 'Light', exact: true}).check();
+	await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+	await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+	expect(await missing()).toEqual([]);
+});
+
+test('a colour with a name can be read in the browser too', async ({page, open}) => {
+	await open('/');
+
+	const colours = page.getByRole('group', {name: /^Any CSS colour/});
+	await expect(colours.getByRole('button', {name: 'white'}).first()).toHaveCSS('color', 'rgb(16, 17, 19)');
+	await expect(colours.getByRole('button', {name: 'black'}).first()).toHaveCSS('color', 'rgb(255, 255, 255)');
+	await expect(colours.getByRole('button', {name: 'Tomato'}).nth(1)).toHaveCSS('background-color', 'rgba(255, 99, 71, 0.35)');
 });

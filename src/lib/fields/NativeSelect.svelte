@@ -1,36 +1,39 @@
-<script lang="ts">
-	import {tick} from 'svelte';
+<script lang="ts" module>
 	import type {HTMLSelectAttributes} from 'svelte/elements';
-	import Icon from '../icons/Icon.svelte';
-	import {type FieldProps, splitField} from './field.js';
-	import Field from './Field.svelte';
+	import type {FieldProps} from './field.js';
 
-	interface Item {
-		value: string;
-		label?: string;
-		disabled?: boolean;
-	}
+	export type NativeSelectItem<Value> = Value | {value: Value, label?: string, disabled?: boolean};
 
-	interface Props extends Omit<HTMLSelectAttributes, 'value' | 'size' | 'multiple' | 'children' | keyof FieldProps>, Omit<FieldProps, 'rightSection'> {
+	export interface NativeSelectProps<Value extends string | number = string> extends
+		Omit<HTMLSelectAttributes, 'value' | 'onchange' | 'size' | 'multiple' | 'children' | keyof FieldProps>,
+		Omit<FieldProps, 'rightSection'> {
 		/** Always what is shown, also if it is not in `data`. To be able to refuse a choice: `bind:value={() => value, ask}`. */
-		value?: string | null;
-		data: (string | Item)[];
-		/** Shown while the value is empty */
+		value?: Value | null;
+		onchange?: (value: Value) => void;
+		data: readonly NativeSelectItem<Value>[];
+		/** Shown while there is no value */
 		placeholder?: string;
 	}
+</script>
 
-	let {value = $bindable(), data, placeholder = '', onchange, ...props}: Props = $props();
+<script lang="ts" generics="Value extends string | number">
+	import {tick} from 'svelte';
+	import Icon from '../icons/Icon.svelte';
+	import {splitField} from './field.js';
+	import Field from './Field.svelte';
+
+	let {value = $bindable(), data, placeholder = '', onchange, ...props}: NativeSelectProps<Value> = $props();
 
 	let select: HTMLSelectElement;
 
 	const {field, rest} = $derived(splitField(props));
 
-	const items = $derived(data.map(item => typeof item === 'string' ? {value: item} : item) as Item[]);
-	const current = $derived(value ?? '');
-	const isListed = $derived(items.some(item => item.value === current));
+	const items = $derived(data.map(item => typeof item === 'object' ? item : {value: item}));
+	const index = $derived(items.findIndex(item => item.value === value));
 
 	function show() {
-		select.value = current;
+		// The option for a value that is not in the list comes first.
+		select.selectedIndex = Math.max(index, 0);
 	}
 
 	$effect(() => {
@@ -38,37 +41,43 @@
 		show();
 	});
 
-	async function change(event: Event & {currentTarget: HTMLSelectElement}) {
-		value = event.currentTarget.value;
-		onchange?.(event);
+	async function change() {
+		const chosen = items[select.selectedIndex - (index < 0 ? 1 : 0)].value;
+
+		value = chosen;
+		onchange?.(chosen);
 
 		await tick();
 		show();
 	}
 </script>
 
-<Field {...field} rightSection={chevron}>
+<Field {...field}>
 	{#snippet control(attributes)}
 		<select {...rest} {...attributes} bind:this={select} onchange={change}>
-			{#if !isListed}
-				<option value={current} disabled hidden>{current || placeholder}</option>
+			{#if index < 0}
+				<option value={value ?? ''} disabled hidden>{value ?? placeholder}</option>
 			{/if}
 
-			{#each items as item (item.value)}
+			{#each items as item, position (position)}
 				<option value={item.value} disabled={item.disabled}>{item.label ?? item.value}</option>
 			{/each}
 		</select>
+
+		<span class="chevron"><Icon name="selector" size={18}/></span>
 	{/snippet}
 </Field>
 
-{#snippet chevron()}
-	<span class="chevron"><Icon name="selector" size={18}/></span>
-{/snippet}
-
 <style>
+	/* Over the end of the select, which answers for it. */
 	.chevron {
+		position: absolute;
+		top: 0;
+		right: 9px;
+		bottom: 0;
 		display: flex;
-		color: var(--ui-gray-6);
+		align-items: center;
+		color: var(--ui-text-dimmed);
 		pointer-events: none;
 	}
 

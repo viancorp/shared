@@ -5,6 +5,7 @@
 	import Section from './Section.svelte';
 
 	const colors = ['accent', 'green', 'teal', 'gray', 'red', 'yellow', 'orange', 'violet', 'dark'];
+	const ownColors = ['white', 'black', '#ffd43b', '#1a2b6b', 'Tomato', 'rgb(120, 200, 120)', '#25262baa'];
 	const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 </script>
 
@@ -36,8 +37,17 @@
 			<Button uppercase>Uppercase</Button>
 			<Button radius={0}>Square</Button>
 			<Button color="#8a5a2baa" compact style="border: 1px solid #8a5a2b">#8a5a2baa</Button>
-			<Button color="#ffd43b" compact variant="subtle">#ffd43b</Button>
 		</Group>
+	</Example>
+
+	<Example name="Any CSS colour can be read in every variant">
+		{#each ['filled', 'light', 'subtle', 'outline'] as const as variant (variant)}
+			<Group spacing="xs">
+				{#each ownColors as color (color)}
+					<Button {color} {variant}>{color}</Button>
+				{/each}
+			</Group>
+		{/each}
 	</Example>
 
 	<Example name="Button with icons, whole width, sharing a Group">

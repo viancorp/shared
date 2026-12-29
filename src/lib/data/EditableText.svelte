@@ -1,71 +1,75 @@
 <!-- A text that asks for a new value when it is clicked. -->
-<script lang="ts" generics="IsNumber extends boolean = false">
-	import type {Snippet} from 'svelte';
-	import {parseNumber} from '../fields/number.js';
-	import {modals} from '../modals/modals.js';
-	import {notifications} from '../notifications/notifications.js';
-	import {getTexts} from '../texts.svelte.js';
+<script lang="ts" module>
+	import type {BoxProps} from '../style.js';
 
-	interface Props {
+	export interface EditableTextProps<IsNumber extends boolean = false> extends Omit<BoxProps, 'onchange'> {
 		/** What the question starts with */
 		initialValue?: string | number | null;
 		/** To choose from, in place of typing */
-		data?: string[];
+		data?: readonly (IsNumber extends true ? number : string)[];
 		isNumber?: IsNumber;
 		onchange: (value: IsNumber extends true ? number : string) => void;
 		disabled?: boolean;
-		children?: Snippet;
-	}
-
-	let {initialValue, data = [], isNumber, onchange, disabled = false, children}: Props = $props();
-
-	type Value = Parameters<typeof onchange>[0];
-
-	async function edit() {
-		const texts = getTexts();
-
-		const answer = data.length
-			? await modals.select(texts.editValue, data, {initialValue: String(initialValue ?? '')})
-			: await modals.prompt(texts.editValue, {initialValue});
-
-		if (answer === false) return;
-
-		const value = isNumber ? parseNumber(answer) : answer.trim();
-
-		if (value === undefined) notifications.error(texts.invalidValue);
-		else onchange(value as Value);
 	}
 </script>
 
-{#if disabled}
-	<div>{@render children?.()}</div>
-{:else}
-	<button type="button" onclick={edit}>{@render children?.()}</button>
-{/if}
+<script lang="ts" generics="IsNumber extends boolean = false">
+	import {modals} from '../modals/modals.js';
+	import {styles, takeSpacing} from '../style.js';
+	import {getTexts} from '../texts.svelte.js';
 
-<style>
-	div,
-	button {
-		min-height: 1.3em;
+	let {initialValue, data, isNumber, onchange, disabled = false, class: className, style, children, ...props}: EditableTextProps<IsNumber> = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+
+	function ask(): Promise<string | number | undefined> {
+		const title = getTexts().editValue;
+
+		if (data?.length) return modals.select<string | number>(title, data, {initialValue});
+		if (isNumber) return modals.prompt(title, {initialValue, isNumber: true});
+		return modals.prompt(title, {initialValue}).then(text => text?.trim());
 	}
 
-	button {
+	async function edit() {
+		const value = await ask();
+
+		if (value !== undefined) onchange(value as IsNumber extends true ? number : string);
+	}
+</script>
+
+<svelte:element
+	this={disabled ? 'div' : 'button'}
+	{...rest}
+	type={disabled ? undefined : 'button'}
+	class={['editable', className]}
+	onclick={disabled ? undefined : edit}
+	style={styles(spacing, style)}
+>
+	{@render children?.()}
+</svelte:element>
+
+<style>
+	.editable {
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
 		display: block;
 		width: 100%;
+		min-height: 1.3em;
 		padding: 0;
 		border: 0;
 		background: none;
 		color: inherit;
-		cursor: pointer;
 		font: inherit;
 		text-align: inherit;
 		touch-action: manipulation;
 	}
 
-	button:focus-visible {
+	button.editable {
+		cursor: pointer;
+	}
+
+	.editable:focus-visible {
 		outline: 2px solid var(--ui-focus);
 		outline-offset: 2px;
 	}

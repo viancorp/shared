@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {matchesHotkey} from '../../src/lib/keys/hotkey.js';
+import {matchesHotkey} from '../../src/lib/keys/hotkeys.js';
 
 function press(key: string, modifiers: Partial<KeyboardEvent> = {}, code = '') {
 	return {key, code, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, ...modifiers} as KeyboardEvent;

@@ -16,7 +16,7 @@
 
 	// A window never changes: it opens, and it closes.
 	// svelte-ignore state_referenced_locally
-	const {id, component: Content, props: contentProps, options: {size = 'auto', centered, withCloseButton}} = modal;
+	const {id, component: Content, props: contentProps, options: {title, size = 'auto', centered, withCloseButton}} = modal;
 
 	setContext(WINDOW_ID, id);
 
@@ -38,7 +38,7 @@
 >
 	<div
 		{id}
-		aria-labelledby="{id}-title"
+		aria-label={title}
 		aria-modal="true"
 		class={['window', {isFull: size === 'full'}]}
 		role="dialog"

@@ -17,6 +17,8 @@
 	let checked = $state(true);
 	let day = $state('today');
 	let chosen = $state(['qr']);
+	let year = $state<number | null>(2027);
+	let price = $state(12.5);
 </script>
 
 <Section title="Fields">
@@ -64,6 +66,12 @@ of text"/>
 			<Grid.Col span={6}><NumberInput label="One digit after the point" precision={1} step={.1} value={1.5}/></Grid.Col>
 			<Grid.Col span={6}><NumberInput disabled label="Disabled" value={5}/></Grid.Col>
 			<Grid.Col span={6}><NumberInput label="xs" size="xs" style="width: 5em" value={5}/></Grid.Col>
+			<Grid.Col span={6}><NumberInput bind:value={year} label="Without a number" nullable/></Grid.Col>
+			<Grid.Col span={6}>
+				<NumberInput bind:value={price} label="In Italian, with a sign at the end" locale="it" min={0} precision={2}>
+					{#snippet rightSection()}€{/snippet}
+				</NumberInput>
+			</Grid.Col>
 			<Grid.Col span={6}><NumberInput bind:value={pieces} buttons="sides" max={4} min={0} size="xs"/></Grid.Col>
 			<Grid.Col span={6}><NumberInput bind:value={pieces} buttons="sides" max={4} min={0} size="md"/></Grid.Col>
 		</Grid>
@@ -102,9 +110,11 @@ of text"/>
 
 	<Example name="RadioGroup and ChipGroup">
 		<RadioGroup bind:value={day} items={days} label="One of these"/>
-		<RadioGroup bind:value={day} items={days} size="xs"/>
+		<Group>{#each sizes as size (size)}<RadioGroup bind:value={day} items={days} {size}/>{/each}</Group>
 		<ChipGroup bind:value={chosen} items={formats} label="Any of these"/>
-		<ChipGroup bind:value={chosen} color="red" items={formats} size="xs" spacing="xs"/>
+		{#each sizes as size (size)}
+			<ChipGroup bind:value={chosen} color="red" items={formats} {size} spacing="xs"/>
+		{/each}
 		<ChipGroup disabled items={formats} value={['qr']}/>
 	</Example>
 </Section>

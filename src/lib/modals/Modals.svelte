@@ -4,11 +4,15 @@
 	import {dismiss, dismissDownTo, modals} from './modals.js';
 	import Window from './Window.svelte';
 
-	const top = $derived($modals.at(-1)?.id);
+	const top = $derived(last($modals)?.id);
 
 	/** What had the focus before each open window */
 	let openers: {id: string, element: Element | null}[] = [];
 	let lastFocused: HTMLElement | undefined;
+
+	function last<Item>(items: Item[]): Item | undefined {
+		return items[items.length - 1];
+	}
 
 	function getWindow(id: string | undefined): HTMLElement | null {
 		return id ? document.getElementById(id) : null;
@@ -31,7 +35,7 @@
 		let before = closed.length ? closed[0].element : document.activeElement;
 
 		if (closed.length) {
-			const topWindow = getWindow(ids.at(-1));
+			const topWindow = getWindow(last(ids));
 			const canReturn = before instanceof HTMLElement && before.isConnected && (!topWindow || topWindow.contains(before));
 
 			(canReturn ? before as HTMLElement : topWindow)?.focus({preventScroll: true});
@@ -71,12 +75,12 @@
 			.filter(element => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0);
 
 		const from = document.activeElement;
-		const isAtEnd = event.shiftKey ? from === stops[0] || from === topWindow : from === stops.at(-1);
+		const isAtEnd = event.shiftKey ? from === stops[0] || from === topWindow : from === last(stops);
 
 		if (stops.length && !isAtEnd) return;
 
 		event.preventDefault();
-		stops.at(event.shiftKey ? -1 : 0)?.focus();
+		(event.shiftKey ? last(stops) : stops[0])?.focus();
 	}
 </script>
 

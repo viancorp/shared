@@ -1,45 +1,54 @@
 <script lang="ts">
-	import {parseNumber} from '../fields/number.js';
+	import {formatNumber, parseNumber} from '../fields/number.js';
 	import TextInput from '../fields/TextInput.svelte';
+	import {pageLanguage} from '../language.js';
 	import {getTexts} from '../texts.svelte.js';
-	import type {PromptOptions} from './modals.js';
+	import {onFill, type PromptOptions, type WindowProps} from './modals.js';
 	import Question from './Question.svelte';
 
-	interface Props extends PromptOptions {
-		modalID: string;
-		close: (answer: string | number | false) => void;
+	interface Props extends WindowProps<string | number>, PromptOptions {
 		title: string;
 		isNumber?: boolean;
 	}
 
-	let {modalID, close, title, label, initialValue, confirmText, cancelText, isNumber = false}: Props = $props();
+	let {close, title, message, label, initialValue, confirmText, cancelText, isNumber = false}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
-	let text = $state(String(initialValue ?? ''));
+	let text = $state(typeof initialValue === 'number' ? formatNumber(initialValue, pageLanguage()) : initialValue ?? '');
+	let isRefused = $state(false);
 
 	const texts = $derived(getTexts());
 
 	function confirm() {
-		close(isNumber ? parseNumber(text) ?? NaN : text);
+		const answer = isNumber ? parseNumber(text) : text;
+
+		if (answer === undefined) isRefused = true;
+		else close(answer);
 	}
+
+	onFill(filled => {
+		text = filled;
+		confirm();
+	});
 </script>
 
 <Question
 	cancelText={cancelText ?? texts.cancel}
 	color="green"
 	confirmText={confirmText ?? texts.confirm}
-	{modalID}
-	oncancel={() => close(false)}
+	{message}
+	oncancel={() => close()}
 	onconfirm={confirm}
 	{title}
 >
 	<TextInput
-		aria-labelledby={label ? undefined : `${modalID}-title`}
+		aria-label={label ? undefined : title}
 		autocomplete="off"
 		autofocus
 		bind:value={text}
-		inputmode={isNumber ? 'decimal' : undefined}
+		error={isRefused && texts.invalidValue}
 		{label}
+		oninput={() => isRefused = false}
 		onkeydown={event => {
 			if (event.key !== 'Enter' || event.isComposing) return;
 

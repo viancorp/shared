@@ -1,13 +1,17 @@
-<script lang="ts">
-	import {type BoxProps, type Length, length, styles, takeSpacing} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Length} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface GridProps extends BoxProps {
 		cols?: number;
 		/** Between columns and rows. The grid is wider than its parent by this much, so that the outer columns line up with it: `m={0}` stops that. */
 		spacing?: Length;
 	}
+</script>
 
-	let {cols = 12, spacing = 'md', class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {length, styles, takeSpacing} from '../style.js';
+
+	let {cols = 12, spacing = 'md', class: className, style, children, ...props}: GridProps = $props();
 
 	const box = $derived(takeSpacing(props));
 </script>

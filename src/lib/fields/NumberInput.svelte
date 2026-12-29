@@ -1,32 +1,42 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLInputAttributes} from 'svelte/elements';
-	import ActionIcon from '../buttons/ActionIcon.svelte';
-	import Icon from '../icons/Icon.svelte';
-	import type {Size} from '../style.js';
-	import {getTexts} from '../texts.svelte.js';
-	import {type FieldProps, splitField} from './field.js';
-	import Field from './Field.svelte';
-	import {fitNumber, parseNumber} from './number.js';
+	import type {FieldProps} from './field.js';
 
-	interface Props extends
+	export interface NumberInputProps<Nullable extends boolean = false> extends
 		Omit<HTMLInputAttributes, 'value' | 'onchange' | 'min' | 'max' | 'step' | 'type' | 'size' | keyof FieldProps>,
-		Omit<FieldProps, 'rightSection'> {
+		FieldProps {
 		value?: number | null;
 		/** The new number, once, when the user has finished: Enter, leaving the field, or a step. Not if it is the same as before. */
-		onchange?: (value: number) => void;
+		onchange?: (value: Nullable extends true ? number | null : number) => void;
+		/** May be left empty: that is `null`. Otherwise an emptied field gets its number back. */
+		nullable?: Nullable;
+		/** 0 or more brings up the keyboard with numbers only, which has no minus. */
 		min?: number;
 		max?: number;
 		step?: number;
-		/** Digits after the point */
+		/** Digits after the point, always all of them */
 		precision?: number;
 		/** Small arrows inside the field, or a button on each side */
 		buttons?: 'arrows' | 'sides';
+		/** How decimals are written. The language of the page if not given. */
+		locale?: string;
 	}
+</script>
+
+<script lang="ts" generics="Nullable extends boolean = false">
+	import ActionIcon from '../buttons/ActionIcon.svelte';
+	import Icon from '../icons/Icon.svelte';
+	import {pageLanguage} from '../language.js';
+	import type {Size} from '../style.js';
+	import {getTexts} from '../texts.svelte.js';
+	import {splitField} from './field.js';
+	import Field from './Field.svelte';
+	import {fitNumber, formatNumber, parseNumber} from './number.js';
 
 	let {
-		value = $bindable(), onchange, min = -Infinity, max = Infinity, step = 1, precision = 0, buttons = 'arrows',
-		onblur, oninput, onkeydown, ...props
-	}: Props = $props();
+		value = $bindable(), onchange, nullable, min = -Infinity, max = Infinity, step = 1, precision = 0, buttons = 'arrows', locale = pageLanguage(),
+		rightSection, onblur, oninput, onkeydown, ...props
+	}: NumberInputProps<Nullable> = $props();
 
 	/** What is in the field while someone types. Nobody else hears of it until they finish. */
 	let typed = $state<string>();
@@ -35,31 +45,39 @@
 
 	const texts = $derived(getTexts());
 	const locked = $derived(Boolean(props.disabled || props.readonly));
-	const inputmode = $derived(Number.isFinite(min) && min < 0 ? 'text' : precision ? 'decimal' : 'numeric');
+	const hasArrows = $derived(buttons === 'arrows' && !locked);
+	const inputmode = $derived(min < 0 ? 'text' : precision ? 'decimal' : 'numeric');
+	const shown = $derived(value == null ? '' : formatNumber(value, locale, precision));
 
 	const iconSizes: Record<Size, Size> = {xs: 'md', sm: 'lg', md: 'xl', lg: 'xl', xl: 'xl'};
 
-	function set(number: number) {
-		const next = fitNumber(number, {min, max, precision});
+	function set(next: number | null) {
 		typed = undefined;
 
-		if (next === value) return;
+		if (next === (value ?? null)) return;
 
 		value = next;
-		onchange?.(next);
+		onchange?.(next as Nullable extends true ? number | null : number);
 	}
 
 	function finish() {
-		if (typed === undefined) return;
+		// Not touched, or typed back to what it was
+		if (typed === undefined || typed === shown) {
+			typed = undefined;
+			return;
+		}
 
 		const number = parseNumber(typed);
 
-		if (number === undefined) typed = undefined;
-		else set(number);
+		if (number !== undefined) set(fitNumber(number, {min, max, precision}));
+		else if (nullable && !typed.trim()) set(null);
+		else typed = undefined;
 	}
 
 	function stepBy(direction: 1 | -1) {
-		set((parseNumber(typed ?? '') ?? value ?? 0) + direction * step);
+		const from = parseNumber(typed ?? '') ?? value ?? 0;
+
+		set(fitNumber(from + direction * step, {min, max, precision}));
 	}
 
 	function keydown(event: KeyboardEvent) {
@@ -73,7 +91,7 @@
 </script>
 
 {#snippet numberField()}
-	<Field {...field} filled={buttons === 'sides'} rightSection={buttons === 'arrows' && !locked ? arrows : undefined}>
+	<Field {...field} filled={buttons === 'sides'} rightSection={hasArrows ? arrows : rightSection}>
 		{#snippet control(attributes)}
 			<input
 				type="text"
@@ -85,6 +103,7 @@
 				aria-valuemin={Number.isFinite(min) ? min : undefined}
 				aria-valuemax={Number.isFinite(max) ? max : undefined}
 				aria-valuenow={value ?? undefined}
+				aria-valuetext={shown}
 				onblur={event => {
 					finish();
 					onblur?.(event);
@@ -97,13 +116,17 @@
 					keydown(event);
 					onkeydown?.(event);
 				}}
-				value={typed ?? value ?? ''}
+				value={typed ?? shown}
 			/>
 		{/snippet}
 	</Field>
 {/snippet}
 
 {#snippet arrows()}
+	{#if rightSection}
+		<div class="own">{@render rightSection()}</div>
+	{/if}
+
 	<div class={['arrows', field.size ?? 'sm']}>
 		<button type="button" tabindex="-1" aria-hidden="true" disabled={value != null && value >= max} onclick={() => stepBy(1)}></button>
 		<button type="button" tabindex="-1" aria-hidden="true" disabled={value != null && value <= min} onclick={() => stepBy(-1)}></button>
@@ -139,6 +162,12 @@
 		align-items: center;
 		gap: 5px;
 		text-align: center;
+	}
+
+	.own {
+		display: flex;
+		align-items: center;
+		padding: 0 10px;
 	}
 
 	.arrows {

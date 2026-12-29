@@ -1,11 +1,22 @@
 <!-- Sizes from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
-	import type {Snippet} from 'svelte';
+<script lang="ts" module>
+	import type {HTMLLiAttributes} from 'svelte/elements';
+	import type {SpacingProps} from '../style.js';
 
-	let {title, children}: {title: string, children?: Snippet} = $props();
+	export interface TimelineItemProps extends Omit<HTMLLiAttributes, 'title'>, SpacingProps {
+		title: string;
+	}
 </script>
 
-<li>
+<script lang="ts">
+	import {styles, takeSpacing} from '../style.js';
+
+	let {title, style, children, ...props}: TimelineItemProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+</script>
+
+<li {...rest} style={styles(spacing, style)}>
 	<div class="title">{title}</div>
 	{@render children?.()}
 </li>

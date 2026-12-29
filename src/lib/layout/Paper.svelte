@@ -1,12 +1,16 @@
-<script lang="ts">
-	import {type BoxProps, type Length, length, styles, takeSpacing} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Length} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface PaperProps extends BoxProps {
 		p?: Length;
 		withBorder?: boolean;
 	}
+</script>
 
-	let {p = 'md', withBorder = false, class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {length, styles, takeSpacing} from '../style.js';
+
+	let {p = 'md', withBorder = false, class: className, style, children, ...props}: PaperProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>

@@ -1,33 +1,48 @@
 <!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
-	import type {Length, SpacingProps} from '../style.js';
+<script lang="ts" module>
 	import type {Choice} from './choice.js';
-	import Choices from './Choices.svelte';
+	import type {ChoicesProps} from './Choices.svelte';
 
-	interface Props extends SpacingProps {
-		value?: string;
-		items: Choice[];
-		onchange?: (value: string) => void;
-		label?: string;
-		size?: 'xs' | 'sm';
-		spacing?: Length;
-		disabled?: boolean;
-	}
-
-	let {value = $bindable(), items, onchange, label, size = 'sm', spacing, disabled = false, ...margins}: Props = $props();
-
-	const name = $props.id();
-
-	function choose(item: string) {
-		value = item;
-		onchange?.(item);
+	export interface RadioGroupProps<Value extends string | number = string> extends ChoicesProps {
+		/** To be able to refuse a choice: `bind:value={() => value, ask}` */
+		value?: Value | null;
+		items: readonly Choice<Value>[];
+		onchange?: (value: Value) => void;
 	}
 </script>
 
-<Choices {...margins} fontSize={size} {label} role="radiogroup" {spacing}>
-	{#each items as item (item.value)}
-		<label class={['radio', size]}>
-			<input type="radio" {name} value={item.value} checked={item.value === value} {disabled} onchange={() => choose(item.value)}/>
+<script lang="ts" generics="Value extends string | number">
+	import {tick} from 'svelte';
+	import {length} from '../style.js';
+	import Choices from './Choices.svelte';
+
+	let {value = $bindable(), items, onchange, size = 'sm', disabled = false, ...rest}: RadioGroupProps<Value> = $props();
+
+	const name = $props.id();
+
+	async function choose(item: Value) {
+		const inputs = [...document.getElementsByName(name)] as HTMLInputElement[];
+
+		value = item;
+		onchange?.(item);
+
+		// Back to what the value says, if the choice was refused.
+		await tick();
+		inputs.forEach((input, index) => input.checked = items[index]?.value === value);
+	}
+</script>
+
+<Choices role="radiogroup" {...rest} {size}>
+	{#each items as item, index (index)}
+		<label class={['radio', size]} style:font-size={length(size, 'font-size')}>
+			<input
+				type="radio"
+				{name}
+				value={item.value}
+				checked={item.value === value}
+				disabled={disabled || item.disabled}
+				onchange={() => choose(item.value)}
+			/>
 			{item.label}
 		</label>
 	{/each}
@@ -40,14 +55,29 @@
 		align-items: center;
 		gap: 8px;
 		cursor: pointer;
-		font-size: var(--ui-font-size-sm);
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
 	}
 
 	.xs {
+		--size: 16px;
 		gap: 5px;
-		font-size: var(--ui-font-size-xs);
+	}
+
+	.sm {
+		--size: 20px;
+	}
+
+	.md {
+		--size: 24px;
+	}
+
+	.lg {
+		--size: 30px;
+	}
+
+	.xl {
+		--size: 36px;
 	}
 
 	input {
@@ -57,8 +87,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 20px;
-		height: 20px;
+		width: var(--size);
+		height: var(--size);
 		margin: 0;
 		border: 1px solid var(--ui-border);
 		border-radius: 50%;
@@ -66,17 +96,12 @@
 		cursor: inherit;
 	}
 
-	.xs input {
-		width: 16px;
-		height: 16px;
-	}
-
 	input:checked::before {
 		content: '';
 		width: 40%;
 		height: 40%;
 		border-radius: 50%;
-		background-color: #fff;
+		background-color: var(--ui-radio-dot);
 	}
 
 	input:focus-visible {
@@ -95,10 +120,12 @@
 		.radio::after {
 			content: '';
 			position: absolute;
-			top: -12px;
+			top: 50%;
 			right: 0;
-			bottom: -12px;
 			left: 0;
+			height: 100%;
+			min-height: 44px;
+			transform: translateY(-50%);
 		}
 	}
 </style>

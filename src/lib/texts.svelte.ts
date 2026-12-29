@@ -1,46 +1,49 @@
-/** Every word the components show or read aloud. The library has none of its own: the app gives them once, see `setTexts`. */
-export interface Texts {
+const english = {
 	/** Answers of `modals.confirm` */
-	yes: string;
-	no: string;
+	yes: 'Yes',
+	no: 'No',
 	/** Closes `modals.alert` */
-	ok: string;
+	ok: 'OK',
 	/** Buttons of `modals.prompt` and `modals.select` */
-	confirm: string;
-	cancel: string;
+	confirm: 'Confirm',
+	cancel: 'Cancel',
 	/** The cross of a window or a notification */
-	close: string;
+	close: 'Close',
 	/** `notifications.loading` until it is done */
-	loading: string;
+	loading: 'One moment',
 	/** `notifications.error` without a message of its own */
-	error: string;
-	/** A typed number that is not one, or is out of range */
-	invalidValue: string;
+	error: 'Something went wrong',
+	/** A typed number that is not one, or a page that is not there */
+	invalidValue: 'Not a valid value',
 	/** Title when `EditableText` asks for the new value */
-	editValue: string;
+	editValue: 'New value',
 	/** Title when `PageSelector` asks for a page */
-	page: string;
-	previousPage: string;
-	nextPage: string;
-	previousMonth: string;
-	nextMonth: string;
+	page: 'Page',
+	previousPage: 'Previous page',
+	nextPage: 'Next page',
+	previousMonth: 'Previous month',
+	nextMonth: 'Next month',
+	/** Titles of the calendars, for screen readers */
+	chooseDay: 'Choose a day',
+	choosePeriod: 'Choose first and last day',
 	/** Empties a `DatePicker` that may be empty */
-	clear: string;
-	increase: string;
-	decrease: string;
-	showPassword: string;
-	hidePassword: string;
-}
+	clear: 'No date',
+	increase: 'More',
+	decrease: 'Less',
+	showPassword: 'Show password',
+	hidePassword: 'Hide password',
+};
 
-let current = $state.raw<Texts>();
+/** Every word the components show or read aloud. */
+export type Texts = typeof english;
 
-/** Call it once, in the app's root layout. */
-export function setTexts(texts: Texts): void {
-	current = texts;
+let current = $state.raw(english);
+
+/** The app's own words. Call it once, in the root layout. What it leaves out stays English. */
+export function setTexts(texts: Partial<Texts>): void {
+	current = {...english, ...texts};
 }
 
 export function getTexts(): Texts {
-	if (!current) throw new Error('@viancorp/ui has no words yet: call setTexts() in the root layout');
-
 	return current;
 }

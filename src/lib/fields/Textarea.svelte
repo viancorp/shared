@@ -1,14 +1,18 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLTextareaAttributes} from 'svelte/elements';
-	import {type FieldProps, splitField} from './field.js';
-	import Field from './Field.svelte';
+	import type {FieldProps} from './field.js';
 
-	interface Props extends Omit<HTMLTextareaAttributes, keyof FieldProps>, FieldProps {
+	export interface TextareaProps extends Omit<HTMLTextareaAttributes, keyof FieldProps>, FieldProps {
 		/** Lets the user drag it larger */
 		resize?: 'none' | 'vertical' | 'both';
 	}
+</script>
 
-	let {value = $bindable(), resize = 'none', ...props}: Props = $props();
+<script lang="ts">
+	import {splitField} from './field.js';
+	import Field from './Field.svelte';
+
+	let {value = $bindable(), resize = 'none', ...props}: TextareaProps = $props();
 
 	const {field, rest} = $derived(splitField(props));
 </script>

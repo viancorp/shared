@@ -1,15 +1,19 @@
 <!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
-	import {type BoxProps, type Color, type Length, length, styles, takeSpacing, variantColors} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Color, Length, Size} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface BadgeProps extends BoxProps {
 		variant?: 'light' | 'filled';
 		color?: Color;
-		size?: 'md' | 'lg';
+		size?: Size;
 		radius?: Length;
 	}
+</script>
 
-	let {variant = 'light', color = 'accent', size = 'md', radius = 'xl', class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {length, styles, takeSpacing, variantColors} from '../style.js';
+
+	let {variant = 'light', color = 'accent', size = 'md', radius = 'xl', class: className, style, children, ...props}: BadgeProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
@@ -35,15 +39,32 @@
 		font-size: 11px;
 		font-weight: 700;
 		letter-spacing: .25px;
-		line-height: 18px;
+		line-height: 1;
 		text-transform: uppercase;
+	}
+
+	.xs {
+		height: 16px;
+		padding: 0 7.7px;
+		font-size: 9px;
+	}
+
+	.sm {
+		height: 18px;
+		padding: 0 9px;
+		font-size: 10px;
 	}
 
 	.lg {
 		height: 26px;
 		padding: 0 14.3px;
 		font-size: 13px;
-		line-height: 24px;
+	}
+
+	.xl {
+		height: 32px;
+		padding: 0 17px;
+		font-size: 16px;
 	}
 
 	.light {
@@ -53,7 +74,7 @@
 
 	.filled {
 		background-color: var(--fill);
-		color: var(--ui-text-strong);
+		color: var(--on);
 	}
 
 	span {

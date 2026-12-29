@@ -1,16 +1,20 @@
 <!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
+<script lang="ts" module>
 	import type {Snippet} from 'svelte';
-	import {type BoxProps, type Color, styles, takeSpacing, variantColors} from '../style.js';
+	import type {BoxProps, Color} from '../style.js';
 
-	interface Props extends Omit<BoxProps, 'title'> {
+	export interface AlertProps extends Omit<BoxProps, 'title'> {
 		title?: string;
 		variant?: 'light' | 'filled';
 		color?: Color;
 		icon?: Snippet;
 	}
+</script>
 
-	let {title, variant = 'light', color = 'red', icon, class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {styles, takeSpacing, variantColors} from '../style.js';
+
+	let {title, variant = 'light', color = 'red', icon, class: className, style, children, ...props}: AlertProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
@@ -45,7 +49,7 @@
 
 	.filled {
 		background-color: var(--fill);
-		color: var(--ui-text-strong);
+		color: var(--on);
 	}
 
 	.content {
@@ -59,7 +63,7 @@
 		font-weight: 700;
 	}
 
-	.message {
+	.light .message {
 		color: var(--ui-text-strong);
 	}
 </style>

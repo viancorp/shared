@@ -1,19 +1,23 @@
 <!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLButtonAttributes} from 'svelte/elements';
-	import {type Color, type Size, type SpacingProps, styles, takeSpacing, variantColors} from '../style.js';
+	import type {Color, Size, SpacingProps} from '../style.js';
 
-	interface Props extends Omit<HTMLButtonAttributes, 'color'>, SpacingProps {
+	export interface ActionIconProps extends Omit<HTMLButtonAttributes, 'color' | 'aria-label'>, SpacingProps {
 		/** What it does, for screen readers */
-		label?: string;
+		label: string;
 		/** `hover` has a background only under the mouse */
 		variant?: 'hover' | 'filled' | 'light' | 'subtle';
 		color?: Color;
 		/** A size, or pixels */
 		size?: Size | number;
 	}
+</script>
 
-	let {label, variant = 'hover', color = 'gray', size = 'md', class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {styles, takeSpacing, variantColors} from '../style.js';
+
+	let {label, variant = 'hover', color = 'gray', size = 'md', class: className, style, children, ...props}: ActionIconProps = $props();
 
 	const sizes: Record<Size, number> = {xs: 18, sm: 22, md: 28, lg: 34, xl: 44};
 
@@ -66,7 +70,7 @@
 
 	.filled {
 		background-color: var(--fill);
-		color: var(--ui-text-strong);
+		color: var(--on);
 	}
 
 	.light {
@@ -83,7 +87,7 @@
 		}
 
 		.light:hover {
-			filter: brightness(1.2);
+			background-color: var(--tint-hover);
 		}
 
 		.subtle:hover {

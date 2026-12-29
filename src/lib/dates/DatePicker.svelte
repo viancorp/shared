@@ -1,34 +1,39 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLButtonAttributes} from 'svelte/elements';
-	import {type FieldProps, splitField} from '../fields/field.js';
-	import Field from '../fields/Field.svelte';
-	import {pageLanguage} from '../language.js';
-	import {modals} from '../modals/modals.js';
-	import {styles} from '../style.js';
+	import type {FieldProps} from '../fields/field.js';
 	import type {CalendarLimits} from './Calendar.svelte';
-	import {dayNumber} from './calendar.js';
-	import CalendarWindow from './CalendarWindow.svelte';
-	import {calendarWindowOptions} from './pick-period.js';
 
-	interface Props extends
+	export interface DatePickerProps<Nullable extends boolean = false> extends
 		Omit<HTMLButtonAttributes, 'value' | 'onchange' | keyof FieldProps>,
 		Omit<FieldProps, 'rightSection'>,
 		CalendarLimits {
 		value?: Date | null;
 		/** The new day, at midnight. Not if it is the same as before. */
-		onchange?: (date: Date | null) => void;
+		onchange?: (date: Nullable extends true ? Date | null : Date) => void;
 		/** May be emptied: in the calendar, or with a right click */
-		nullable?: boolean;
+		nullable?: Nullable;
 		/** How the day is written. 31/12/26 or what the language makes of it, if not given. */
 		format?: (date: Date) => string;
 		/** `title` shows the day as a heading */
 		mode?: 'input' | 'title';
 	}
+</script>
+
+<script lang="ts" generics="Nullable extends boolean = false">
+	import {splitField} from '../fields/field.js';
+	import Field from '../fields/Field.svelte';
+	import {pageLanguage} from '../language.js';
+	import {modals} from '../modals/modals.js';
+	import {styles} from '../style.js';
+	import {getTexts} from '../texts.svelte.js';
+	import {dayNumber} from './calendar.js';
+	import CalendarWindow from './CalendarWindow.svelte';
+	import {calendarWindowOptions} from './pick-period.js';
 
 	let {
-		value = $bindable(), onchange, min, max, marked, locale = pageLanguage(), nullable = false, format, mode = 'input',
+		value = $bindable(), onchange, min, max, marked, locale = pageLanguage(), nullable, format, mode = 'input',
 		disabled, style, ...props
-	}: Props = $props();
+	}: DatePickerProps<Nullable> = $props();
 
 	const {field, rest} = $derived(splitField({...props, disabled, style: styles('width:5.5em', style)}));
 
@@ -39,14 +44,14 @@
 		if (date && value ? dayNumber(date) === dayNumber(value) : date === (value ?? null)) return;
 
 		value = date;
-		onchange?.(date);
+		onchange?.(date as Nullable extends true ? Date | null : Date);
 	}
 
 	async function pick() {
-		const picked = await modals.open<Date | null | undefined>(
+		const picked = await modals.open(
 			CalendarWindow,
-			{value, min, max, marked, locale, nullable},
-			calendarWindowOptions,
+			{value, min, max, marked, locale, nullable: Boolean(nullable)},
+			{...calendarWindowOptions, title: getTexts().chooseDay},
 		).onClose;
 
 		if (picked !== undefined) set(picked);

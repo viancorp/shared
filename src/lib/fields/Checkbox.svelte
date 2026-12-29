@@ -1,24 +1,29 @@
 <!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
-<script lang="ts">
-	import {tick} from 'svelte';
+<script lang="ts" module>
 	import type {HTMLInputAttributes} from 'svelte/elements';
-	import CheckMark from '../icons/CheckMark.svelte';
-	import {type Color, shade, type Size, type SpacingProps, styles, takeSpacing} from '../style.js';
+	import type {Color, Size, SpacingProps} from '../style.js';
 
-	interface Props extends Omit<HTMLInputAttributes, 'checked' | 'type' | 'size' | 'color' | 'children'>, SpacingProps {
+	export interface CheckboxProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'color' | 'children'>, SpacingProps {
 		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
 		checked?: boolean | null;
+		onchange?: (checked: boolean) => void;
 		/** Neither on nor off: some of the things it stands for are */
 		indeterminate?: boolean;
 		label?: string;
 		size?: Size;
 		color?: Color;
 	}
+</script>
+
+<script lang="ts">
+	import {tick} from 'svelte';
+	import CheckMark from '../icons/CheckMark.svelte';
+	import {styles, takeSpacing, tone} from '../style.js';
 
 	let {
 		checked = $bindable(), indeterminate = false, label, size = 'md', color = 'accent',
 		onchange, class: className, style, ...props
-	}: Props = $props();
+	}: CheckboxProps = $props();
 
 	let input: HTMLInputElement;
 
@@ -33,16 +38,18 @@
 
 	$effect(show);
 
-	async function change(event: Event & {currentTarget: HTMLInputElement}) {
-		checked = event.currentTarget.checked;
-		onchange?.(event);
+	async function change() {
+		const next = input.checked;
+
+		checked = next;
+		onchange?.(next);
 
 		await tick();
 		show();
 	}
 </script>
 
-<label class={['checkbox', size, className]} style={styles(`--fill:${shade(color, 6)}`, spacing, style)}>
+<label class={['checkbox', size, className]} style={styles(`--fill:${tone(color, 'solid')}`, `--on:${tone(color, 'on')}`, spacing, style)}>
 	<span class="box">
 		<input {...rest} bind:this={input} type="checkbox" onchange={change}/>
 		<span class="mark">
@@ -147,7 +154,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: #fff;
+		color: var(--on);
 		opacity: 0;
 		pointer-events: none;
 		transform: translateY(5px) scale(.5);

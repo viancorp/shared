@@ -1,11 +1,15 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLInputAttributes} from 'svelte/elements';
-	import {type FieldProps, splitField} from './field.js';
+	import type {FieldProps} from './field.js';
+
+	export interface TextInputProps extends Omit<HTMLInputAttributes, 'size' | keyof FieldProps>, FieldProps {}
+</script>
+
+<script lang="ts">
+	import {splitField} from './field.js';
 	import Field from './Field.svelte';
 
-	interface Props extends Omit<HTMLInputAttributes, 'size' | keyof FieldProps>, FieldProps {}
-
-	let {value = $bindable(), ...props}: Props = $props();
+	let {value = $bindable(), ...props}: TextInputProps = $props();
 
 	const {field, rest} = $derived(splitField(props));
 </script>

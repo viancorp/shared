@@ -1,17 +1,21 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLAttributes} from 'svelte/elements';
-	import {type Color, shade, type SpacingProps, styles, takeSpacing} from '../style.js';
+	import type {Color, SpacingProps} from '../style.js';
 
-	interface Props extends HTMLAttributes<HTMLHRElement>, SpacingProps {
+	export interface DividerProps extends HTMLAttributes<HTMLHRElement>, SpacingProps {
 		color?: Color;
 	}
+</script>
 
-	let {color = 'gray', class: className, style, ...props}: Props = $props();
+<script lang="ts">
+	import {styles, takeSpacing, tone} from '../style.js';
+
+	let {color, class: className, style, ...props}: DividerProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<hr {...rest} class={['divider', className]} style={styles(`border-top-color:${shade(color, 4)}`, spacing, style)}/>
+<hr {...rest} class={['divider', className]} style={styles(`border-top-color:${color ? tone(color, 'line') : 'var(--ui-divider)'}`, spacing, style)}/>
 
 <style>
 	.divider {

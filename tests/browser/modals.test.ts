@@ -138,15 +138,44 @@ test.describe('stacking', () => {
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
 
-	test('closing without an answer is a no', async ({page}) => {
+	test('closing without an answer is a no, or undefined where anything can be the answer', async ({page}) => {
 		for (const name of ['confirm', 'prompt', 'select']) {
 			await page.getByRole('button', {name, exact: true}).click();
 			await expect(page.getByRole('dialog')).toHaveCount(1);
 			await page.keyboard.press('Escape');
 			await expect(page.getByRole('dialog')).toHaveCount(0);
-			await expect(page.getByRole('group', {name: 'modals'}).getByText('false', {exact: true})).toBeVisible();
+			await expect(page.getByRole('group', {name: 'modals'}).getByText(name === 'confirm' ? 'false' : 'undefined', {exact: true})).toBeVisible();
 		}
 	});
+});
+
+test('a prompt for a number does not close with anything else', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Ask a number'}).click();
+
+	const prompt = page.getByRole('dialog', {name: 'Number'});
+	const field = prompt.getByRole('textbox');
+
+	for (const text of ['', 'many']) {
+		await field.fill(text);
+		await field.press('Enter');
+		await expect(prompt.getByText('Not a valid value')).toBeVisible();
+	}
+
+	await field.fill('1,5');
+	await expect(prompt.getByText('Not a valid value')).toHaveCount(0);
+	await field.press('Enter');
+	await expect(prompt).toHaveCount(0);
+	expect(await takeLog(page)).toEqual(['1.5']);
+});
+
+test('closeAll closes them from the top, without asking', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Close all'}).click();
+	await expect(page.getByRole('dialog', {name: 'Second'})).toBeVisible();
+
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	expect(await takeLog(page)).toEqual(['second closed', 'first closed']);
 });
 
 test.describe('Back', () => {
@@ -187,7 +216,7 @@ test.describe('Back', () => {
 
 		for (let i = 0; i < 3; i++) {
 			await page.getByRole('button', {name: 'confirm', exact: true}).click();
-			await page.getByRole('dialog').getByRole('button', {name: 'Yes'}).click();
+			await page.getByRole('dialog').getByRole('button', {name: 'Leave'}).click();
 			await expect(page.getByRole('dialog')).toHaveCount(0);
 		}
 
@@ -205,6 +234,22 @@ test.describe('Back', () => {
 		await page.goBack();
 		await expect(page).toHaveURL('/behaviour');
 	});
+});
+
+test('windows stay open when the page changes, and Back goes back a page first', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Open and go'}).click();
+	await expect(page).toHaveURL('/other');
+	await expect(page.getByRole('dialog', {name: 'Second'})).toBeVisible();
+
+	await page.goBack();
+	await expect(page).toHaveURL('/behaviour');
+	await expect(page.getByRole('dialog', {name: 'Second'})).toBeVisible();
+
+	await page.goBack();
+	await expect(page.getByRole('dialog', {name: 'Second'})).toHaveCount(0);
+	await expect(page.getByRole('dialog', {name: 'First'})).toBeVisible();
+	await expect(page).toHaveURL('/behaviour');
 });
 
 test.describe('asking before closing', () => {

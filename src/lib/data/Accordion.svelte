@@ -2,22 +2,29 @@
 	A line that opens to show more. Several in a row are independent of each other.
 	Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
 -->
-<script lang="ts">
+<script lang="ts" module>
 	import type {Snippet} from 'svelte';
 	import type {HTMLDetailsAttributes} from 'svelte/elements';
-	import Icon from '../icons/Icon.svelte';
+	import type {SpacingProps} from '../style.js';
 
-	interface Props extends HTMLDetailsAttributes {
+	export interface AccordionProps extends HTMLDetailsAttributes, SpacingProps {
 		/** The line that is always there */
 		control: Snippet;
 		/** `filled` has a background while it is open, `default` a line below */
 		variant?: 'default' | 'filled';
 	}
-
-	let {control, open = $bindable(), variant = 'default', class: className, children, ...rest}: Props = $props();
 </script>
 
-<details {...rest} bind:open class={['accordion', variant, className]}>
+<script lang="ts">
+	import Icon from '../icons/Icon.svelte';
+	import {styles, takeSpacing} from '../style.js';
+
+	let {control, open = $bindable(), variant = 'default', class: className, style, children, ...props}: AccordionProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+</script>
+
+<details {...rest} bind:open class={['accordion', variant, className]} style={styles(spacing, style)}>
 	<summary>
 		<div class="control">{@render control()}</div>
 		<span class="chevron"><Icon name="chevronDown" size={18}/></span>

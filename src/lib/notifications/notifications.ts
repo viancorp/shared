@@ -1,5 +1,4 @@
 import {writable} from 'svelte/store';
-import {getTexts} from '../texts.svelte.js';
 
 /** One button in the notification, to undo for example. It closes it too. */
 export interface NotificationAction {
@@ -7,72 +6,76 @@ export interface NotificationAction {
 	onclick: () => void;
 }
 
+export interface NotificationOptions {
+	action?: NotificationAction;
+	/** Milliseconds, or `Infinity` until someone closes it. If not given: 3 seconds, an error 5, one with an action 6. A warning stays. */
+	duration?: number;
+}
+
+type Status = 'success' | 'warn' | 'error' | 'loading';
+
 export interface NotificationItem {
 	id: number;
-	status: 'success' | 'warn' | 'error' | 'loading';
-	/** Empty while loading */
-	message: string;
+	status: Status;
+	/** Without one it has the text of its status. */
+	message?: string;
 	action?: NotificationAction;
 }
+
+const durations: Record<Status, number> = {success: 3000, warn: Infinity, error: 5000, loading: Infinity};
 
 const items = writable<NotificationItem[]>([]);
 
 let count = 0;
 
-function show(item: Omit<NotificationItem, 'id'>): number {
-	const id = ++count;
+/** Shows it, in the place of the one with that id if there is one. */
+function show(id: number, status: Status, message?: string, {action, duration}: NotificationOptions = {}): void {
+	const item: NotificationItem = {id, status, message, action};
 
-	items.update(all => [...all, {...item, id}]);
-	closeLater(id, item);
+	items.update(all => all.some(other => other.id === id) ? all.map(other => other.id === id ? item : other) : [...all, item]);
 
-	return id;
-}
-
-function replace(id: number, item: Omit<NotificationItem, 'id'>): void {
-	items.update(all => all.map(other => other.id === id ? {...item, id} : other));
-	closeLater(id, item);
-}
-
-/** A warning stays until someone closes it. */
-function closeLater(id: number, {status, action}: Omit<NotificationItem, 'id'>): void {
-	if (status === 'loading' || status === 'warn') return;
-
-	setTimeout(() => close(id), action ? 6000 : status === 'error' ? 5000 : 3000);
+	const time = duration ?? (action ? Math.max(6000, durations[status]) : durations[status]);
+	if (time !== Infinity) setTimeout(() => close(id), time);
 }
 
 function close(id: number): void {
 	items.update(all => all.filter(item => item.id !== id));
 }
 
+export function closeAllNotifications(): void {
+	items.set([]);
+}
+
+/** An error that is not a text is for the console. People get the text of the app. */
+function showError(id: number, messageOrReason: unknown, options?: NotificationOptions): void {
+	const isMessage = typeof messageOrReason === 'string' && messageOrReason !== '';
+
+	if (messageOrReason && !isMessage) console.error(messageOrReason);
+
+	show(id, 'error', isMessage ? messageOrReason : undefined, options);
+}
+
 export const notifications = {
 	subscribe: items.subscribe,
 
-	success: (message: string, action?: NotificationAction): void => {
-		show({status: 'success', message, action});
-	},
+	success: (message: string, options?: NotificationOptions): void => show(++count, 'success', message, options),
 
-	warn: (message: string, action?: NotificationAction): void => {
-		show({status: 'warn', message, action});
-	},
+	warn: (message: string, options?: NotificationOptions): void => show(++count, 'warn', message, options),
 
-	error: (message = getTexts().error, action?: NotificationAction): void => {
-		show({status: 'error', message, action});
-	},
+	/** With a message, or with the reason a promise failed: that goes to the console, and the notification has `texts.error`. */
+	error: (messageOrReason?: unknown, options?: NotificationOptions): void => showError(++count, messageOrReason, options),
 
-	/** Stays until one of the two is called. `error` fits a `.catch()`. */
+	/** Stays until one of the two is called. They take the same as the calls above: `save().then(() => success('Saved')).catch(error)` */
 	loading: () => {
-		const id = show({status: 'loading', message: ''});
+		const id = ++count;
+		show(id, 'loading');
 
 		return {
-			success: (message: string, action?: NotificationAction): void => replace(id, {status: 'success', message, action}),
-
-			error: (error?: unknown, message = getTexts().error): void => {
-				if (error) console.error(error);
-
-				replace(id, {status: 'error', message});
-			},
+			success: (message: string, options?: NotificationOptions): void => show(id, 'success', message, options),
+			error: (messageOrReason?: unknown, options?: NotificationOptions): void => showError(id, messageOrReason, options),
 		};
 	},
 
 	close,
+	closeAll: closeAllNotifications,
 };

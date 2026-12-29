@@ -1,12 +1,16 @@
-<script lang="ts">
-	import {type BoxProps, type Length, length, styles, takeSpacing} from '../style.js';
+<script lang="ts" module>
+	import type {BoxProps, Length} from '../style.js';
 
-	interface Props extends BoxProps {
+	export interface SimpleGridProps extends BoxProps {
 		cols?: number;
 		spacing?: Length;
 	}
+</script>
 
-	let {cols = 1, spacing = 'md', class: className, style, children, ...props}: Props = $props();
+<script lang="ts">
+	import {length, styles, takeSpacing} from '../style.js';
+
+	let {cols = 1, spacing = 'md', class: className, style, children, ...props}: SimpleGridProps = $props();
 
 	const box = $derived(takeSpacing(props));
 </script>

@@ -1,16 +1,27 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {HTMLImgAttributes} from 'svelte/elements';
-	import {type Length, length, styles} from '../style.js';
+	import type {Length, SpacingProps} from '../style.js';
 
-	interface Props extends Omit<HTMLImgAttributes, 'width' | 'height'> {
+	export interface ImageProps extends Omit<HTMLImgAttributes, 'width' | 'height'>, SpacingProps {
 		width?: Length;
 		height?: Length;
 	}
-
-	let {alt = '', width = '100%', height = 'auto', class: className, style, ...rest}: Props = $props();
 </script>
 
-<img {...rest} {alt} class={['image', className]} style={styles(`width:${length(width)}`, `height:${length(height)}`, style)}/>
+<script lang="ts">
+	import {length, styles, takeSpacing} from '../style.js';
+
+	let {alt = '', width = '100%', height = 'auto', class: className, style, ...props}: ImageProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+</script>
+
+<img
+	{...rest}
+	{alt}
+	class={['image', className]}
+	style={styles(`width:${length(width)}`, `height:${length(height)}`, spacing, style)}
+/>
 
 <style>
 	.image {

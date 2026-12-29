@@ -2,13 +2,12 @@
 	Shows something beside its content, under the mouse or with the focus. For what is good to know, not for what is needed: fingers don't hover.
 	Colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md.
 -->
-<script lang="ts">
+<script lang="ts" module>
 	import type {Snippet} from 'svelte';
-	import type {HTMLAttributes} from 'svelte/elements';
-	import {type Color, shade} from '../style.js';
-	import {place, type Side} from './place.js';
+	import type {BoxProps, Color} from '../style.js';
+	import type {Side} from './place.js';
 
-	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
+	export interface TooltipProps extends Omit<BoxProps, 'color'> {
 		/** A text, or a snippet to draw more */
 		label: string | number | Snippet;
 		position?: Side;
@@ -21,13 +20,20 @@
 		/** Lets it be clicked, if there is something to click */
 		allowPointerEvents?: boolean;
 	}
+</script>
+
+<script lang="ts">
+	import {styles, takeSpacing, tone} from '../style.js';
+	import {place} from './place.js';
 
 	let {
-		label, position = 'top', opened, disabled = false, gutter = 5, color = 'gray', allowPointerEvents = false,
-		class: className, children, ...rest
-	}: Props = $props();
+		label, position = 'top', opened, disabled = false, gutter = 5, color, allowPointerEvents = false,
+		class: className, style, children, ...props
+	}: TooltipProps = $props();
 
 	const id = $props.id();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 
 	let hovered = $state(false);
 
@@ -69,6 +75,7 @@
 	aria-describedby={visible ? id : undefined}
 	{...rest}
 	class={['anchor', className]}
+	style={styles(spacing, style)}
 	onfocusin={() => hovered = true}
 	onfocusout={() => hovered = false}
 	onpointerenter={() => hovered = true}
@@ -81,7 +88,7 @@
 			{id}
 			class={['tooltip', {allowPointerEvents}]}
 			role="tooltip"
-			style:background-color={shade(color, 3)}
+			style={color && `background-color:${tone(color, 'fill')};color:${tone(color, 'on')}`}
 			{@attach follow}
 		>
 			{#if typeof label === 'function'}
@@ -108,7 +115,8 @@
 		box-sizing: border-box;
 		padding: 5px 10px;
 		border-radius: var(--ui-radius-sm);
-		color: var(--ui-dark-9);
+		background-color: var(--ui-tooltip);
+		color: var(--ui-tooltip-text);
 		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-md);
 		line-height: 1.15;

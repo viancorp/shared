@@ -98,6 +98,29 @@ test.describe('NumberInput', () => {
 		await expect(page.getByLabel('Year is')).toHaveText('2027');
 	});
 
+	test('writes decimals as the language does, all of them, and may be empty', async ({page}) => {
+		const deposit = page.getByLabel('Deposit');
+		await expect(deposit).toHaveValue('12,50');
+
+		await deposit.focus();
+		await deposit.blur();
+		expect(await takeLog(page)).toEqual([]);
+
+		await deposit.fill('1.234,5');
+		await deposit.blur();
+		await expect(deposit).toHaveValue('1234,50');
+
+		await deposit.fill('');
+		await deposit.blur();
+		await expect(deposit).toHaveValue('');
+		expect(await takeLog(page)).toEqual(['deposit 1234.5', 'deposit null']);
+	});
+
+	test('brings up a keyboard with a minus where one can be typed', async ({page}) => {
+		await expect(page.getByLabel('Discount')).toHaveAttribute('inputmode', 'numeric');
+		await expect(page.getByLabel('Year', {exact: true})).toHaveAttribute('inputmode', 'text');
+	});
+
 	test('does not change when it is read only', async ({page}) => {
 		await page.getByLabel('Read only').press('ArrowUp');
 		await expect(page.getByLabel('Read only')).toHaveValue('5');
@@ -107,7 +130,7 @@ test.describe('NumberInput', () => {
 	test('with buttons on the sides stops at the limits', async ({page, open}) => {
 		await open('/');
 
-		const field = page.getByRole('group', {name: 'NumberInput'}).getByRole('spinbutton').nth(4);
+		const field = page.getByRole('group', {name: 'NumberInput'}).getByRole('spinbutton').nth(6);
 		const more = page.getByRole('group', {name: 'NumberInput'}).getByRole('button', {name: 'More'}).first();
 
 		for (let i = 0; i < 6; i++) await more.click();
@@ -141,6 +164,27 @@ test.describe('NativeSelect', () => {
 		await expect.poll(shown).toBe('away');
 		await expect(status.locator('option')).toHaveCount(3);
 	});
+});
+
+test('values may be numbers, and the same one twice', async ({page}) => {
+	const floor = page.getByLabel('Floor');
+	await floor.selectOption({index: 3});
+	expect(await takeLog(page)).toEqual(['floor number 3']);
+
+	await page.getByLabel('Chip 1').check();
+	await page.getByLabel('Chip 2', {exact: true}).check();
+	await expect(page.getByLabel('Chip 2 again')).toBeChecked();
+	await page.getByLabel('Chip 2 again').uncheck();
+	expect(await takeLog(page)).toEqual(['chips [1]', 'chips [1,2]', 'chips [1]']);
+});
+
+test('RadioGroup goes back to its value if the choice is refused', async ({page}) => {
+	const group = page.getByRole('radiogroup', {name: 'Fixed'});
+	await expect(group).toHaveAttribute('id', 'fixed');
+
+	await group.getByText('Radio B').click();
+	await expect(group.getByLabel('Radio A')).toBeChecked();
+	expect(await takeLog(page)).toEqual(['radio b']);
 });
 
 test.describe('Checkbox and Switch', () => {

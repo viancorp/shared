@@ -1,15 +1,19 @@
 <script lang="ts">
-	import {Button, DatePicker, hotkey, modals, NumberInput, Stack, TextInput} from '../../lib/index.js';
+	import {Button, DatePicker, hotkeys, modals, NumberInput, Stack, TextInput, type WindowProps} from '../../lib/index.js';
 
-	let {onnote}: {onnote: (text: string) => void} = $props();
+	interface Props extends WindowProps {
+		onnote: (text: string) => void;
+	}
+
+	let {onnote}: Props = $props();
+
+	hotkeys([['F2', () => onnote('F2 in the window'), {inFields: true}]]);
 
 	modals.beforeClose(() => {
 		onnote('asked');
 		return true;
 	});
 </script>
-
-<div {@attach hotkey([['F2', () => onnote('F2 in the window'), {inFields: true}]])}></div>
 
 <Stack>
 	<TextInput autofocus label="Note" onchange={event => onnote(`note ${event.currentTarget.value}`)} value="old"/>

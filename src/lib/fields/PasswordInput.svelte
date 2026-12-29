@@ -1,13 +1,16 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type {ComponentProps} from 'svelte';
+
+	export interface PasswordInputProps extends Omit<ComponentProps<typeof TextInput>, 'type' | 'rightSection'> {}
+</script>
+
+<script lang="ts">
 	import ActionIcon from '../buttons/ActionIcon.svelte';
 	import Icon from '../icons/Icon.svelte';
 	import {getTexts} from '../texts.svelte.js';
 	import TextInput from './TextInput.svelte';
 
-	interface Props extends Omit<ComponentProps<typeof TextInput>, 'type' | 'rightSection'> {}
-
-	let {value = $bindable(), ...rest}: Props = $props();
+	let {value = $bindable(), ...rest}: PasswordInputProps = $props();
 
 	let visible = $state(false);
 

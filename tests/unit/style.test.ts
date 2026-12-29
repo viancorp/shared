@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {length, shade, styles, takeSpacing, tint} from '../../src/lib/style.js';
+import {length, styles, takeSpacing, tone} from '../../src/lib/style.js';
 
 describe('length', () => {
 	it('knows the scale, pixels and CSS', () => {
@@ -10,17 +10,15 @@ describe('length', () => {
 	});
 });
 
-describe('colours', () => {
-	it('takes shades from the palette and leaves other colours alone', () => {
-		expect(shade('red', 6)).toBe('var(--ui-red-6)');
-		expect(shade('#25262baa', 6)).toBe('#25262baa');
-		expect(shade('Tomato', 6)).toBe('Tomato');
+describe('tone', () => {
+	it('takes the uses of a palette colour from the theme', () => {
+		expect(tone('red', 'fill')).toBe('var(--ui-red-fill)');
+		expect(tone('accent', 'tint-hover')).toBe('var(--ui-accent-tint-hover)');
 	});
 
-	it('makes a hex colour see-through', () => {
-		expect(tint('red')).toBe('var(--ui-red-tint)');
-		expect(tint('#ffd43b')).toBe('#ffd43b59');
-		expect(tint('Tomato')).toBe('Tomato');
+	it('works them out for another colour', () => {
+		expect(tone('#ffd43b', 'fill')).toBe('#ffd43b');
+		expect(tone('#ffd43b', 'tint')).toBe('rgba(255, 212, 59, 0.35)');
 	});
 });
 

@@ -20,12 +20,14 @@
 	import {tick} from 'svelte';
 	import CheckMark from '../icons/CheckMark.svelte';
 	import {tone} from '../style.js';
+	import {withLabels} from './choice.js';
 	import Choices from './Choices.svelte';
 
 	let {value = $bindable(), items, onchange, size = 'sm', color = 'accent', disabled = false, ...rest}: ChipGroupProps<Value> = $props();
 
 	const marks: Record<Size, number> = {xs: 10, sm: 12, md: 14, lg: 16, xl: 18};
 
+	const choices = $derived(withLabels(items));
 	const chosen = $derived(value ?? []);
 
 	async function toggle(item: Value, input: HTMLInputElement) {
@@ -40,7 +42,7 @@
 </script>
 
 <Choices role="group" {...rest} {size}>
-	{#each items as item, index (index)}
+	{#each choices as item, index (index)}
 		<label class={['chip', size, {isChosen: chosen.includes(item.value)}]} style:--line={tone(color, 'solid')}>
 			<input
 				type="checkbox"

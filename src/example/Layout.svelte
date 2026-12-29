@@ -42,7 +42,7 @@
 		<Center><Box p="xs" style="border: 1px dashed gray">Box in a Center</Box></Center>
 		<Container size={300} style="border: 1px dashed gray">Container of 300</Container>
 		<Stack spacing={0}>
-			<Text>Divider</Text><Divider/><Text>Divider dark</Text><Divider color="dark" my="xl"/><Text>Space</Text><Space h="xl"/><Text>below</Text>
+			<Text>Divider</Text><Divider/><Text>Divider dark</Text><Divider color="dark" my="xl"/><Text>Space</Text><Space height="xl"/><Text>below</Text>
 		</Stack>
 		<CenterTitle mt="xl">Nothing to show</CenterTitle>
 	</Example>

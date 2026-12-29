@@ -12,7 +12,7 @@
 		label: string | number | Snippet;
 		position?: Side;
 		/** Opened and closed by the app, not by the mouse */
-		opened?: boolean;
+		open?: boolean;
 		disabled?: boolean;
 		/** Pixels between the two */
 		gutter?: number;
@@ -27,7 +27,7 @@
 	import {place} from './place.js';
 
 	let {
-		label, position = 'top', opened, disabled = false, gutter = 5, color, allowPointerEvents = false,
+		label, position = 'top', open, disabled = false, gutter = 5, color, allowPointerEvents = false,
 		class: className, style, children, ...props
 	}: TooltipProps = $props();
 
@@ -37,7 +37,7 @@
 
 	let hovered = $state(false);
 
-	const visible = $derived((opened ?? hovered) && !disabled);
+	const visible = $derived((open ?? hovered) && !disabled);
 
 	function follow(tooltip: HTMLElement) {
 		const anchor = tooltip.parentElement!;

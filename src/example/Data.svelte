@@ -21,9 +21,9 @@
 			<tbody>
 				{#each ['Ada', 'Grace', 'Edith'] as name (name)}
 					<tr>
-						<td><EditableText initialValue={note} onchange={value => note = value}>{note}</EditableText></td>
-						<td><EditableText initialValue={order} isNumber onchange={value => order = value}><Code>{order}</Code></EditableText></td>
-						<td><EditableText data={['S', 'M', 'L']} initialValue={size} onchange={value => size = value}>{size}</EditableText></td>
+						<td><EditableText onchange={next => note = next} value={note}>{note}</EditableText></td>
+						<td><EditableText isNumber onchange={next => order = next} value={order}><Code>{order}</Code></EditableText></td>
+						<td><EditableText items={['S', 'M', 'L']} onchange={next => size = next} value={size}>{size}</EditableText></td>
 						<td><EditableText disabled onchange={() => undefined}>{name}</EditableText></td>
 						<td><Group noWrap position="right"><ActionIcon label="Add"><PlusIcon/></ActionIcon></Group></td>
 					</tr>

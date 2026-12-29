@@ -48,7 +48,7 @@
 	<Example name="Tooltip: a text, open, more than a text, disabled">
 		<Group>
 			<Tooltip label="By Ada"><Button color="gray">Under the mouse</Button></Tooltip>
-			<Tooltip label="On the right" opened position="right"><Button color="gray">Open</Button></Tooltip>
+			<Tooltip label="On the right" open position="right"><Button color="gray">Open</Button></Tooltip>
 			<Tooltip label={details} position="bottom"><Button color="gray">Two lines</Button></Tooltip>
 			<Tooltip disabled label="Never"><Button color="gray">Disabled</Button></Tooltip>
 		</Group>

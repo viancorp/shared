@@ -14,11 +14,14 @@
 <script lang="ts" generics="Value extends string | number">
 	import {tick} from 'svelte';
 	import {length} from '../style.js';
+	import {withLabels} from './choice.js';
 	import Choices from './Choices.svelte';
 
 	let {value = $bindable(), items, onchange, size = 'sm', disabled = false, ...rest}: RadioGroupProps<Value> = $props();
 
 	const name = $props.id();
+
+	const choices = $derived(withLabels(items));
 
 	async function choose(item: Value) {
 		const inputs = [...document.getElementsByName(name)] as HTMLInputElement[];
@@ -28,12 +31,12 @@
 
 		// Back to what the value says, if the choice was refused.
 		await tick();
-		inputs.forEach((input, index) => input.checked = items[index]?.value === value);
+		inputs.forEach((input, index) => input.checked = choices[index]?.value === value);
 	}
 </script>
 
 <Choices role="radiogroup" {...rest} {size}>
-	{#each items as item, index (index)}
+	{#each choices as item, index (index)}
 		<label class={['radio', size]} style:font-size={length(size, 'font-size')}>
 			<input
 				type="radio"

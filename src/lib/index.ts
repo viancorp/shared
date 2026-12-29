@@ -28,7 +28,7 @@ export {default as Checkbox, type CheckboxProps} from './fields/Checkbox.svelte'
 export {default as ChipGroup, type ChipGroupProps} from './fields/ChipGroup.svelte';
 export type {Choice} from './fields/choice.js';
 export type {FieldProps} from './fields/field.js';
-export {default as NativeSelect, type NativeSelectItem, type NativeSelectProps} from './fields/NativeSelect.svelte';
+export {default as NativeSelect, type NativeSelectProps} from './fields/NativeSelect.svelte';
 export {default as NumberInput, type NumberInputProps} from './fields/NumberInput.svelte';
 export {default as PasswordInput, type PasswordInputProps} from './fields/PasswordInput.svelte';
 export {default as RadioGroup, type RadioGroupProps} from './fields/RadioGroup.svelte';

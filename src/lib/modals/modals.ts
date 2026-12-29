@@ -1,6 +1,6 @@
 import {type Component, getContext} from 'svelte';
 import {get, writable} from 'svelte/store';
-import type {NativeSelectItem} from '../fields/NativeSelect.svelte';
+import type {Choice} from '../fields/choice.js';
 import {warnAboutSecondCopy} from '../single-copy.js';
 import type {Color, Size} from '../style.js';
 import AlertModal from './AlertModal.svelte';
@@ -252,10 +252,10 @@ function prompt(title: string, options: PromptOptions & {isNumber?: boolean} = {
 /** Asks for one of several. `undefined` if cancelled. */
 function select<const Value extends string | number>(
 	title: string,
-	data: readonly NativeSelectItem<Value>[],
+	items: readonly Choice<Value>[],
 	options: SelectOptions<Value> = {},
 ): Promise<Value | undefined> {
-	return openWindow<Value>(SelectModal, {title, data, ...options}, {...dialog, title}).onClose;
+	return openWindow<Value>(SelectModal, {title, items, ...options}, {...dialog, title}).onClose;
 }
 
 /** Answers the prompt on top, for a barcode read by the camera for example. */

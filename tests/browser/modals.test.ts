@@ -283,6 +283,18 @@ test('a prompt for a number does not close with anything else', async ({page, op
 	expect(await takeLog(page)).toEqual(['1.5']);
 });
 
+test('a choice starts with the value it was given, also if that is 0', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Ask a floor'}).click();
+
+	const question = page.getByRole('dialog', {name: 'Floor'});
+	await expect(question.getByRole('combobox')).toHaveValue('0');
+
+	await question.getByRole('button', {name: 'Confirm'}).click();
+	await expect(question).toHaveCount(0);
+	expect(await takeLog(page)).toEqual(['0']);
+});
+
 test('closeAll closes them from the top, without asking', async ({page, open}) => {
 	await open('/behaviour');
 	await page.getByRole('button', {name: 'Close all'}).click();

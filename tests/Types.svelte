@@ -1,24 +1,29 @@
 <!-- What TypeScript must work out for components with values of their own kind. What it must refuse is in types.ts. -->
 <script lang="ts">
-	import {DatePicker, EditableText, NativeSelect, NumberInput, RadioGroup, SegmentedControl} from '../src/lib/index.js';
+	import {ChipGroup, DatePicker, EditableText, NativeSelect, NumberInput, RadioGroup, SegmentedControl, TextInput} from '../src/lib/index.js';
 
 	type Status = 'free' | 'busy';
 
 	let status = $state<Status>('free');
 	let day = $state(new Date());
 	let amount = $state(1);
+	let name = $state('');
 	let maybe = $state<number | null>(null);
 </script>
 
-<NativeSelect bind:value={status} data={['free', 'busy']} onchange={next => status = next}/>
+<NativeSelect bind:value={status} items={['free', 'busy']} onchange={next => status = next}/>
 <SegmentedControl items={[{value: 'free', label: 'Free'}, {value: 'busy', label: 'Busy'}]} onchange={next => status = next} value={status}/>
-<RadioGroup items={[{value: 1, label: 'One'}]} onchange={next => amount = next} value={amount}/>
+<SegmentedControl bind:value={status} items={['free', 'busy']}/>
+<RadioGroup items={[{value: 1, label: 'One'}, 2]} onchange={next => amount = next} value={amount}/>
+<ChipGroup items={['free', 'busy']} onchange={next => status = next[0]} value={[status]}/>
+
+<TextInput onchange={next => name = next} value={name}/>
 
 <NumberInput onchange={next => amount = next}/>
 <NumberInput nullable onchange={next => maybe = next}/>
 <DatePicker onchange={next => day = next} value={day}/>
 
 <EditableText isNumber onchange={next => amount = next}/>
-<EditableText data={['a']} onchange={next => next.trim()}/>
+<EditableText items={['a']} onchange={next => next.trim()}/>
 
 {maybe}

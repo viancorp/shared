@@ -16,10 +16,10 @@
 </script>
 
 <Stack>
-	<TextInput autofocus label="Note" onchange={event => onnote(`note ${event.currentTarget.value}`)} value="old"/>
+	<TextInput autofocus label="Note" onchange={text => onnote(`note ${text}`)} value="old"/>
 	<NumberInput label="Pieces" onchange={value => onnote(`pieces ${value}`)} value={1}/>
-	<NativeSelect data={['1 day', '2 days', '3 days']} label="Length" onchange={value => onnote(`length ${value}`)} value="2 days"/>
-	<Textarea label="Remarks" value="two lines"/>
+	<NativeSelect items={['1 day', '2 days', '3 days']} label="Length" onchange={value => onnote(`length ${value}`)} value="2 days"/>
+	<Textarea label="Remarks" onchange={text => onnote(`remarks ${text}`)} value="two lines"/>
 	<TextInput data-code label="Serial number"/>
 	<DatePicker label="Day" value={new Date(2026, 11, 17)}/>
 	<Button onclick={() => modals.confirm('On top?')}>On top</Button>

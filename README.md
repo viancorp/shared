@@ -38,20 +38,22 @@ written, follow the language of the page (`<html lang="it">`).
 - **Sizes** are `xs sm md lg xl` wherever there is a `size`. Button, ActionIcon, Loader, Container, Text and Title also take a number of pixels.
 - **Colours** are a name from the palette (`red`, `teal`, `accent` ...) or any CSS colour (`#8a5a2b`, `rgb(...)`, `Tomato`). Text on it stays readable in every variant. Only `var(...)` can't be
   worked out: it fills, with the page's own text colour.
+- **A value** is `value` (`checked`, `page`), and `onchange` gives the new one, not the browser's event.
+- **Things to choose from** are `items`: `{value, label, disabled}`, or a value alone, which is its own label.
 - **Types**: each component exports its props (`ButtonProps`, `NumberInputProps` ...) for wrappers.
 
 ### What `onchange` gives
 
 | | |
 |---|---|
-| The browser's event, `event.currentTarget.value` | `TextInput`, `PasswordInput`, `Textarea` |
+| A text, once the user has finished | `TextInput`, `PasswordInput`, `Textarea` |
 | `true` or `false` | `Checkbox`, `Switch` |
-| The new value, a text or a number as in `data` or `items` | `NativeSelect`, `RadioGroup`, `SegmentedControl`; `ChipGroup` all chosen ones |
+| The value of one of the `items`, a text or a number | `NativeSelect`, `RadioGroup`, `SegmentedControl`; `ChipGroup` all chosen ones |
 | A number | `NumberInput` (`null` when emptied, with `nullable`), `PageSelector` (the first page is 0) |
 | A `Date` | `Calendar`, `DatePicker` (`null` when emptied, with `nullable`) |
 | A text, or a number with `isNumber` | `EditableText` |
 
-All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`).
+All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`). All other events (`oninput`, `onblur`, `onkeydown` ...) are the browser's own.
 
 **Refusing a change**: with `value={x} onchange={...}` a field shows the user's choice until `x` changes. If the app may say no, bind to a function. Then the field always shows `x`:
 `<NativeSelect bind:value={() => status, askFirst} .../>`.
@@ -168,7 +170,9 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 | `override`, `use` | `style`, `{@attach}` |
 | `colors.red500`, `colors.dark600` | `var(--ui-red-5)`, `var(--ui-surface)` |
 | `ActionIcon` | with a `label`, always |
-| `on:change={e => ... e.target.value}` on `NativeSelect`, `e.target.checked` on `Checkbox` and `Switch` | `onchange={value => ...}`, `onchange={checked => ...}` |
+| `on:change={e => ... e.target.value}` on a field, `e.target.checked` on `Checkbox` and `Switch` | `onchange={value => ...}`, `onchange={checked => ...}` |
+| `NativeSelect data`, `EditableText data` | `items` |
+| `EditableText initialValue` | `value` |
 | `on:change={e => ... e.detail}` | `onchange={value => ...}` |
 | `Card padding`, `Card.Section padding` | `Card p`, nothing on the section |
 | `CustomCard` (the apps' own) | `Card` |
@@ -179,6 +183,8 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 | `NumberInput defaultValue`, `PrettyNumberInput` | `value`, `buttons="sides"` |
 | `Notification withCloseButton` | `onclose` |
 | `Skeleton width={50}` (percent) | `width="50%"` |
+| `Space w h` | `width height` |
+| `Tooltip opened` | `open` |
 | `DatePicker customFormat="dd/LL/yy"`, closing days | `format={date => ...}`, `marked={date => ...}` |
 | `Text style="font-weight: 600"` | `weight="semibold"` |
 | `<div use:hotkey={[...]}></div>` | `hotkeys([...])` in the script |

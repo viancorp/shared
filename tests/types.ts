@@ -54,6 +54,6 @@ setTexts({yess: 'Si'});
 // @ts-expect-error it may be null
 ({onchange: (next: Date) => next.getTime()}) satisfies DatePickerProps<true>;
 // @ts-expect-error 'gone' is none of them
-({data: ['gone', 'busy']}) satisfies NativeSelectProps<'free' | 'busy'>;
+({items: ['gone', 'busy']}) satisfies NativeSelectProps<'free' | 'busy'>;
 // @ts-expect-error it needs a label
 ({size: 'sm'}) satisfies ActionIconProps;

@@ -74,7 +74,7 @@
 	<NumberInput label="Read only" onchange={note} readonly value={5}/>
 	<output aria-label="Year is">{year}</output>
 
-	<NativeSelect bind:value={() => status, askStatus} data={options} label="Status"/>
+	<NativeSelect bind:value={() => status, askStatus} items={options} label="Status"/>
 	<Button onclick={() => options = ['free', 'busy', 'away']}>More options</Button>
 	<Button onclick={() => status = 'away'}>Away</Button>
 
@@ -103,7 +103,7 @@
 		Ask
 	</Button>
 	<EditableText isCode onchange={code => note(`edited ${code}`)}>Edit the code</EditableText>
-	<EditableText initialValue="scratched" onchange={text => note(`edited ${text}`)}>Edit the text</EditableText>
+	<EditableText onchange={text => note(`edited ${text}`)} value="scratched">Edit the text</EditableText>
 	<Button
 		onclick={() => {
 			void modals.prompt('Code').then(note);
@@ -128,10 +128,11 @@
 	</Button>
 	<Button onclick={() => notifications.success('Returned', {action: {label: 'Undo', onclick: () => note('undone')}})}>Return</Button>
 	<NumberInput label="Deposit" locale="it" nullable onchange={value => note(`deposit ${value}`)} precision={2} value={12.5}/>
-	<NativeSelect data={[1, 2, 2, 3]} label="Floor" onchange={value => note(`floor ${typeof value} ${value}`)} value={2}/>
+	<NativeSelect items={[1, 2, 2, 3]} label="Floor" onchange={value => note(`floor ${typeof value} ${value}`)} value={2}/>
 	<RadioGroup bind:value={() => 'a', next => note(`radio ${next}`)} items={[{value: 'a', label: 'Radio A'}, {value: 'b', label: 'Radio B'}]} label="Fixed" id="fixed"/>
 	<ChipGroup items={[{value: 1, label: 'Chip 1'}, {value: 2, label: 'Chip 2'}, {value: 2, label: 'Chip 2 again'}]} onchange={value => note(`chips ${JSON.stringify(value)}`)}/>
 	<Button onclick={() => modals.prompt('Number', {isNumber: true}).then(note)}>Ask a number</Button>
+	<Button onclick={() => modals.select('Floor', [2, 1, 0], {initialValue: 0}).then(note)}>Ask a floor</Button>
 	<Button
 		onclick={async () => {
 			const {goto} = await import('$app/navigation');

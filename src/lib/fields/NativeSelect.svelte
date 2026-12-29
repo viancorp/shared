@@ -1,16 +1,15 @@
 <script lang="ts" module>
 	import type {HTMLSelectAttributes} from 'svelte/elements';
+	import type {Choice} from './choice.js';
 	import type {FieldProps} from './field.js';
-
-	export type NativeSelectItem<Value> = Value | {value: Value, label?: string, disabled?: boolean};
 
 	export interface NativeSelectProps<Value extends string | number = string> extends
 		Omit<HTMLSelectAttributes, 'value' | 'onchange' | 'size' | 'multiple' | 'children' | keyof FieldProps>,
 		FieldProps {
-		/** Always what is shown, also if it is not in `data`. To be able to refuse a choice: `bind:value={() => value, ask}`. */
+		/** Always what is shown, also if it is not in `items`. To be able to refuse a choice: `bind:value={() => value, ask}`. */
 		value?: Value | null;
 		onchange?: (value: Value) => void;
-		data: readonly NativeSelectItem<Value>[];
+		items: readonly Choice<Value>[];
 		/** Shown while there is no value */
 		placeholder?: string;
 		/** In place of the arrows. A click on it opens the list. */
@@ -21,17 +20,18 @@
 <script lang="ts" generics="Value extends string | number">
 	import {tick} from 'svelte';
 	import Icon from '../icons/Icon.svelte';
+	import {withLabels} from './choice.js';
 	import {splitField} from './field.js';
 	import Field from './Field.svelte';
 
-	let {value = $bindable(), data, placeholder = '', rightSection, onchange, ...props}: NativeSelectProps<Value> = $props();
+	let {value = $bindable(), items, placeholder = '', rightSection, onchange, ...props}: NativeSelectProps<Value> = $props();
 
 	let select: HTMLSelectElement;
 
 	const {field, rest} = $derived(splitField(props));
 
-	const items = $derived(data.map(item => typeof item === 'object' ? item : {value: item}));
-	const index = $derived(items.findIndex(item => item.value === value));
+	const choices = $derived(withLabels(items));
+	const index = $derived(choices.findIndex(item => item.value === value));
 
 	function show() {
 		// The option for a value that is not in the list comes first.
@@ -39,12 +39,12 @@
 	}
 
 	$effect(() => {
-		void items;
+		void choices;
 		show();
 	});
 
 	async function change() {
-		const chosen = items[select.selectedIndex - (index < 0 ? 1 : 0)].value;
+		const chosen = choices[select.selectedIndex - (index < 0 ? 1 : 0)].value;
 
 		value = chosen;
 		onchange?.(chosen);
@@ -61,8 +61,8 @@
 				<option value={value ?? ''} disabled hidden>{value ?? placeholder}</option>
 			{/if}
 
-			{#each items as item, position (position)}
-				<option value={item.value} disabled={item.disabled}>{item.label ?? item.value}</option>
+			{#each choices as item, position (position)}
+				<option value={item.value} disabled={item.disabled}>{item.label}</option>
 			{/each}
 		</select>
 

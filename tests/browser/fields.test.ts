@@ -195,6 +195,19 @@ test('RadioGroup goes back to its value if the choice is refused', async ({page}
 	expect(await takeLog(page)).toEqual(['radio b']);
 });
 
+test('text fields tell the text once, when the user has finished', async ({page}) => {
+	await page.getByRole('button', {name: 'Note', exact: true}).click();
+
+	const window = page.getByRole('dialog', {name: 'A window'});
+
+	await window.getByLabel('Note').fill('new');
+	await window.getByLabel('Note').press('Enter');
+	await window.getByLabel('Remarks').fill('one line');
+	await window.getByLabel('Note').focus();
+
+	expect(await takeLog(page)).toEqual(['note new', 'remarks one line']);
+});
+
 test.describe('Checkbox and Switch', () => {
 	test('write only when they are clicked, and once', async ({page}) => {
 		expect(await takeLog(page)).toEqual([]);

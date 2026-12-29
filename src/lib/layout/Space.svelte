@@ -3,17 +3,17 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface SpaceProps extends Omit<BoxProps, 'children'> {
-		w?: Length;
-		h?: Length;
+		width?: Length;
+		height?: Length;
 	}
 </script>
 
 <script lang="ts">
 	import {length, styles, takeSpacing} from '../style.js';
 
-	let {w = 0, h = 0, style, ...props}: SpaceProps = $props();
+	let {width = 0, height = 0, style, ...props}: SpaceProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<div {...rest} style={styles(`min-width:${length(w)}`, `min-height:${length(h)}`, spacing, style)}></div>
+<div {...rest} style={styles(`min-width:${length(width)}`, `min-height:${length(height)}`, spacing, style)}></div>

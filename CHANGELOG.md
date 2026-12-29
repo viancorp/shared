@@ -6,6 +6,9 @@ While it is 0.x, a new minor version may change names, props or variables. It sa
 
 - `Calendar`, `DatePicker` and `pickPeriod`: a click on the month or the year in the title opens twelve months or years to choose from.
 - New texts: `previousYear`, `nextYear`, `previousYears`, `nextYears`, `chooseMonth`, `chooseYear`.
+- Windows: no clicks for 0.4 seconds after opening, for the second click of a double click. The cross stays in view while the window scrolls.
+- New: `WindowTop`, the top of a long window that stays in view. New variable: `--ui-table-header-top`.
+- New: `onScan` for hand scanners, with `isCode` for `modals.prompt` and `EditableText`, and `data-code` for fields.
 
 ## 0.1.0
 

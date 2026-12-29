@@ -38,6 +38,7 @@ export {default as Textarea, type TextareaProps} from './fields/Textarea.svelte'
 export {default as TextInput, type TextInputProps} from './fields/TextInput.svelte';
 
 export {type Hotkey, type HotkeyOptions, hotkeys} from './keys/hotkeys.js';
+export {onScan} from './keys/scan.js';
 
 export {default as Box} from './layout/Box.svelte';
 export {Card} from './layout/card.js';
@@ -58,6 +59,7 @@ export {
 	type AlertOptions, type ConfirmOptions, type Modal, type ModalOptions, modals, type ModalSize, type PromptOptions, type SelectOptions, type WindowProps,
 } from './modals/modals.js';
 export {default as Modals} from './modals/Modals.svelte';
+export {default as WindowTop, type WindowTopProps} from './modals/WindowTop.svelte';
 
 export {default as Notification, type NotificationProps} from './notifications/Notification.svelte';
 export {type NotificationAction, type NotificationOptions, notifications} from './notifications/notifications.js';

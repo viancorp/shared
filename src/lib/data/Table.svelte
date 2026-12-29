@@ -36,7 +36,7 @@
 	.table :global(th) {
 		position: var(--ui-table-header);
 		z-index: 100;
-		top: 0;
+		top: var(--ui-table-header-top);
 		background-color: var(--ui-background);
 		text-align: left;
 	}

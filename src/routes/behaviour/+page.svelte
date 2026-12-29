@@ -2,7 +2,7 @@
 <script lang="ts">
 	import FullWindow from '../../example/FullWindow.svelte';
 	import {
-		Button, Checkbox, ChipGroup, DatePicker, hotkeys, modals, NativeSelect, notifications, NumberInput, RadioGroup, Stack, Switch, TextInput,
+		Button, Checkbox, ChipGroup, DatePicker, EditableText, hotkeys, modals, NativeSelect, notifications, NumberInput, onScan, RadioGroup, Stack, Switch, TextInput,
 	} from '../../lib/index.js';
 	import NoteWindow from './NoteWindow.svelte';
 
@@ -37,6 +37,8 @@
 		['F4', () => note('F4 on the page')],
 		['ctrl+k', () => note('ctrl+k')],
 	]);
+
+	onScan(code => note(`code ${code}`));
 
 	async function askStatus(next: string | null | undefined) {
 		if (await modals.confirm(`Change to ${next}?`)) status = next ?? '';
@@ -95,11 +97,13 @@
 	<Button
 		onclick={() => {
 			note('opened');
-			void modals.prompt('Code').then(note);
+			void modals.prompt('Code', {isCode: true}).then(note);
 		}}
 	>
 		Ask
 	</Button>
+	<EditableText isCode onchange={code => note(`edited ${code}`)}>Edit the code</EditableText>
+	<EditableText initialValue="scratched" onchange={text => note(`edited ${text}`)}>Edit the text</EditableText>
 	<Button
 		onclick={() => {
 			void modals.prompt('Code').then(note);

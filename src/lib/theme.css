@@ -41,6 +41,7 @@
 	--ui-table-hover: rgb(255 255 255 / .15);
 	--ui-table-font-size: 1em;
 	--ui-table-header: sticky; /* or static, to let it scroll away */
+	--ui-table-header-top: 0px; /* where it stays. In a window with a WindowTop that is below it */
 	--ui-day-marked: rgb(255 212 59 / .4);
 
 	/*

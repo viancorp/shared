@@ -24,7 +24,8 @@
 		font-family: var(--ui-font-table);
 	}
 
-	.table :global(:is(td, th)) {
+	.table :global(td),
+	.table :global(th) {
 		padding: 8px;
 	}
 

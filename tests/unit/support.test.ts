@@ -8,6 +8,8 @@ import {expect, it} from 'vitest';
  */
 const tooNew: Record<string, RegExp> = {
 	':has(), Safari 15.4': /:has\(/,
+	// Built for older browsers it becomes :-webkit-any(), which outweighs the rules after it.
+	':is() and :where(), Safari 14': /:(is|where)\(/,
 	'color-mix(), Safari 16.2': /color-mix\(/,
 	'light-dark(), Safari 17.5': /light-dark\(/,
 	'@layer, Safari 15.4': /@layer\b/,

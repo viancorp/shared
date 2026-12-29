@@ -128,7 +128,10 @@
 		color: var(--ui-error);
 	}
 
-	.frame > :global(:is(input, select, textarea, button)) {
+	.frame > :global(input),
+	.frame > :global(select),
+	.frame > :global(textarea),
+	.frame > :global(button) {
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
@@ -158,7 +161,10 @@
 		line-height: 1.5;
 	}
 
-	.disabled > :global(:is(input, select, textarea, button)) {
+	.disabled > :global(input),
+	.disabled > :global(select),
+	.disabled > :global(textarea),
+	.disabled > :global(button) {
 		cursor: not-allowed;
 		opacity: 1;
 	}

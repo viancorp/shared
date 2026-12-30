@@ -13,6 +13,8 @@ const english = {
 	loading: 'One moment',
 	/** `notifications.error` without a message of its own */
 	error: 'Something went wrong',
+	/** In a window that threw an error, in place of its contents */
+	crashed: 'This window stopped working',
 	/** A typed number that is not one, or a page that is not there */
 	invalidValue: 'Not a valid value',
 	/** Title when `EditableText` asks for the new value */

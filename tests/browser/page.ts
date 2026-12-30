@@ -1,10 +1,16 @@
 import {expect, type Page, test as base} from '@playwright/test';
 
-/** Opens a page of the examples, and fails on any error in the browser. */
-export const test = base.extend<{open: (path: string) => Promise<void>}>({
-	open: async ({page}, use) => {
-		const errors: string[] = [];
+interface Fixtures {
+	/** What went wrong in the browser. A test takes out what it breaks on purpose. */
+	errors: string[];
+	/** Opens a page of the examples, and fails on any error in the browser. */
+	open: (path: string) => Promise<void>;
+}
 
+export const test = base.extend<Fixtures>({
+	errors: async ({}, use) => use([]),
+
+	open: async ({page, errors}, use) => {
 		page.on('pageerror', error => errors.push(error.message));
 		page.on('console', message => {
 			if (message.type() === 'error') errors.push(message.text());

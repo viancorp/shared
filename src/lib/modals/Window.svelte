@@ -5,7 +5,7 @@
 	import {fade, scale} from 'svelte/transition';
 	import Icon from '../icons/Icon.svelte';
 	import {getTexts} from '../texts.svelte.js';
-	import {dismiss, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
+	import {dismiss, forgetContents, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
 	import {setStickyTop} from './sticky-top.js';
 
 	interface Props {
@@ -39,6 +39,14 @@
 	const widths: Partial<Record<ModalSize, string>> = {xs: '400px', sm: '480px', md: '600px', lg: '760px', xl: '940px', full: 'none', auto: 'fit-content'};
 
 	let pressedBeside = false;
+
+	/** The contents threw an error and are gone. The page and the other windows live on. */
+	let isCrashed = $state(false);
+
+	function showCrash() {
+		isCrashed = true;
+		forgetContents(modal);
+	}
 </script>
 
 <!-- The keyboard has Escape. -->
@@ -68,7 +76,7 @@
 		tabindex="-1"
 		transition:scale|global={{duration: 150, start: prefersReducedMotion.current ? 1 : .95}}
 	>
-		{#if withCloseButton}
+		{#if withCloseButton || isCrashed}
 			<div class="corner">
 				<button type="button" class="cross" aria-label={getTexts().close} onclick={() => dismiss(id)}>
 					<Icon name="close" size={20}/>
@@ -76,7 +84,13 @@
 			</div>
 		{/if}
 
-		<Content {...contentProps}/>
+		<svelte:boundary onerror={showCrash}>
+			<Content {...contentProps}/>
+
+			{#snippet failed()}
+				<p class="crashed" role="alert">{getTexts().crashed}</p>
+			{/snippet}
+		</svelte:boundary>
 	</div>
 </div>
 
@@ -173,6 +187,13 @@
 			background-color: var(--ui-hover);
 			color: var(--ui-text);
 		}
+	}
+
+	/* Beside the cross in a narrow window */
+	.crashed {
+		margin: 0;
+		padding: 24px;
+		text-align: center;
 	}
 
 	/* Fingers need 44px. The look stays. */

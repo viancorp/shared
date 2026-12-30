@@ -156,6 +156,9 @@ A window is a component that takes `close`. TypeScript knows its props and its a
 - The cross stays in view while a window scrolls. `WindowTop`, first in a window of the whole screen, does the same for what is in it, and the titles of a table stay below it. On a
   screen where it would take more than a quarter of the height it scrolls away.
 - A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
+- **A window that throws an error**, while it is drawn or in an effect, shows the text `crashed` in place of its contents. The page and the other windows live on. It always has a cross
+  then, closes without the question of `beforeClose`, and counts as cancelled. The error itself goes where those of the app's own boundaries go: in kit to `handleError`, which
+  writes it to the console.
 - **Back** closes the window on top, each has its own step in the history. That works with SvelteKit 3; the tests under "Back" in `tests/browser/modals.test.ts`
   are the contract: run them with each new major of kit.
 - **When the page changes, windows stay open.** Back then goes back a page first and closes a window after that. If windows should go with the page, call `modals.closeAll()` in kit's

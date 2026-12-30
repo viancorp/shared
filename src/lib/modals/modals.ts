@@ -230,6 +230,12 @@ export function onFill(fill: (text: string) => void): void {
 	getOwnWindow('onFill()').fill = fill;
 }
 
+/** For a window whose contents are gone: nobody is left to ask before it closes, or to take a code. */
+export function forgetContents(modal: OpenModal): void {
+	modal.mayClose = undefined;
+	modal.fill = undefined;
+}
+
 const dialog: ModalOptions = {withCloseButton: false, centered: true, size: 'sm'};
 
 /** Tells something. */

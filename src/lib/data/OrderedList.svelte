@@ -177,8 +177,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 44px;
-		height: 44px;
+		width: 36px;
+		height: 28px;
 		padding: 0;
 		border: 0;
 		border-radius: var(--ui-radius-sm);

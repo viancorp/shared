@@ -104,7 +104,7 @@ test('BarList is a table with its numbers, and what is over the scale stays in i
 
 	const longest = list.getByRole('row', {name: /So What/});
 	const track = (await longest.locator('.track').boundingBox())!;
-	expect((await longest.locator('.bar').boundingBox())!.width).toBeCloseTo(track.width, 0);
+	expect((await longest.locator('.bar').first().boundingBox())!.width).toBeCloseTo(track.width, 0);
 });
 
 test('a row of a BarList is chosen once, by mouse and by keyboard', async ({page, open}) => {

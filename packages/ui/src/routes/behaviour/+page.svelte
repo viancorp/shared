@@ -120,6 +120,7 @@
 	<Button onclick={() => modals.confirm('Still there?', {signal: AbortSignal.timeout(1000)}).then(note)}>Question that goes</Button>
 	<Button onclick={() => modals.full(NoteWindow, {onnote: note}, {title: 'A window'}).onClose.then(() => note('closed'))}>Note</Button>
 	<Button onclick={() => modals.full(FullWindow, {}, {title: 'Whole screen'}).onClose.then(answer => note(`full ${answer}`))}>Full</Button>
+	<Button onclick={() => modals.full(FullWindow, {}, {title: 'Whole screen', withCloseButton: 'above'})}>Full, cross above</Button>
 	<Button
 		onclick={() => {
 			const modal = modals.full(FullWindow, {}, {title: 'Whole screen'});

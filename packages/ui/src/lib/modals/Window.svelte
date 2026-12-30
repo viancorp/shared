@@ -70,7 +70,7 @@
 		{id}
 		aria-label={title}
 		aria-modal="true"
-		class={['window', {isFull: size === 'full'}]}
+		class={['window', {isFull: size === 'full', hasCrossAbove: withCloseButton === 'above'}]}
 		role="dialog"
 		style:max-width={typeof size === 'number' ? `${size}px` : widths[size]}
 		tabindex="-1"
@@ -125,7 +125,7 @@
 		isolation: isolate;
 		align-self: flex-start;
 		width: 100%;
-		padding: var(--window-padding) 20px;
+		padding: var(--window-padding) 20px 16px;
 		border-radius: var(--ui-radius-md);
 		outline: none;
 		background-color: var(--ui-background);
@@ -142,6 +142,11 @@
 		min-height: 100%;
 		padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 		border-radius: 0;
+	}
+
+	/* The cross ends at 42 pixels, and 10 of these scroll away above a `WindowTop`. */
+	.window.hasCrossAbove {
+		--window-padding: 52px;
 	}
 
 	.window,

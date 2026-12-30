@@ -1,6 +1,6 @@
 {
 	"name": "@viancorp/ui",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Svelte 5 components shared by the staff apps",
 	"license": "UNLICENSED",
 	"repository": {
@@ -46,13 +46,7 @@
 		"prepack": "svelte-package && publint"
 	},
 	"peerDependencies": {
-		"@sveltejs/kit": "^3.0.0",
 		"svelte": "^5.29.0"
-	},
-	"peerDependenciesMeta": {
-		"@sveltejs/kit": {
-			"optional": true
-		}
 	},
 	"devDependencies": {
 		"@playwright/test": "~1.63.0",

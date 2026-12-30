@@ -36,7 +36,9 @@ The words are English until the app gives its own. `Texts` lists them all, and w
 written, follow the language of the page (`<html lang="it">`).
 
 - **In the browser only.** Windows and notifications are kept once per page, not per user: don't show them while rendering on a server.
-- **One copy per page.** With two versions of the package installed, what one opens the other does not show. In development the console says so.
+- **One copy per page.** With two copies of the package installed, two versions for example, what one opens the other does not show. The built app does not say
+  so, and the dev server usually hides it: it bundles both beforehand as one. Where it does not, the console warns. `pnpm why -r @viancorp/ui` lists them. `svelte` is the only peer, so
+  pnpm makes one copy of a version as long as the workspace has one of svelte.
 - **In tests** `reset()` closes everything and brings the English words back.
 
 `pnpm dev` shows every component in every state on http://127.0.0.1:3010, dark and light. The code of that page is in `src/example`.
@@ -184,7 +186,8 @@ const count = await modals.prompt('How many', {isNumber: true, min: 1});        
 const size = await modals.select('Size', ['S', 'M'], {message, label, initialValue, confirmText, cancelText});
 const period = await pickPeriod({min, max, marked});                              // [Date, Date]
 
-modals.closeAll();                                                                // from the top, without asking
+modals.close(id, answer);                                                         // without asking
+modals.closeAll();                                                                // all, from the top, without asking
 modals.any(); modals.count(); modals.autoFillPrompt(barcode);
 ```
 
@@ -206,12 +209,16 @@ A window is a component that takes `close`. TypeScript knows its props and its a
 ```
 
 - `title` names the window for screen readers. It is not shown.
+- `$modals` is the list of the open windows, the one on top comes last. Each has its `id`, and as `kind` what it is: a `message` (`modals.alert`), which only has to be read, a `question`
+  (`confirm`, `prompt`, `select`, calendars), or a `window` of the app.
 - A window takes the focus: the field with `autofocus`, its text selected, or else the window itself, never a button. A barcode scanner ends with Enter and would press it. Nothing
   behind the window can take the focus.
 - **The second click of a double click does nothing.** A window that has just opened takes no clicks for 0.4 seconds, and where a click closed one the next
   click at the same place, as soon, is dropped. The keyboard works at once.
 - The cross stays in view while a window scrolls. `WindowTop`, first in a window of the whole screen, does the same for what is in it, and the titles of a table stay below it. On a
   screen where it would take more than a quarter of the height it scrolls away.
+- The cross takes no room: it lies over the top right corner of the contents, beside a heading. For a window that has something there, `withCloseButton: 'above'` gives the cross a row of
+  its own.
 - A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
 - `signal` of `modals.confirm`, an `AbortSignal`, takes the question away when there is nothing to ask any more.
 - A window that code closes while it asks whether it may close takes the question with it.
@@ -237,6 +244,21 @@ onScan(code => openOrder(code));  // while the component starts, like hotkeys
 
 With the cursor in a field of the page the code goes there. While a window is open a code is dropped and leaves nothing behind, neither in a field nor in a list, and presses no
 button. Unless a code is asked for: `isCode` in the options of `modals.prompt` and on `EditableText`, the attribute `data-code` on any other field.
+
+`onrefused` hears of each code that was dropped, with the window on top, an entry of `$modals`. What happens then is up to the app. A till that takes the next article behind messages, but
+wants a question answered first:
+
+```ts
+onScan(addToCart, {
+	onrefused: (code, topWindow) => {
+		// A message can lie over a question
+		if ($modals.some(({kind}) => kind !== 'message')) return void notifications.error('Not read: answer the question first');
+
+		modals.close(topWindow.id);
+		addToCart(code);
+	},
+});
+```
 
 ## Notifications
 

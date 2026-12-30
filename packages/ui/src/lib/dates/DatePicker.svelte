@@ -24,7 +24,7 @@
 	import {splitField} from '../fields/field.js';
 	import Field from '../fields/Field.svelte';
 	import {pageLanguage} from '../language.js';
-	import {type Modal, modals} from '../modals/modals.js';
+	import {type Modal, openQuestion} from '../modals/modals.js';
 	import {styles} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 	import CalendarWindow from './CalendarWindow.svelte';
@@ -50,7 +50,7 @@
 	}
 
 	async function pick() {
-		calendar = modals.open(
+		calendar = openQuestion(
 			CalendarWindow,
 			{value, min, max, marked, locale, nullable: Boolean(nullable)},
 			{...calendarWindowOptions, title: getTexts().chooseDay},

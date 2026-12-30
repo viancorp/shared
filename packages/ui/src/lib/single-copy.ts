@@ -2,7 +2,8 @@ const KEY = '__viancorp_ui__';
 
 /**
  * Windows and notifications are kept in this module. With a second copy of the package in a page, what one copy opens the other does not show.
- * In development that is said aloud.
+ * The dev server says so, unless it has bundled the libraries beforehand, as vite-plugin-svelte does by default: that makes one of the two, until the
+ * app is built.
  */
 export function warnAboutSecondCopy(): void {
 	if (!import.meta.env?.DEV || typeof window === 'undefined') return;

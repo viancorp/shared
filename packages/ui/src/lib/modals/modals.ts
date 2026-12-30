@@ -21,8 +21,12 @@ export interface ModalOptions {
 	size?: ModalSize;
 	/** In the middle of the screen. Otherwise at the top. */
 	centered?: boolean;
-	withCloseButton?: boolean;
+	/** The cross lies over the top right corner of the contents. `above` gives it a row of its own, for contents that have something there. */
+	withCloseButton?: boolean | 'above';
 }
+
+/** `message` only tells something (`modals.alert`). `question` waits for an answer (the other dialogs, calendars). `window` is one of the app's own. */
+export type ModalKind = 'message' | 'question' | 'window';
 
 /** What every window gets besides its own props: `interface Props extends WindowProps<string> {...}` */
 export interface WindowProps<Answer = undefined> {
@@ -91,6 +95,7 @@ export interface SelectOptions<Value> extends QuestionOptions {
 
 export interface OpenModal {
 	id: string;
+	kind: ModalKind;
 	component: Component<any, any, any>;
 	props: Record<string, unknown>;
 	options: ModalOptions;
@@ -118,13 +123,19 @@ export function getTopModal(): OpenModal | undefined {
 	return modals[modals.length - 1];
 }
 
-function openWindow<Answer>(component: Component<any, any, any>, props: object = {}, options: ModalOptions = {}): Modal<Answer> {
+function openWindow<Answer>(
+	kind: ModalKind,
+	component: Component<any, any, any>,
+	props: object = {},
+	options: ModalOptions = {},
+): Modal<Answer> {
 	const id = `ui-modal-${++count}`;
 	const closeThis = (answer?: Answer) => close(id, answer);
 
 	const onClose = new Promise<Answer | undefined>(resolve => {
 		stack.update(modals => [...modals, {
 			id,
+			kind,
 			component,
 			props: {...props, modalID: id, close: closeThis},
 			options: {withCloseButton: true, ...options},
@@ -145,7 +156,15 @@ function open<Props extends Record<string, any>>(
 		console.warn('modals: a window without `title` has no name for screen readers', component);
 	}
 
-	return openWindow(component, props, options);
+	return openWindow('window', component, props, options);
+}
+
+/** `modals.open` for the library's own windows that ask for something. */
+export function openQuestion<Props extends Record<string, any>>(
+	component: Component<Props, any, any>,
+	...[props, options]: OpenArguments<Props, ModalOptions>
+): Modal<AnswerOf<Props>> {
+	return openWindow('question', component, props, options);
 }
 
 function full<Props extends Record<string, any>>(
@@ -260,12 +279,12 @@ const dialog: ModalOptions = {withCloseButton: false, centered: true, size: 'sm'
 
 /** Tells something. */
 async function alert(title: string, options: AlertOptions = {}): Promise<void> {
-	await openWindow(AlertModal, {title, ...options}, {...dialog, title}).onClose;
+	await openWindow('message', AlertModal, {title, ...options}, {...dialog, title}).onClose;
 }
 
 /** Asks yes or no. Closing it is a no. */
 async function confirm(title: string, {signal, ...options}: ConfirmOptions = {}): Promise<boolean> {
-	const question = openWindow<boolean>(ConfirmModal, {title, ...options}, {...dialog, title});
+	const question = openWindow<boolean>('question', ConfirmModal, {title, ...options}, {...dialog, title});
 	signal?.addEventListener('abort', () => question.close());
 
 	return await question.onClose ?? false;
@@ -276,7 +295,7 @@ function prompt(title: string, options: NumberPromptOptions & {isNumber: true, n
 function prompt(title: string, options: NumberPromptOptions & {isNumber: true}): Promise<number | null | undefined>;
 function prompt(title: string, options?: PromptOptions & {isNumber?: false}): Promise<string | undefined>;
 function prompt(title: string, options: NumberPromptOptions & {isNumber?: boolean} = {}): Promise<string | number | null | undefined> {
-	return openWindow<string | number | null>(PromptModal, {title, ...options}, {...dialog, title}).onClose;
+	return openWindow<string | number | null>('question', PromptModal, {title, ...options}, {...dialog, title}).onClose;
 }
 
 /** Asks for one of several. `undefined` if cancelled. */
@@ -285,7 +304,7 @@ function select<const Value extends string | number>(
 	items: readonly Choice<Value>[],
 	options: SelectOptions<Value> = {},
 ): Promise<Value | undefined> {
-	return openWindow<Value>(SelectModal, {title, items, ...options}, {...dialog, title}).onClose;
+	return openWindow<Value>('question', SelectModal, {title, items, ...options}, {...dialog, title}).onClose;
 }
 
 /** Answers the prompt on top, for a barcode read by the camera for example. */

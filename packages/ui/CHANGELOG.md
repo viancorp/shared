@@ -2,6 +2,17 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.2.1
+
+Fixed: `@sveltejs/kit` is no longer an optional peer, nothing here imports it. Because of it pnpm could install the same version twice in a workspace, and windows opened by one copy were
+unknown to the other. `resolve.dedupe: ['@viancorp/ui']` in an app is not needed any more.
+
+New:
+
+- `onScan(handler, {onrefused})` tells of a code that was dropped because of an open window, and which window that is.
+- `kind` of each window in `$modals`: `message`, `question` or `window`. Types `ModalKind`, `OpenModal` and `ScanOptions`.
+- `withCloseButton: 'above'` gives the cross of a window a row of its own, for contents that have something in their top right corner.
+
 ## 0.2.0
 
 Changed:

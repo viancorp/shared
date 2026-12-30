@@ -1,8 +1,8 @@
 /* What TypeScript must accept and refuse. `pnpm check` reads this file, nothing runs it. */
 import type {Component} from 'svelte';
 import {
-	type ActionIconProps, type ButtonProps, type DatePickerProps, modals, type NativeSelectProps, notifications, type NumberInputProps, pickPeriod, setTexts,
-	type Texts, type WindowProps,
+	type ActionIconProps, type ButtonProps, type DatePickerProps, modals, type NativeSelectProps, notifications, type NumberInputProps, onScan, pickPeriod,
+	setTexts, type Texts, type WindowProps,
 } from '../src/lib/index.js';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
@@ -19,6 +19,7 @@ declare const Plain: Component<{name: string}>;
 expectType<Promise<string | undefined>>()(modals.open(Level, {level: 1}).onClose, true);
 expectType<Promise<Date | null | undefined>>()(modals.full(Optional).onClose, true);
 modals.open(Plain, {name: 'a'}, {size: 'sm', title: 'A'});
+modals.open(Plain, {name: 'a'}, {title: 'A', withCloseButton: 'above'});
 modals.open(Bare);
 
 // @ts-expect-error a prop is missing
@@ -41,6 +42,11 @@ expectType<Promise<'S' | 'M' | undefined>>()(modals.select('a', ['S', 'M']), tru
 expectType<Promise<1 | 2 | undefined>>()(modals.select('a', [{value: 1, label: 'One'}, {value: 2}]), true);
 expectType<Promise<boolean>>()(modals.confirm('a', {danger: true}), true);
 expectType<Promise<[Date, Date] | undefined>>()(pickPeriod(), true);
+
+onScan(code => code.trim());
+onScan(code => code.trim(), {onrefused: (code, {id, kind}) => kind === 'message' && modals.close(id, code.trim())});
+// @ts-expect-error there is no such kind
+onScan(() => undefined, {onrefused: (_code, {kind}) => kind === 'alert'});
 
 const {success, error} = notifications.loading();
 void Promise.resolve().then(() => success('a', {duration: 1000})).catch(error);

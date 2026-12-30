@@ -123,3 +123,69 @@ test('a code whose keys go to two places is left in neither', async ({page}) => 
 	await expect(page.getByLabel('Note', {exact: true})).toHaveValue('old');
 	await expect(scanned).toHaveValue('');
 });
+
+test.describe('a page that hears of refused codes', () => {
+	test.beforeEach(({open}) => open('/scan'));
+
+	const dialogs = (page: Page) => page.getByRole('dialog');
+
+	test('behind a message it may take the code and close the message', async ({page}) => {
+		await scan(page, 'X11');
+		await expect(page.getByRole('dialog', {name: 'Not found'})).toBeFocused();
+
+		await scan(page, 'L10001');
+		await expect(dialogs(page)).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['refused L10001: message', 'code L10001']);
+	});
+
+	test('the next message takes the place of the last one', async ({page}) => {
+		await scan(page, 'X11');
+		await expect(page.getByRole('dialog', {name: 'Not found'})).toBeFocused();
+
+		await scan(page, 'X22');
+		await expect(dialogs(page)).toHaveCount(1);
+		await expect(dialogs(page)).toContainText('X22');
+		await expect(dialogs(page)).toBeFocused();
+	});
+
+	for (const [button, kind] of [['Confirm', 'question'], ['Ask', 'question'], ['Choose', 'question'], ['Period', 'question'], ['Day', 'question'], ['Window', 'window']]) {
+		test(`"${button}" opens a ${kind}, which stays unanswered`, async ({page}) => {
+			await page.getByLabel(button, {exact: true}).or(page.getByRole('button', {name: button, exact: true})).click();
+			await expect(dialogs(page)).toHaveCount(1);
+			await scan(page, 'L10001');
+
+			await expect(dialogs(page)).toHaveCount(1);
+			expect(await takeLog(page)).toEqual([`refused L10001: ${kind}`]);
+		});
+	}
+
+	test('hears of it once the field is as it was', async ({page}) => {
+		await page.getByRole('button', {name: 'Ask', exact: true}).click();
+		await expect(dialogs(page).getByRole('textbox')).toBeFocused();
+		await scan(page, 'L10001');
+
+		await expect(dialogs(page).getByRole('textbox')).toHaveValue('Ada');
+		expect(await takeLog(page)).toEqual(['refused L10001: question']);
+	});
+
+	test('sees a question below a message in $modals', async ({page}) => {
+		await page.getByRole('button', {name: 'Message over a question'}).click();
+		await expect(page.getByRole('dialog', {name: 'One moment'})).toBeFocused();
+		await scan(page, 'L10001');
+
+		await expect(dialogs(page)).toHaveCount(2);
+		expect(await takeLog(page)).toEqual(['refused L10001: message']);
+	});
+
+	test('hears nothing of a code that a field takes', async ({page}) => {
+		await page.getByLabel('Scan').focus();
+		await scan(page, 'L10001');
+		await expect(page.getByLabel('Scan')).toHaveValue('L10001');
+
+		await page.getByRole('button', {name: 'Ask a code'}).click();
+		await expect(dialogs(page).getByRole('textbox')).toBeFocused();
+		await scan(page, 'L10002');
+		await expect(dialogs(page)).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['L10002']);
+	});
+});

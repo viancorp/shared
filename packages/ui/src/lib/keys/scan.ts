@@ -1,5 +1,5 @@
 import {onMount} from 'svelte';
-import {getTopModal} from '../modals/modals.js';
+import {getTopModal, type OpenModal} from '../modals/modals.js';
 
 /** The longest pause between two keys of a scanner, which needs 10 to 20 milliseconds. */
 const PAUSE_MS = 100;
@@ -105,14 +105,19 @@ function createListGuard() {
 	};
 }
 
+export interface ScanOptions {
+	/** Hears of each code that was dropped, and of the window on top that is the reason. By then all is as before the scan. */
+	onrefused?: (code: string, topWindow: OpenModal) => void;
+}
+
 /**
  * Codes from a hand scanner, a keyboard that types very fast and ends with Enter. It calls this while it starts, like `onDestroy`.
  *
  * With the cursor in a field of the page the code goes there. While a window is open it would end in whatever has the focus: a name, a list, the
  * button that was pressed last. There it is dropped, and all is as before, unless the field asks for a code: `isCode` of a prompt or an
- * `EditableText`, `data-code` on any field.
+ * `EditableText`, `data-code` on any field. `onrefused` hears of each code that is dropped.
  */
-export function onScan(handler: (code: string) => void): void {
+export function onScan(handler: (code: string) => void, {onrefused}: ScanOptions = {}): void {
 	const reader = createScanReader();
 	const lists = createListGuard();
 
@@ -148,16 +153,20 @@ export function onScan(handler: (code: string) => void): void {
 		const code = reader.read(key, timeStamp);
 		if (!code) return;
 
-		const isWindowOpen = Boolean(getTopModal());
-		const isForField = isInField && (!isWindowOpen || target.matches('[data-code]'));
+		const topWindow = getTopModal();
+		const isForField = isInField && (!topWindow || target.matches('[data-code]'));
 		if (isForField) return;
 
 		// It would press the button that has the focus.
 		event.preventDefault();
 		event.stopPropagation();
 
-		if (isWindowOpen) undo.forEach(restore => restore());
-		else handler(code);
+		if (topWindow) {
+			undo.forEach(restore => restore());
+			onrefused?.(code, topWindow);
+		} else {
+			handler(code);
+		}
 	}
 
 	// Before anyone else hears of the Enter, or of a list that changed

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {Button, Code, Group, modals, Notification, notifications, Stack} from '../lib/index.js';
+	import ColoursWindow from './ColoursWindow.svelte';
 	import Example from './Example.svelte';
 	import FullWindow from './FullWindow.svelte';
 	import Section from './Section.svelte';
@@ -22,6 +23,7 @@
 			<Button onclick={() => show(modals.prompt('How many', {isNumber: true}))}>prompt, number</Button>
 			<Button onclick={() => show(modals.select('Size', ['S', 'M', 'L'], {initialValue: 'M'}))}>select</Button>
 			<Button onclick={() => show(modals.open(SmallWindow, {level: 1}, {title: 'Window 1', size: 'sm'}).onClose)}>open</Button>
+			<Button onclick={() => show(modals.open(ColoursWindow, {}, {title: 'Colours', size: 'sm', withCloseButton: 'above'}).onClose)}>open, cross above</Button>
 			<Button onclick={() => show(modals.full(FullWindow, {}, {title: 'Whole screen'}).onClose)}>full</Button>
 		</Group>
 		<Code>{String(answer)}</Code>

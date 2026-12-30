@@ -1,4 +1,4 @@
-import {type ModalOptions, modals} from '../modals/modals.js';
+import {type ModalOptions, openQuestion} from '../modals/modals.js';
 import {getTexts} from '../texts.svelte.js';
 import type {CalendarLimits} from './Calendar.svelte';
 import PeriodWindow from './PeriodWindow.svelte';
@@ -8,5 +8,5 @@ export const calendarWindowOptions: ModalOptions = {centered: true, withCloseBut
 
 /** Asks for the first and the last day of a period. `undefined` if cancelled. */
 export function pickPeriod(limits: CalendarLimits = {}): Promise<[Date, Date] | undefined> {
-	return modals.open(PeriodWindow, limits, {...calendarWindowOptions, title: getTexts().choosePeriod}).onClose;
+	return openQuestion(PeriodWindow, limits, {...calendarWindowOptions, title: getTexts().choosePeriod}).onClose;
 }

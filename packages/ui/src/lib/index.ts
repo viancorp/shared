@@ -56,7 +56,7 @@ export type {Side} from './floating/place.js';
 export {inView} from './in-view.js';
 
 export {type Hotkey, type HotkeyOptions, hotkeys} from './keys/hotkeys.js';
-export {onScan} from './keys/scan.js';
+export {onScan, type ScanOptions} from './keys/scan.js';
 
 export {default as Box} from './layout/Box.svelte';
 export {Card} from './layout/card.js';
@@ -74,7 +74,8 @@ export {default as Space, type SpaceProps} from './layout/Space.svelte';
 export {default as Stack, type StackProps} from './layout/Stack.svelte';
 
 export {
-	type AlertOptions, type ConfirmOptions, type Modal, type ModalOptions, modals, type ModalSize, type PromptOptions, type SelectOptions, type WindowProps,
+	type AlertOptions, type ConfirmOptions, type Modal, type ModalKind, type ModalOptions, modals, type ModalSize, type OpenModal, type PromptOptions,
+	type SelectOptions, type WindowProps,
 } from './modals/modals.js';
 export {default as Modals} from './modals/Modals.svelte';
 export {default as WindowTop, type WindowTopProps} from './modals/WindowTop.svelte';

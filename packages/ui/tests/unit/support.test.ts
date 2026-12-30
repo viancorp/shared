@@ -38,6 +38,16 @@ it('uses nothing that is too new for the browsers in the README', () => {
 	expect(found).toEqual([]);
 });
 
+it('needs nothing of an app but its peers', () => {
+	const {peerDependencies} = JSON.parse(readFileSync('package.json', 'utf8')) as {peerDependencies: Record<string, string>};
+
+	const needed = files
+		.flatMap(file => [...readFileSync(file, 'utf8').matchAll(/\b(?:from|import)\s*\(?'([^'.][^']*)'/g)])
+		.map(([, path]) => path.split('/').slice(0, path.startsWith('@') ? 2 : 1).join('/'));
+
+	expect([...new Set(needed)]).toEqual(Object.keys(peerDependencies));
+});
+
 it('has all colours in theme.css', () => {
 	const literal = /#[\da-f]{3,8}\b(?=[;,)'"])|\brgba?\(\s*\d|\bhsla?\(\s*\d|:\s*(white|black)\b/i;
 

@@ -205,6 +205,19 @@ test.describe('a long window', () => {
 	});
 });
 
+test('a cross with a row of its own also stays above a WindowTop when the window scrolls', async ({page, open}) => {
+	await page.setViewportSize({width: 1000, height: 900});
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Full, cross above'}).click();
+	await expect(page.getByLabel('Name')).toBeFocused();
+	await page.getByLabel('Note 30').scrollIntoViewIfNeeded();
+
+	const cross = (await page.getByRole('button', {name: 'Close', exact: true}).boundingBox())!;
+	const top = (await page.getByRole('dialog').getByRole('alert').boundingBox())!;
+	expect(top.y).toBeGreaterThanOrEqual(cross.y + cross.height);
+	expect(top.y).toBeLessThan(100);
+});
+
 test.describe('stacking', () => {
 	test.beforeEach(({open}) => open('/'));
 
@@ -250,6 +263,24 @@ test.describe('stacking', () => {
 
 		await cross.click();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
+	test('the cross has a row of its own if the window wants it, and lies over the contents if not', async ({page}) => {
+		const window = page.getByRole('dialog');
+		const cross = window.getByRole('button', {name: 'Close'});
+		const isAbove = () => cross.evaluate(element => element.getBoundingClientRect().bottom <= element.parentElement!.nextElementSibling!.getBoundingClientRect().top);
+
+		await page.getByRole('button', {name: 'open, cross above'}).click();
+		await expect(window).toBeFocused();
+		await page.waitForTimeout(200); // it opens a little smaller
+		expect(await isAbove()).toBe(true);
+		await cross.click();
+		await expect(window).toHaveCount(0);
+
+		await page.getByRole('button', {name: 'open', exact: true}).click();
+		await expect(window.getByLabel('Name')).toBeVisible();
+		await page.waitForTimeout(200);
+		expect(await isAbove()).toBe(false);
 	});
 
 	test('closing without an answer is a no, or undefined where anything can be the answer', async ({page}) => {

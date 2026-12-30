@@ -125,7 +125,7 @@
 			setTimeout(() => modal.close('saved'), 2000);
 		}}
 	>
-		Saved soon
+		Close soon
 	</Button>
 	<Button
 		onclick={async () => {

@@ -303,7 +303,7 @@ test('a choice starts with the value it was given, also if that is 0', async ({p
 
 test('a window that code closes takes its own question with it', async ({page, open}) => {
 	await open('/behaviour');
-	await page.getByRole('button', {name: 'Saved soon'}).click();
+	await page.getByRole('button', {name: 'Close soon'}).click();
 	await page.getByRole('dialog').getByLabel('Name').fill('Ada');
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('dialog', {name: 'Leave without saving?'})).toBeVisible();

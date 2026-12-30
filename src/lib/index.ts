@@ -26,7 +26,7 @@ export {default as Alert, type AlertProps} from './feedback/Alert.svelte';
 export {default as Badge, type BadgeProps} from './feedback/Badge.svelte';
 export {default as Loader, type LoaderProps} from './feedback/Loader.svelte';
 export {default as Overlay, type OverlayProps} from './feedback/Overlay.svelte';
-export type {Side} from './feedback/place.js';
+export {default as Progress, type ProgressProps} from './feedback/Progress.svelte';
 export {default as Skeleton, type SkeletonProps} from './feedback/Skeleton.svelte';
 export {default as SkeletonTable, type SkeletonTableProps} from './feedback/SkeletonTable.svelte';
 export {default as Tooltip, type TooltipProps} from './feedback/Tooltip.svelte';
@@ -45,6 +45,10 @@ export {default as Switch, type SwitchProps} from './fields/Switch.svelte';
 export {default as Textarea, type TextareaProps} from './fields/Textarea.svelte';
 export {default as TextInput, type TextInputProps} from './fields/TextInput.svelte';
 export {fieldsAreValid} from './fields/validity.js';
+
+export type {Side} from './floating/place.js';
+
+export {inView} from './in-view.js';
 
 export {type Hotkey, type HotkeyOptions, hotkeys} from './keys/hotkeys.js';
 export {onScan} from './keys/scan.js';

@@ -1,4 +1,4 @@
-<!-- A text that asks for a new value when it is clicked. What it shows is up to the app. -->
+<!-- A text that asks for a new value when it is clicked, or double-clicked. What it shows is up to the app. -->
 <script lang="ts" module>
 	import type {Choice} from '../fields/choice.js';
 	import type {NumberLimits} from '../fields/number.js';
@@ -20,6 +20,8 @@
 		/** Asks for a code: a scanner may type it. See `onScan`. */
 		isCode?: boolean;
 		onchange: (value: Answer<IsNumber, Nullable>) => void;
+		/** With `dblclick` a single click does nothing: for a list full of them. Enter asks all the same. */
+		on?: 'click' | 'dblclick';
 		disabled?: boolean;
 	}
 </script>
@@ -30,7 +32,7 @@
 	import {getTexts} from '../texts.svelte.js';
 
 	let {
-		value, items, isNumber, nullable, min, max, precision, isCode, onchange, disabled = false,
+		value, items, isNumber, nullable, min, max, precision, isCode, onchange, on = 'click', disabled = false,
 		class: className, style, children, ...props
 	}: EditableTextProps<IsNumber, Nullable> = $props();
 
@@ -49,14 +51,20 @@
 
 		if (answer !== undefined) onchange(answer as Answer<IsNumber, Nullable>);
 	}
+
+	function click(event: MouseEvent) {
+		// The keyboard clicks without a count.
+		if (on === 'click' || event.detail === 0) void edit();
+	}
 </script>
 
 <svelte:element
 	this={disabled ? 'div' : 'button'}
 	{...rest}
 	type={disabled ? undefined : 'button'}
-	class={['editable', className]}
-	onclick={disabled ? undefined : edit}
+	class={['editable', on, className]}
+	onclick={disabled ? undefined : click}
+	ondblclick={disabled || on === 'click' ? undefined : edit}
 	style={styles(spacing, style)}
 >
 	{@render children?.()}
@@ -82,6 +90,10 @@
 	button.editable {
 		min-height: 1.3em;
 		cursor: pointer;
+	}
+
+	button.dblclick {
+		cursor: default;
 	}
 
 	.editable:focus-visible {

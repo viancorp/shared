@@ -8,6 +8,7 @@
 
 	let page = $state(0);
 	let note = $state('Click to change');
+	let remark = $state('Double click to change');
 	let order = $state(3);
 	let size = $state('M');
 	let songs = $state(['Blue Train', 'Naima', 'So What', 'Take Five']);
@@ -39,6 +40,10 @@
 				{/each}
 			</tbody>
 		</Table>
+	</Example>
+
+	<Example name="EditableText on double click">
+		<EditableText on="dblclick" onchange={next => remark = next} value={remark}>{remark}</EditableText>
 	</Example>
 
 	<Example name="PageSelector">

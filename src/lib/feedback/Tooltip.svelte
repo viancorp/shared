@@ -5,7 +5,7 @@
 <script lang="ts" module>
 	import type {Snippet} from 'svelte';
 	import type {BoxProps, Color} from '../style.js';
-	import type {Side} from './place.js';
+	import type {Side} from '../floating/place.js';
 
 	export interface TooltipProps extends Omit<BoxProps, 'color'> {
 		/** A text, or a snippet to draw more */
@@ -23,8 +23,8 @@
 </script>
 
 <script lang="ts">
+	import {follow} from '../floating/follow.js';
 	import {styles, takeSpacing, tone} from '../style.js';
-	import {place} from './place.js';
 
 	let {
 		label, position = 'top', open, disabled = false, gutter = 5, color, allowPointerEvents = false,
@@ -38,36 +38,6 @@
 	let hovered = $state(false);
 
 	const visible = $derived((open ?? hovered) && !disabled);
-
-	function follow(tooltip: HTMLElement) {
-		const anchor = tooltip.parentElement!;
-
-		function move() {
-			const {clientWidth: width, clientHeight: height} = document.documentElement;
-			const around = anchor.getBoundingClientRect();
-			const {top, left} = place(around, tooltip.getBoundingClientRect(), position, gutter, {width, height});
-
-			// It stays on screen, so it must go when what it is about scrolls away.
-			const isGone = around.bottom < 0 || around.top > height || around.right < 0 || around.left > width;
-
-			tooltip.style.visibility = isGone ? 'hidden' : '';
-			tooltip.style.top = `${top}px`;
-			tooltip.style.left = `${left}px`;
-		}
-
-		const resized = new ResizeObserver(move);
-
-		resized.observe(anchor);
-		resized.observe(tooltip);
-		window.addEventListener('scroll', move, true);
-		window.addEventListener('resize', move);
-
-		return () => {
-			resized.disconnect();
-			window.removeEventListener('scroll', move, true);
-			window.removeEventListener('resize', move);
-		};
-	}
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -89,7 +59,7 @@
 			class={['tooltip', {allowPointerEvents}]}
 			role="tooltip"
 			style={color && `background-color:${tone(color, 'fill')};color:${tone(color, 'on')}`}
-			{@attach follow}
+			{@attach follow({side: position, gutter})}
 		>
 			{#if typeof label === 'function'}
 				{@render label()}

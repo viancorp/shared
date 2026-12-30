@@ -81,6 +81,19 @@ test('Accordion opens with the keyboard, Tooltip with the focus', async ({page, 
 	await expect(tooltip).toBeInViewport();
 });
 
+test('Progress says how much is done, in a text that can be read on the bar and beside it', async ({page, open}) => {
+	await open('/');
+	const example = page.getByRole('group', {name: 'Progress'});
+
+	const progress = example.getByRole('progressbar', {name: '45 of 100'});
+	await expect(progress).toHaveAttribute('aria-valuenow', '45');
+	await expect(progress.locator('.done')).toHaveCSS('clip-path', 'inset(0px 55% 0px 0px)');
+	await expect(example.getByRole('progressbar', {name: '0 of 0'})).toHaveAttribute('aria-valuenow', '0');
+
+	await example.getByRole('button', {name: 'Count'}).click();
+	await expect(example.getByRole('progressbar', {name: '55 of 100'}).locator('.done')).toHaveCSS('clip-path', 'inset(0px 45% 0px 0px)');
+});
+
 test('a loading Button is not pressed, also not with the keyboard', async ({page, open}) => {
 	await open('/behaviour');
 

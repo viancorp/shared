@@ -1,10 +1,12 @@
 <script lang="ts">
-	import {Alert, Badge, Button, Group, Loader, Overlay, Skeleton, SkeletonTable, Stack, Text, Tooltip} from '../lib/index.js';
+	import {Alert, Badge, Button, Group, Loader, Overlay, Progress, Skeleton, SkeletonTable, Stack, Text, Tooltip} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import PlusIcon from './PlusIcon.svelte';
 	import Section from './Section.svelte';
 
 	const colors = ['green', 'yellow', 'red', 'accent', 'orange', 'gray'];
+
+	let counted = $state(45);
 </script>
 
 <Section title="Feedback">
@@ -37,6 +39,15 @@
 			{/each}
 			<Loader color="gray"/>
 		</Group>
+	</Example>
+
+	<Example name="Progress">
+		<Stack spacing="xs">
+			<Progress color={counted === 100 ? 'green' : 'accent'} label="{counted} of 100" value={counted}/>
+			<Progress label="0 of 0" value={0 / 0}/>
+			<Progress color="yellow" label="3 of 4" value={75}/>
+			<Button compact onclick={() => counted = Math.min(counted + 10, 100)}>Count</Button>
+		</Stack>
 	</Example>
 
 	<Example name="Skeleton: over content, content shown, SkeletonTable">

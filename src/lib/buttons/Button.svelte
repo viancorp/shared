@@ -46,7 +46,7 @@
 	style={styles(
 		variantColors(color),
 		`border-radius:${length(radius, 'radius')}`,
-		typeof size === 'number' && `height:${size}px;padding:0 ${size}px`,
+		typeof size === 'number' && `height:${size}px;padding:0 ${size / 2}px`,
 		spacing,
 		style,
 	)}

@@ -1,0 +1,240 @@
+<!-- Sizes, padding and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
+<script lang="ts" module>
+	import type {Snippet} from 'svelte';
+	import type {HTMLButtonAttributes} from 'svelte/elements';
+	import type {Color, Length, Size, SpacingProps} from '../style.js';
+
+	export interface ButtonProps extends Omit<HTMLButtonAttributes, 'color'>, SpacingProps {
+		variant?: 'filled' | 'light' | 'subtle' | 'outline';
+		color?: Color;
+		/** A size, or the height in pixels */
+		size?: Size | number;
+		radius?: Length;
+		compact?: boolean;
+		uppercase?: boolean;
+		fullSize?: boolean;
+		/** Shows that it is busy. It can't be pressed then, and does not send a form. */
+		loading?: boolean;
+		leftIcon?: Snippet;
+		rightIcon?: Snippet;
+	}
+</script>
+
+<script lang="ts">
+	import Loader from '../feedback/Loader.svelte';
+	import {isSize, length, styles, takeSpacing, variantColors} from '../style.js';
+
+	let {
+		variant = 'filled', color = 'accent', size = 'sm', radius = 'sm',
+		compact = false, uppercase = false, fullSize = false, loading = false,
+		leftIcon, rightIcon, onclick, class: className, style, children, ...props
+	}: ButtonProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+
+	function stop(event: MouseEvent) {
+		event.preventDefault();
+	}
+</script>
+
+<button
+	type="button"
+	{...rest}
+	aria-busy={loading || undefined}
+	onclick={loading ? stop : onclick}
+	class={['button', variant, isSize(size) && size, {compact, uppercase, fullSize, loading}, className]}
+	style={styles(
+		variantColors(color),
+		`border-radius:${length(radius, 'radius')}`,
+		typeof size === 'number' && `height:${size}px;padding:0 ${size / 2}px`,
+		spacing,
+		style,
+	)}
+>
+	{#if loading}
+		<span class="left"><Loader size="xs" style="stroke:var(--on)"/></span>
+	{:else if leftIcon}
+		<span class="left">{@render leftIcon()}</span>
+	{/if}
+
+	{@render children?.()}
+
+	{#if rightIcon}
+		<span class="right">{@render rightIcon()}</span>
+	{/if}
+</button>
+
+<style>
+	.button {
+		-webkit-appearance: none;
+		appearance: none;
+		-webkit-tap-highlight-color: transparent;
+		position: relative;
+		box-sizing: border-box;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		width: fit-content;
+		border: 0;
+		background-color: transparent;
+		color: var(--ink);
+		cursor: pointer;
+		font-family: var(--ui-font);
+		font-size: var(--ui-font-size-md);
+		font-weight: 600;
+		line-height: 1;
+		text-align: center;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.button:focus-visible {
+		outline: 2px solid var(--ui-focus);
+		outline-offset: 2px;
+	}
+
+	.button:active {
+		transform: translateY(1px);
+	}
+
+	.fullSize {
+		width: 100%;
+	}
+
+	.uppercase {
+		text-transform: uppercase;
+	}
+
+	.xs {
+		height: var(--ui-control-xs);
+		padding: 0 14px;
+		font-size: var(--ui-font-size-xs);
+	}
+
+	.sm {
+		height: var(--ui-control-sm);
+		padding: 0 18px;
+		font-size: var(--ui-font-size-sm);
+	}
+
+	.md {
+		height: var(--ui-control-md);
+		padding: 0 22px;
+	}
+
+	.lg {
+		height: var(--ui-control-lg);
+		padding: 0 26px;
+		font-size: var(--ui-font-size-lg);
+	}
+
+	.xl {
+		height: var(--ui-control-xl);
+		padding: 0 32px;
+		font-size: var(--ui-font-size-xl);
+	}
+
+	.compact.xs {
+		height: 22px;
+		padding: 0 7px;
+	}
+
+	.compact.sm {
+		height: 26px;
+		padding: 0 8px;
+	}
+
+	.compact.md {
+		height: 30px;
+		padding: 0 10px;
+	}
+
+	.compact.lg {
+		height: 34px;
+		padding: 0 12px;
+	}
+
+	.compact.xl {
+		height: 40px;
+		padding: 0 14px;
+	}
+
+	.filled {
+		background-color: var(--fill);
+		color: var(--on);
+	}
+
+	.light {
+		background-color: var(--tint);
+	}
+
+	.outline {
+		border: 1px solid var(--line);
+	}
+
+	@media (hover: hover) {
+		.filled:hover {
+			background-color: var(--fill-hover);
+		}
+
+		.light:hover {
+			background-color: var(--tint-hover);
+		}
+
+		.subtle:hover,
+		.outline:hover {
+			background-color: var(--tint);
+		}
+	}
+
+	.button:disabled {
+		border-color: transparent;
+		background-color: var(--ui-disabled);
+		color: var(--ui-disabled-text);
+		pointer-events: none;
+	}
+
+	.loading {
+		pointer-events: none;
+	}
+
+	.loading::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		border-radius: inherit;
+		background-color: var(--ui-background);
+		opacity: .5;
+	}
+
+	.left,
+	.right {
+		display: flex;
+		align-items: center;
+		margin-right: 10px;
+	}
+
+	.right {
+		margin-right: 0;
+		margin-left: 10px;
+	}
+
+	/* Fingers need 44px. The look stays. */
+	@media (pointer: coarse) {
+		.compact::after {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 100%;
+			min-width: 44px;
+			height: 100%;
+			min-height: 44px;
+			transform: translate(-50%, -50%);
+		}
+	}
+</style>

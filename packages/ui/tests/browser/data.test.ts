@@ -1,0 +1,233 @@
+import type {Page} from '@playwright/test';
+import {expect, takeLog, test} from './page.js';
+
+test('EditableText asks with the text it has, and refuses what is no number', async ({page, open}) => {
+	await open('/');
+	const row = page.getByRole('group', {name: 'Table and EditableText'}).locator('tbody tr').first();
+
+	await row.getByRole('button', {name: 'Click to change'}).click();
+	await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue('Click to change');
+	await page.keyboard.type(' changed ');
+	await page.keyboard.press('Enter');
+	await expect(row.getByRole('button', {name: 'changed'})).toBeVisible();
+
+	await row.getByRole('button', {name: '3', exact: true}).press('Enter');
+	await page.keyboard.type('many');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('dialog').getByText('Not a valid value')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(row.getByRole('button', {name: '3', exact: true})).toBeVisible();
+
+	await row.getByRole('button', {name: 'M', exact: true}).click();
+	await page.getByRole('dialog').getByRole('combobox').selectOption('L');
+	await page.getByRole('dialog').getByRole('button', {name: 'Confirm'}).click();
+	await expect(row.getByRole('button', {name: 'L', exact: true})).toBeVisible();
+});
+
+test('PageSelector goes to a page that exists', async ({page, open}) => {
+	await open('/');
+	const selector = page.getByRole('group', {name: 'PageSelector'});
+	const go = async (text: string) => {
+		await selector.getByRole('button', {name: /^Page/}).click();
+		await page.keyboard.type(text);
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+	};
+
+	await expect(selector.getByRole('button', {name: 'Previous page'})).toBeDisabled();
+
+	await go('5');
+	await expect(selector).toContainText('5/5');
+	await expect(selector.getByRole('button', {name: 'Next page'})).toBeDisabled();
+
+	await selector.getByRole('button', {name: /^Page/}).click();
+
+	for (const [wrong, reason] of [['6', 'At most 5'], ['0', 'At least 1'], ['1.5', 'Whole numbers only']]) {
+		await page.getByRole('dialog').getByRole('textbox').fill(wrong);
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('dialog').getByText(reason)).toBeVisible();
+	}
+
+	await page.keyboard.press('Escape');
+	await expect(selector).toContainText('5/5');
+});
+
+test('a notification can be undone, also over a window', async ({page, open}) => {
+	await open('/behaviour');
+
+	await page.getByRole('button', {name: 'Return', exact: true}).click();
+	await page.getByRole('button', {name: 'Undo'}).click();
+	await expect(page.getByRole('button', {name: 'Undo'})).toHaveCount(0);
+	expect(await takeLog(page)).toEqual(['undone']);
+
+	await page.getByRole('button', {name: 'Return', exact: true}).click();
+	await page.getByRole('button', {name: 'Confirm', exact: true}).click();
+	await page.getByRole('button', {name: 'Undo'}).click();
+	expect(await takeLog(page)).toEqual(['undone']);
+	await expect(page.getByRole('dialog')).toHaveCount(1);
+});
+
+test('Accordion opens with the keyboard, Tooltip with the focus', async ({page, open}) => {
+	await open('/');
+
+	const accordion = page.getByRole('group', {name: 'Accordion'}).locator('details').first();
+	await accordion.locator('summary').press('Enter');
+	await expect(accordion).toHaveAttribute('open', '');
+
+	const tooltip = page.getByRole('tooltip', {name: 'By Ada'});
+	await expect(tooltip).toHaveCount(0);
+	await page.getByRole('button', {name: 'Under the mouse'}).focus();
+	await expect(tooltip).toBeInViewport();
+});
+
+test('Progress says how much is done, in a text that can be read on the bar and beside it', async ({page, open}) => {
+	await open('/');
+	const example = page.getByRole('group', {name: 'Progress'});
+
+	const progress = example.getByRole('progressbar', {name: '45 of 100'});
+	await expect(progress).toHaveAttribute('aria-valuenow', '45');
+	await expect(progress.locator('.done')).toHaveCSS('clip-path', 'inset(0px 55% 0px 0px)');
+	await expect(example.getByRole('progressbar', {name: '0 of 0'})).toHaveAttribute('aria-valuenow', '0');
+
+	await example.getByRole('button', {name: 'Count'}).click();
+	await expect(example.getByRole('progressbar', {name: '55 of 100'}).locator('.done')).toHaveCSS('clip-path', 'inset(0px 45% 0px 0px)');
+});
+
+test('a loading Button is not pressed, also not with the keyboard', async ({page, open}) => {
+	await open('/behaviour');
+
+	await page.getByRole('button', {name: 'Busy'}).press('Enter');
+	expect(await takeLog(page)).toEqual([]);
+});
+
+test('a loading Button does not send its form, by click or by Enter', async ({page, open}) => {
+	await open('/behaviour');
+
+	await page.getByRole('button', {name: 'Send'}).click();
+	expect(await takeLog(page)).toEqual(['sent']);
+
+	await page.getByRole('button', {name: 'Toggle loading'}).click();
+	await page.getByLabel('In a form').press('Enter');
+	await page.getByRole('button', {name: 'Send'}).dispatchEvent('click');
+	expect(await takeLog(page)).toEqual([]);
+});
+
+test('every colour a component asks for is in the theme, dark and light', async ({page, open}) => {
+	await open('/');
+
+	const missing = () => page.evaluate(() => {
+		const root = getComputedStyle(document.documentElement);
+		const asked = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).flatMap(rule => rule.cssText.match(/var\(--ui-[\w-]+\)/g) ?? []);
+		const inline = [...document.querySelectorAll('[style]')].flatMap(element => element.getAttribute('style')!.match(/var\(--ui-[\w-]+\)/g) ?? []);
+
+		return [...new Set([...asked, ...inline])].map(name => name.slice(4, -1)).filter(name => !root.getPropertyValue(name));
+	});
+
+	expect(await missing()).toEqual([]);
+
+	await page.getByRole('switch', {name: 'Light', exact: true}).check();
+	await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+	await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+	expect(await missing()).toEqual([]);
+});
+
+test('a colour with a name can be read in the browser too', async ({page, open}) => {
+	await open('/');
+
+	const colours = page.getByRole('group', {name: /^Any CSS colour/});
+	await expect(colours.getByRole('button', {name: 'white'}).first()).toHaveCSS('color', 'rgb(16, 17, 19)');
+	await expect(colours.getByRole('button', {name: 'black'}).first()).toHaveCSS('color', 'rgb(255, 255, 255)');
+	await expect(colours.getByRole('button', {name: 'Tomato'}).nth(1)).toHaveCSS('background-color', 'rgba(255, 99, 71, 0.35)');
+});
+
+test('a short notification is as wide as the others', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Return', exact: true}).click();
+
+	const notification = page.locator('.notification', {hasText: 'Returned'});
+	await expect.poll(async () => (await notification.boundingBox())?.width).toBe(300);
+});
+
+test('a small window has 440 pixels for its contents', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Confirm', exact: true}).click();
+
+	const contents = page.getByRole('dialog', {name: 'Sure?'}).locator('> div');
+	await expect.poll(async () => (await contents.boundingBox())?.width).toBe(440);
+});
+
+// The arrows and the number are the same in a list and in a table.
+for (const {name, row, text} of [{name: 'OrderedList', row: 'li', text: '.content'}, {name: 'RowPlace', row: 'tbody tr', text: 'td:first-child'}]) test.describe(name, () => {
+	const songs = ['Blue Train', 'Naima', 'So What', 'Take Five'];
+
+	test.beforeEach(({open}) => open('/'));
+
+	const example = (page: Page) => page.getByRole('group', {name, exact: true});
+	const button = (page: Page, label: string) => example(page).getByRole('button', {name: label});
+	const expectOrder = (page: Page, order: string[]) => expect(example(page).locator(`${row} ${text}`)).toHaveText(order);
+
+	test('the arrows move a row by one, and end with the list', async ({page}) => {
+		await expect(button(page, 'Move up: Blue Train')).toBeDisabled();
+		await expect(button(page, 'Move down: Take Five')).toBeDisabled();
+
+		await button(page, 'Move down: Blue Train').click();
+		await expectOrder(page, ['Naima', 'Blue Train', 'So What', 'Take Five']);
+		await button(page, 'Move up: Take Five').click();
+		await expectOrder(page, ['Naima', 'Blue Train', 'Take Five', 'So What']);
+		await expect(example(page).locator('[data-moved=true]')).toContainText('Take Five');
+	});
+
+	test('quick clicks at one spot all move the row they began with', async ({page}) => {
+		await example(page).evaluate(list => list.scrollIntoView({block: 'center'}));
+		const {x, y, width, height} = (await button(page, 'Move up: So What').boundingBox())!;
+
+		for (let click = 0; click < 3; click++) {
+			await page.mouse.click(x + width / 2 + click * 3, y + height / 2 - click * 3);
+			await page.waitForTimeout(200);
+		}
+		await expectOrder(page, ['So What', 'Blue Train', 'Naima', 'Take Five']);
+
+		await page.waitForTimeout(1100);
+		await page.mouse.click(x + width / 2, y + height / 2);
+		await expectOrder(page, ['So What', 'Naima', 'Blue Train', 'Take Five']);
+	});
+
+	test('with the keyboard the focus goes along, to the number at the end of the list', async ({page}) => {
+		await button(page, 'Move up: So What').focus();
+		await page.keyboard.press('Enter');
+		await expectOrder(page, ['Blue Train', 'So What', 'Naima', 'Take Five']);
+		await expect(button(page, 'Move up: So What')).toBeFocused();
+
+		await page.keyboard.press('Enter');
+		await expectOrder(page, ['So What', 'Blue Train', 'Naima', 'Take Five']);
+		await expect(button(page, 'Place 1: So What')).toBeFocused();
+	});
+
+	test('a row goes to the place that is typed, if there is one', async ({page}) => {
+		const type = async (name: string, place: string) => {
+			await button(page, name).click();
+			await page.keyboard.type(place);
+			await page.keyboard.press('Enter');
+		};
+
+		await type('Place 4: Take Five', '1');
+		await expectOrder(page, ['Take Five', ...songs.slice(0, 3)]);
+		await type('Place 1: Take Five', '99');
+		await expect(page.getByText('At most 4')).toBeVisible();
+		await page.keyboard.press('ControlOrMeta+a');
+		await page.keyboard.type('4');
+		await page.keyboard.press('Enter');
+		await expectOrder(page, songs);
+		await type('Place 2: Naima', '2');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expectOrder(page, songs);
+	});
+});
+
+test('RowPlace leaves the rows of a table low', async ({page, open}) => {
+	await open('/');
+
+	const row = page.getByRole('group', {name: 'RowPlace', exact: true}).locator('tbody tr').first();
+	expect((await row.boundingBox())!.height).toBeLessThanOrEqual(44);
+});

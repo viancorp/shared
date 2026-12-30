@@ -1,0 +1,367 @@
+/*
+ * All colours, sizes and radii, then the page reset. An app changes the look by setting variables again after this file.
+ * Sizes from svelteui, shades from Open Color and Mantine, reset from normalize.css, all MIT. See THIRD-PARTY.md.
+ */
+:root {
+	--ui-color-scheme: dark;
+	color-scheme: var(--ui-color-scheme);
+
+	/* What things are for. Start here to give an app its own look. */
+	--ui-background: var(--ui-dark-7);
+	--ui-surface: var(--ui-dark-6);
+	--ui-hover: var(--ui-dark-5);
+	--ui-icon-hover: var(--ui-dark-8);
+	--ui-border: var(--ui-dark-4);
+	--ui-text: var(--ui-dark-0);
+	--ui-text-strong: #fff;
+	--ui-text-dimmed: var(--ui-dark-2);
+	--ui-text-faint: var(--ui-dark-3);
+	--ui-field: var(--ui-dark-8);
+	--ui-field-border: var(--ui-dark-5);
+	--ui-placeholder: var(--ui-gray-5);
+	--ui-field-focus: var(--ui-accent-fill);
+	--ui-focus: var(--ui-accent-solid);
+	--ui-error: var(--ui-red-6);
+	--ui-disabled: var(--ui-dark-4);
+	--ui-disabled-text: var(--ui-dark-6);
+	--ui-divider: var(--ui-gray-4);
+	--ui-tooltip: var(--ui-gray-3);
+	--ui-tooltip-text: var(--ui-dark-9);
+	--ui-knob: #fff; /* of a switch */
+	--ui-radio-dot: #fff;
+	--ui-overlay: #fff;
+	--ui-scrim: rgb(0 0 0 / .6);
+	--ui-shadow: 0 4px 20px rgb(0 0 0 / .4);
+	--ui-answer-no: var(--ui-gray-7);
+	--ui-scrollbar: #777;
+	--ui-scrollbar-track: rgb(255 255 255 / .06);
+
+	--ui-table-odd: var(--ui-background);
+	--ui-table-even: #222;
+	--ui-table-hover: rgb(255 255 255 / .15);
+	--ui-table-font-size: 1em;
+	--ui-table-header: sticky; /* or static, to let it scroll away */
+	--ui-table-header-top: 0px; /* where it stays. In a window with a WindowTop that is below it */
+	--ui-day-marked: rgb(255 212 59 / .4);
+
+	--ui-chart-1: var(--ui-blue-4); /* columns and bars, then the part on top of them */
+	--ui-chart-2: var(--ui-blue-8);
+	--ui-chart-before: var(--ui-gray-7); /* what they are compared with */
+	--ui-chart-grid: var(--ui-dark-5);
+	--ui-chart-axis: var(--ui-dark-3);
+	--ui-chart-shade: rgb(255 255 255 / .06);
+
+	/*
+	 * How each colour is used. A theme sets these again, not the shades.
+	 *   fill, fill-hover   background of a filled button or badge, and under the mouse
+	 *   on                 text on it
+	 *   tint, tint-hover   see-through background of the light kind
+	 *   ink                text in that colour, on the page or on the tint
+	 *   line               borders and rules
+	 *   solid              small things: a tick, a spinner, the edge of a notification
+	 */
+	--ui-on-color: #fff;
+	--ui-dark-fill: var(--ui-dark-8); --ui-dark-fill-hover: var(--ui-dark-7); --ui-dark-on: var(--ui-on-color); --ui-dark-ink: var(--ui-dark-0); --ui-dark-line: var(--ui-dark-4); --ui-dark-solid: var(--ui-dark-6);
+	--ui-dark-tint: rgb(20 21 23 / .35); --ui-dark-tint-hover: rgb(26 27 30 / .45);
+	--ui-gray-fill: var(--ui-gray-8); --ui-gray-fill-hover: var(--ui-gray-7); --ui-gray-on: var(--ui-on-color); --ui-gray-ink: var(--ui-gray-2); --ui-gray-line: var(--ui-gray-4); --ui-gray-solid: var(--ui-gray-6);
+	--ui-gray-tint: rgb(52 58 64 / .35); --ui-gray-tint-hover: rgb(73 80 87 / .45);
+	--ui-red-fill: var(--ui-red-8); --ui-red-fill-hover: var(--ui-red-7); --ui-red-on: var(--ui-on-color); --ui-red-ink: var(--ui-red-2); --ui-red-line: var(--ui-red-4); --ui-red-solid: var(--ui-red-6);
+	--ui-red-tint: rgb(224 49 49 / .35); --ui-red-tint-hover: rgb(240 62 62 / .45);
+	--ui-pink-fill: var(--ui-pink-8); --ui-pink-fill-hover: var(--ui-pink-7); --ui-pink-on: var(--ui-on-color); --ui-pink-ink: var(--ui-pink-2); --ui-pink-line: var(--ui-pink-4); --ui-pink-solid: var(--ui-pink-6);
+	--ui-pink-tint: rgb(194 37 92 / .35); --ui-pink-tint-hover: rgb(214 51 108 / .45);
+	--ui-grape-fill: var(--ui-grape-8); --ui-grape-fill-hover: var(--ui-grape-7); --ui-grape-on: var(--ui-on-color); --ui-grape-ink: var(--ui-grape-2); --ui-grape-line: var(--ui-grape-4); --ui-grape-solid: var(--ui-grape-6);
+	--ui-grape-tint: rgb(156 54 181 / .35); --ui-grape-tint-hover: rgb(174 62 201 / .45);
+	--ui-violet-fill: var(--ui-violet-8); --ui-violet-fill-hover: var(--ui-violet-7); --ui-violet-on: var(--ui-on-color); --ui-violet-ink: var(--ui-violet-2); --ui-violet-line: var(--ui-violet-4); --ui-violet-solid: var(--ui-violet-6);
+	--ui-violet-tint: rgb(103 65 217 / .35); --ui-violet-tint-hover: rgb(112 72 232 / .45);
+	--ui-indigo-fill: var(--ui-indigo-8); --ui-indigo-fill-hover: var(--ui-indigo-7); --ui-indigo-on: var(--ui-on-color); --ui-indigo-ink: var(--ui-indigo-2); --ui-indigo-line: var(--ui-indigo-4); --ui-indigo-solid: var(--ui-indigo-6);
+	--ui-indigo-tint: rgb(59 91 219 / .35); --ui-indigo-tint-hover: rgb(66 99 235 / .45);
+	--ui-blue-fill: var(--ui-blue-8); --ui-blue-fill-hover: var(--ui-blue-7); --ui-blue-on: var(--ui-on-color); --ui-blue-ink: var(--ui-blue-2); --ui-blue-line: var(--ui-blue-4); --ui-blue-solid: var(--ui-blue-6);
+	--ui-blue-tint: rgb(25 113 194 / .35); --ui-blue-tint-hover: rgb(28 126 214 / .45);
+	--ui-cyan-fill: var(--ui-cyan-8); --ui-cyan-fill-hover: var(--ui-cyan-7); --ui-cyan-on: var(--ui-on-color); --ui-cyan-ink: var(--ui-cyan-2); --ui-cyan-line: var(--ui-cyan-4); --ui-cyan-solid: var(--ui-cyan-6);
+	--ui-cyan-tint: rgb(12 133 153 / .35); --ui-cyan-tint-hover: rgb(16 152 173 / .45);
+	--ui-teal-fill: var(--ui-teal-8); --ui-teal-fill-hover: var(--ui-teal-7); --ui-teal-on: var(--ui-on-color); --ui-teal-ink: var(--ui-teal-2); --ui-teal-line: var(--ui-teal-4); --ui-teal-solid: var(--ui-teal-6);
+	--ui-teal-tint: rgb(9 146 104 / .35); --ui-teal-tint-hover: rgb(12 166 120 / .45);
+	--ui-green-fill: var(--ui-green-8); --ui-green-fill-hover: var(--ui-green-7); --ui-green-on: var(--ui-on-color); --ui-green-ink: var(--ui-green-2); --ui-green-line: var(--ui-green-4); --ui-green-solid: var(--ui-green-6);
+	--ui-green-tint: rgb(47 158 68 / .35); --ui-green-tint-hover: rgb(55 178 77 / .45);
+	--ui-lime-fill: var(--ui-lime-8); --ui-lime-fill-hover: var(--ui-lime-7); --ui-lime-on: var(--ui-on-color); --ui-lime-ink: var(--ui-lime-2); --ui-lime-line: var(--ui-lime-4); --ui-lime-solid: var(--ui-lime-6);
+	--ui-lime-tint: rgb(102 168 15 / .35); --ui-lime-tint-hover: rgb(116 184 22 / .45);
+	--ui-yellow-fill: var(--ui-yellow-8); --ui-yellow-fill-hover: var(--ui-yellow-7); --ui-yellow-on: var(--ui-on-color); --ui-yellow-ink: var(--ui-yellow-2); --ui-yellow-line: var(--ui-yellow-4); --ui-yellow-solid: var(--ui-yellow-6);
+	--ui-yellow-tint: rgb(240 140 0 / .35); --ui-yellow-tint-hover: rgb(245 159 0 / .45);
+	--ui-orange-fill: var(--ui-orange-8); --ui-orange-fill-hover: var(--ui-orange-7); --ui-orange-on: var(--ui-on-color); --ui-orange-ink: var(--ui-orange-2); --ui-orange-line: var(--ui-orange-4); --ui-orange-solid: var(--ui-orange-6);
+	--ui-orange-tint: rgb(232 89 12 / .35); --ui-orange-tint-hover: rgb(247 103 7 / .45);
+
+	/* The colour of whatever has none of its own: buttons, the focus, the chosen day. */
+	--ui-accent-fill: var(--ui-blue-fill);
+	--ui-accent-fill-hover: var(--ui-blue-fill-hover);
+	--ui-accent-on: var(--ui-blue-on);
+	--ui-accent-ink: var(--ui-blue-ink);
+	--ui-accent-line: var(--ui-blue-line);
+	--ui-accent-solid: var(--ui-blue-solid);
+	--ui-accent-tint: var(--ui-blue-tint);
+	--ui-accent-tint-hover: var(--ui-blue-tint-hover);
+
+	/* 1 in a light theme. Colours from outside the palette are made readable for it. */
+	--ui-light: 0;
+
+	--ui-font: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji;
+	--ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+	--ui-font-table: arial, sans-serif;
+	--ui-font-size-xs: 12px;
+	--ui-font-size-sm: 14px;
+	--ui-font-size-md: 16px;
+	--ui-font-size-lg: 18px;
+	--ui-font-size-xl: 20px;
+
+	--ui-space-xs: 10px;
+	--ui-space-sm: 12px;
+	--ui-space-md: 16px;
+	--ui-space-lg: 20px;
+	--ui-space-xl: 24px;
+
+	/* Height of buttons and fields */
+	--ui-control-xs: 30px;
+	--ui-control-sm: 36px;
+	--ui-control-md: 42px;
+	--ui-control-lg: 50px;
+	--ui-control-xl: 60px;
+
+	--ui-radius-xs: 2px;
+	--ui-radius-sm: 4px;
+	--ui-radius-md: 8px;
+	--ui-radius-lg: 16px;
+	--ui-radius-xl: 32px;
+
+	/* Set this to the height of a bar at the bottom of the screen: notifications stay above it. */
+	--ui-bottom-bar: 0px;
+
+	/* Below a window. In a window they are above it anyway. */
+	--ui-z-overlay: 120;
+	--ui-z-menu: 140; /* menus and suggestions */
+	--ui-z-tooltip: 150;
+	--ui-z-modal: 200;
+	--ui-z-notification: 1000;
+
+	/* Shades 0 (light) to 9 (dark) */
+	--ui-dark-0: #c1c2c5;
+	--ui-dark-1: #a6a7ab;
+	--ui-dark-2: #909296;
+	--ui-dark-3: #5c5f66;
+	--ui-dark-4: #373a40;
+	--ui-dark-5: #2c2e33;
+	--ui-dark-6: #25262b;
+	--ui-dark-7: #1a1b1e;
+	--ui-dark-8: #141517;
+	--ui-dark-9: #101113;
+
+	--ui-gray-0: #f8f9fa;
+	--ui-gray-1: #f1f3f5;
+	--ui-gray-2: #e9ecef;
+	--ui-gray-3: #dee2e6;
+	--ui-gray-4: #ced4da;
+	--ui-gray-5: #adb5bd;
+	--ui-gray-6: #868e96;
+	--ui-gray-7: #495057;
+	--ui-gray-8: #343a40;
+	--ui-gray-9: #212529;
+
+	--ui-red-0: #fff5f5;
+	--ui-red-1: #ffe3e3;
+	--ui-red-2: #ffc9c9;
+	--ui-red-3: #ffa8a8;
+	--ui-red-4: #ff8787;
+	--ui-red-5: #ff6b6b;
+	--ui-red-6: #fa5252;
+	--ui-red-7: #f03e3e;
+	--ui-red-8: #e03131;
+	--ui-red-9: #c92a2a;
+
+	--ui-pink-0: #fff0f6;
+	--ui-pink-1: #ffdeeb;
+	--ui-pink-2: #fcc2d7;
+	--ui-pink-3: #faa2c1;
+	--ui-pink-4: #f783ac;
+	--ui-pink-5: #f06595;
+	--ui-pink-6: #e64980;
+	--ui-pink-7: #d6336c;
+	--ui-pink-8: #c2255c;
+	--ui-pink-9: #a61e4d;
+
+	--ui-grape-0: #f8f0fc;
+	--ui-grape-1: #f3d9fa;
+	--ui-grape-2: #eebefa;
+	--ui-grape-3: #e599f7;
+	--ui-grape-4: #da77f2;
+	--ui-grape-5: #cc5de8;
+	--ui-grape-6: #be4bdb;
+	--ui-grape-7: #ae3ec9;
+	--ui-grape-8: #9c36b5;
+	--ui-grape-9: #862e9c;
+
+	--ui-violet-0: #f3f0ff;
+	--ui-violet-1: #e5dbff;
+	--ui-violet-2: #d0bfff;
+	--ui-violet-3: #b197fc;
+	--ui-violet-4: #9775fa;
+	--ui-violet-5: #845ef7;
+	--ui-violet-6: #7950f2;
+	--ui-violet-7: #7048e8;
+	--ui-violet-8: #6741d9;
+	--ui-violet-9: #5f3dc4;
+
+	--ui-indigo-0: #edf2ff;
+	--ui-indigo-1: #dbe4ff;
+	--ui-indigo-2: #bac8ff;
+	--ui-indigo-3: #91a7ff;
+	--ui-indigo-4: #748ffc;
+	--ui-indigo-5: #5c7cfa;
+	--ui-indigo-6: #4c6ef5;
+	--ui-indigo-7: #4263eb;
+	--ui-indigo-8: #3b5bdb;
+	--ui-indigo-9: #364fc7;
+
+	--ui-blue-0: #e7f5ff;
+	--ui-blue-1: #d0ebff;
+	--ui-blue-2: #a5d8ff;
+	--ui-blue-3: #74c0fc;
+	--ui-blue-4: #4dabf7;
+	--ui-blue-5: #339af0;
+	--ui-blue-6: #228be6;
+	--ui-blue-7: #1c7ed6;
+	--ui-blue-8: #1971c2;
+	--ui-blue-9: #1864ab;
+
+	--ui-cyan-0: #e3fafc;
+	--ui-cyan-1: #c5f6fa;
+	--ui-cyan-2: #99e9f2;
+	--ui-cyan-3: #66d9e8;
+	--ui-cyan-4: #3bc9db;
+	--ui-cyan-5: #22b8cf;
+	--ui-cyan-6: #15aabf;
+	--ui-cyan-7: #1098ad;
+	--ui-cyan-8: #0c8599;
+	--ui-cyan-9: #0b7285;
+
+	--ui-teal-0: #e6fcf5;
+	--ui-teal-1: #c3fae8;
+	--ui-teal-2: #96f2d7;
+	--ui-teal-3: #63e6be;
+	--ui-teal-4: #38d9a9;
+	--ui-teal-5: #20c997;
+	--ui-teal-6: #12b886;
+	--ui-teal-7: #0ca678;
+	--ui-teal-8: #099268;
+	--ui-teal-9: #087f5b;
+
+	--ui-green-0: #ebfbee;
+	--ui-green-1: #d3f9d8;
+	--ui-green-2: #b2f2bb;
+	--ui-green-3: #8ce99a;
+	--ui-green-4: #69db7c;
+	--ui-green-5: #51cf66;
+	--ui-green-6: #40c057;
+	--ui-green-7: #37b24d;
+	--ui-green-8: #2f9e44;
+	--ui-green-9: #2b8a3e;
+
+	--ui-lime-0: #f4fce3;
+	--ui-lime-1: #e9fac8;
+	--ui-lime-2: #d8f5a2;
+	--ui-lime-3: #c0eb75;
+	--ui-lime-4: #a9e34b;
+	--ui-lime-5: #94d82d;
+	--ui-lime-6: #82c91e;
+	--ui-lime-7: #74b816;
+	--ui-lime-8: #66a80f;
+	--ui-lime-9: #5c940d;
+
+	--ui-yellow-0: #fff9db;
+	--ui-yellow-1: #fff3bf;
+	--ui-yellow-2: #ffec99;
+	--ui-yellow-3: #ffe066;
+	--ui-yellow-4: #ffd43b;
+	--ui-yellow-5: #fcc419;
+	--ui-yellow-6: #fab005;
+	--ui-yellow-7: #f59f00;
+	--ui-yellow-8: #f08c00;
+	--ui-yellow-9: #e67700;
+
+	--ui-orange-0: #fff4e6;
+	--ui-orange-1: #ffe8cc;
+	--ui-orange-2: #ffd8a8;
+	--ui-orange-3: #ffc078;
+	--ui-orange-4: #ffa94d;
+	--ui-orange-5: #ff922b;
+	--ui-orange-6: #fd7e14;
+	--ui-orange-7: #f76707;
+	--ui-orange-8: #e8590c;
+	--ui-orange-9: #d9480f;
+}
+
+html {
+	margin: 0;
+	font-family: sans-serif;
+	line-height: 1.15;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background-color: var(--ui-background);
+	color: var(--ui-text);
+}
+
+h1 {
+	margin: 0;
+	font-size: 2em;
+}
+
+hr {
+	box-sizing: content-box;
+	height: 0;
+	overflow: visible;
+}
+
+pre,
+code {
+	font-family: monospace, monospace;
+	font-size: 1em;
+}
+
+small {
+	font-size: 80%;
+}
+
+img {
+	border-style: none;
+	vertical-align: middle;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+	margin: 0;
+	font-family: sans-serif;
+	font-size: 100%;
+	line-height: 1.15;
+}
+
+button,
+select {
+	text-transform: none;
+}
+
+textarea {
+	overflow: auto;
+}
+
+a:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 2px;
+}
+
+[hidden] {
+	display: none;
+}

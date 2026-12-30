@@ -1,0 +1,49 @@
+# Changelog
+
+While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
+
+## 0.2.0
+
+Changed:
+
+| Before | Now |
+|---|---|
+| `data` of `NativeSelect` and `EditableText` | `items` |
+| `items={[{value: 'S', label: 'S'}]}` of `RadioGroup`, `ChipGroup` and `SegmentedControl` | also `items={['S']}` |
+| `onchange={event => ... event.currentTarget.value}` of `TextInput`, `PasswordInput` and `Textarea` | `onchange={text => ...}` |
+| `initialValue` of `EditableText` | `value` |
+| type `NativeSelectItem` | `Choice` |
+| `opened` of `Tooltip` | `open` |
+| `w`, `h` of `Space` | `width`, `height` |
+| `NumberInput` rounds a typed number and moves it between `min` and `max`; `1.234,50` is read as 1234.5 | it refuses it and says why. Ask `fieldsAreValid()` before saving |
+| `NumberInput` shows 12.5 as 13 without `precision` | 12.5 |
+| `min={0}` for the keyboard with numbers | not needed for that. A `min` below 0 brings the one with letters |
+| `modals.prompt` and `EditableText` take any number with `isNumber` | whole numbers, or give `precision` |
+| `Button size={50}` has 50 pixels at each side of its text | 25 |
+| Safari 14.1, Chrome 87, Firefox 78 | Safari 15.4, Chrome 98, Firefox 94 |
+
+Fixed: `modals.select` starts with `initialValue` also if that is `0` or an empty text.
+
+New:
+
+- `Menu` with `Menu.Item`, and `Dropdown` for a panel with anything else in it. Variable `--ui-z-menu`.
+- `Autocomplete`, a text field with suggestions. Text: `clearText`.
+- `Progress`, with a text on it.
+- `inView`, an attachment that says whether an element can be seen.
+- `EditableText` asks on a double click with `on="dblclick"`.
+- `Tooltip` goes away when what it is about scrolls out of a list, and stays above the keyboard of a phone.
+- `Calendar`, `DatePicker` and `pickPeriod`: a click on the month or the year in the title opens twelve months or years to choose from.
+- `min`, `max`, `precision` and `nullable` for the numbers of `modals.prompt` and `EditableText`.
+- `fieldsAreValid`, and `signal` for `modals.confirm`.
+- `close` beside `success` and `error` of `notifications.loading()`.
+- Windows: the second click of a double click that opens or closes one does nothing. A window that code closes takes its own question with it. The cross stays in view while the window scrolls.
+- A window that throws an error says so and can be closed, without its question. The page and the other windows live on. Text: `crashed`.
+- `WindowTop`, the top of a long window that stays in view. Variable `--ui-table-header-top`.
+- `onScan` for hand scanners, with `isCode` for `modals.prompt` and `EditableText`, and `data-code` for fields.
+- `OrderedList`, rows with arrows and a number to change their order. `RowOrder` and `RowPlace` are the same for the rows of a `Table`, which marks the row with `data-moved`.
+- `ColumnChart`, `BarList` and `ChartFrame`. Variables `--ui-chart-...`.
+- Texts: `wholeNumber`, `maxDecimals`, `atLeast`, `atMost`, `previousYear`, `nextYear`, `previousYears`, `nextYears`, `chooseMonth`, `chooseYear`, `place`, `moveUp`, `moveDown`, `showTable`, `showChart`, `total`.
+
+## 0.1.0
+
+The first version, for haven's staff apps. [README.md](README.md) has a table for coming from svelteui.

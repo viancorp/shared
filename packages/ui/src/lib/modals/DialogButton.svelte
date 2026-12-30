@@ -1,0 +1,51 @@
+<script lang="ts">
+	import type {HTMLButtonAttributes} from 'svelte/elements';
+	import {type Color, tone} from '../style.js';
+
+	interface Props extends Omit<HTMLButtonAttributes, 'color'> {
+		/** Grey if not given */
+		color?: Color;
+	}
+
+	let {color, children, ...rest}: Props = $props();
+</script>
+
+<button
+	type="button"
+	{...rest}
+	style:background-color={color ? tone(color, 'solid') : 'var(--ui-answer-no)'}
+	style:color={color ? tone(color, 'on') : 'var(--ui-on-color)'}
+>
+	{@render children?.()}
+</button>
+
+<style>
+	button {
+		-webkit-appearance: none;
+		appearance: none;
+		-webkit-tap-highlight-color: transparent;
+		min-height: 44px;
+		padding: 10px 24px;
+		border: 0;
+		border-radius: 6px;
+		cursor: pointer;
+		font-size: .95rem;
+		font-weight: 600;
+		touch-action: manipulation;
+	}
+
+	button:focus-visible {
+		outline: 2px solid var(--ui-text-strong);
+		outline-offset: 2px;
+	}
+
+	button:active {
+		transform: translateY(1px);
+	}
+
+	@media (hover: hover) {
+		button:hover {
+			filter: brightness(1.1);
+		}
+	}
+</style>

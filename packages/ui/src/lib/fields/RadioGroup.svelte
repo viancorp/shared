@@ -1,0 +1,134 @@
+<!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
+<script lang="ts" module>
+	import type {Choice} from './choice.js';
+	import type {ChoicesProps} from './Choices.svelte';
+
+	export interface RadioGroupProps<Value extends string | number = string> extends ChoicesProps {
+		/** To be able to refuse a choice: `bind:value={() => value, ask}` */
+		value?: Value | null;
+		items: readonly Choice<Value>[];
+		onchange?: (value: Value) => void;
+	}
+</script>
+
+<script lang="ts" generics="Value extends string | number">
+	import {tick} from 'svelte';
+	import {length} from '../style.js';
+	import {withLabels} from './choice.js';
+	import Choices from './Choices.svelte';
+
+	let {value = $bindable(), items, onchange, size = 'sm', disabled = false, ...rest}: RadioGroupProps<Value> = $props();
+
+	const name = $props.id();
+
+	const choices = $derived(withLabels(items));
+
+	async function choose(item: Value) {
+		const inputs = [...document.getElementsByName(name)] as HTMLInputElement[];
+
+		value = item;
+		onchange?.(item);
+
+		// Back to what the value says, if the choice was refused.
+		await tick();
+		inputs.forEach((input, index) => input.checked = choices[index]?.value === value);
+	}
+</script>
+
+<Choices role="radiogroup" {...rest} {size}>
+	{#each choices as item, index (index)}
+		<label class={['radio', size]} style:font-size={length(size, 'font-size')}>
+			<input
+				type="radio"
+				{name}
+				value={item.value}
+				checked={item.value === value}
+				disabled={disabled || item.disabled}
+				onchange={() => choose(item.value)}
+			/>
+			{item.label}
+		</label>
+	{/each}
+</Choices>
+
+<style>
+	.radio {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+
+	.xs {
+		--size: 16px;
+		gap: 5px;
+	}
+
+	.sm {
+		--size: 20px;
+	}
+
+	.md {
+		--size: 24px;
+	}
+
+	.lg {
+		--size: 30px;
+	}
+
+	.xl {
+		--size: 36px;
+	}
+
+	input {
+		-webkit-appearance: none;
+		appearance: none;
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--size);
+		height: var(--size);
+		margin: 0;
+		border: 1px solid var(--ui-border);
+		border-radius: 50%;
+		background-color: var(--ui-surface);
+		cursor: inherit;
+	}
+
+	input:checked::before {
+		content: '';
+		width: 40%;
+		height: 40%;
+		border-radius: 50%;
+		background-color: var(--ui-radio-dot);
+	}
+
+	input:focus-visible {
+		outline: 2px solid var(--ui-focus);
+		outline-offset: 2px;
+	}
+
+	input:disabled {
+		border-color: var(--ui-hover);
+		background-color: var(--ui-hover);
+		cursor: not-allowed;
+	}
+
+	/* Fingers need 44px. The look stays. */
+	@media (pointer: coarse) {
+		.radio::after {
+			content: '';
+			position: absolute;
+			top: 50%;
+			right: 0;
+			left: 0;
+			height: 100%;
+			min-height: 44px;
+			transform: translateY(-50%);
+		}
+	}
+</style>

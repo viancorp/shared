@@ -1,0 +1,53 @@
+/* That a light theme needs nothing but variables. A start for an app that wants one, not a finished look. */
+:root.light {
+	--ui-color-scheme: light;
+	--ui-light: 1;
+
+	--ui-background: #fff;
+	--ui-surface: var(--ui-gray-0);
+	--ui-hover: var(--ui-gray-2);
+	--ui-icon-hover: var(--ui-gray-2);
+	--ui-border: var(--ui-gray-4);
+	--ui-text: var(--ui-gray-9);
+	--ui-text-strong: #000;
+	--ui-text-dimmed: var(--ui-gray-7);
+	--ui-text-faint: var(--ui-gray-5);
+	--ui-field: #fff;
+	--ui-field-border: var(--ui-gray-5);
+	--ui-placeholder: var(--ui-gray-6);
+	--ui-error: var(--ui-red-8);
+	--ui-disabled: var(--ui-gray-3);
+	--ui-disabled-text: var(--ui-gray-6);
+	--ui-divider: var(--ui-gray-4);
+	--ui-tooltip: var(--ui-gray-9);
+	--ui-tooltip-text: #fff;
+	--ui-overlay: #fff;
+	--ui-scrollbar: var(--ui-gray-5);
+	--ui-scrollbar-track: var(--ui-gray-2);
+	--ui-shadow: 0 4px 20px rgb(0 0 0 / .15);
+	--ui-radio-dot: var(--ui-accent-solid);
+	--ui-table-even: var(--ui-gray-1);
+	--ui-table-hover: rgb(0 0 0 / .08);
+	--ui-day-marked: var(--ui-yellow-2);
+	--ui-chart-1: var(--ui-blue-9);
+	--ui-chart-2: var(--ui-blue-5);
+	--ui-chart-before: var(--ui-gray-5);
+	--ui-chart-grid: var(--ui-gray-2);
+	--ui-chart-axis: var(--ui-gray-5);
+	--ui-chart-shade: rgb(0 0 0 / .05);
+
+	--ui-dark-fill: var(--ui-dark-7); --ui-dark-fill-hover: var(--ui-dark-8); --ui-dark-ink: var(--ui-dark-9); --ui-dark-line: var(--ui-dark-6); --ui-dark-tint: rgb(37 38 43 / .15); --ui-dark-tint-hover: rgb(37 38 43 / .25);
+	--ui-gray-fill: var(--ui-gray-7); --ui-gray-fill-hover: var(--ui-gray-8); --ui-gray-ink: var(--ui-gray-9); --ui-gray-line: var(--ui-gray-6); --ui-gray-tint: rgb(134 142 150 / .15); --ui-gray-tint-hover: rgb(134 142 150 / .25);
+	--ui-red-fill: var(--ui-red-7); --ui-red-fill-hover: var(--ui-red-8); --ui-red-ink: var(--ui-red-8); --ui-red-line: var(--ui-red-6); --ui-red-tint: rgb(250 82 82 / .15); --ui-red-tint-hover: rgb(250 82 82 / .25);
+	--ui-pink-fill: var(--ui-pink-7); --ui-pink-fill-hover: var(--ui-pink-8); --ui-pink-ink: var(--ui-pink-8); --ui-pink-line: var(--ui-pink-6); --ui-pink-tint: rgb(230 73 128 / .15); --ui-pink-tint-hover: rgb(230 73 128 / .25);
+	--ui-grape-fill: var(--ui-grape-7); --ui-grape-fill-hover: var(--ui-grape-8); --ui-grape-ink: var(--ui-grape-8); --ui-grape-line: var(--ui-grape-6); --ui-grape-tint: rgb(190 75 219 / .15); --ui-grape-tint-hover: rgb(190 75 219 / .25);
+	--ui-violet-fill: var(--ui-violet-7); --ui-violet-fill-hover: var(--ui-violet-8); --ui-violet-ink: var(--ui-violet-8); --ui-violet-line: var(--ui-violet-6); --ui-violet-tint: rgb(121 80 242 / .15); --ui-violet-tint-hover: rgb(121 80 242 / .25);
+	--ui-indigo-fill: var(--ui-indigo-7); --ui-indigo-fill-hover: var(--ui-indigo-8); --ui-indigo-ink: var(--ui-indigo-8); --ui-indigo-line: var(--ui-indigo-6); --ui-indigo-tint: rgb(76 110 245 / .15); --ui-indigo-tint-hover: rgb(76 110 245 / .25);
+	--ui-blue-fill: var(--ui-blue-7); --ui-blue-fill-hover: var(--ui-blue-8); --ui-blue-ink: var(--ui-blue-8); --ui-blue-line: var(--ui-blue-6); --ui-blue-tint: rgb(34 139 230 / .15); --ui-blue-tint-hover: rgb(34 139 230 / .25);
+	--ui-cyan-fill: var(--ui-cyan-7); --ui-cyan-fill-hover: var(--ui-cyan-8); --ui-cyan-ink: var(--ui-cyan-8); --ui-cyan-line: var(--ui-cyan-6); --ui-cyan-tint: rgb(21 170 191 / .15); --ui-cyan-tint-hover: rgb(21 170 191 / .25);
+	--ui-teal-fill: var(--ui-teal-7); --ui-teal-fill-hover: var(--ui-teal-8); --ui-teal-ink: var(--ui-teal-8); --ui-teal-line: var(--ui-teal-6); --ui-teal-tint: rgb(18 184 134 / .15); --ui-teal-tint-hover: rgb(18 184 134 / .25);
+	--ui-green-fill: var(--ui-green-7); --ui-green-fill-hover: var(--ui-green-8); --ui-green-ink: var(--ui-green-8); --ui-green-line: var(--ui-green-6); --ui-green-tint: rgb(64 192 87 / .15); --ui-green-tint-hover: rgb(64 192 87 / .25);
+	--ui-lime-fill: var(--ui-lime-4); --ui-lime-fill-hover: var(--ui-lime-5); --ui-lime-on: var(--ui-dark-9); --ui-lime-ink: var(--ui-lime-9); --ui-lime-line: var(--ui-lime-6); --ui-lime-tint: rgb(130 201 30 / .15); --ui-lime-tint-hover: rgb(130 201 30 / .25);
+	--ui-yellow-fill: var(--ui-yellow-4); --ui-yellow-fill-hover: var(--ui-yellow-5); --ui-yellow-on: var(--ui-dark-9); --ui-yellow-ink: var(--ui-yellow-9); --ui-yellow-line: var(--ui-yellow-6); --ui-yellow-tint: rgb(250 176 5 / .15); --ui-yellow-tint-hover: rgb(250 176 5 / .25);
+	--ui-orange-fill: var(--ui-orange-7); --ui-orange-fill-hover: var(--ui-orange-8); --ui-orange-ink: var(--ui-orange-8); --ui-orange-line: var(--ui-orange-6); --ui-orange-tint: rgb(253 126 20 / .15); --ui-orange-tint-hover: rgb(253 126 20 / .25);
+}

@@ -30,6 +30,7 @@ New:
 - `fieldsAreValid`, and `signal` for `modals.confirm`.
 - `close` beside `success` and `error` of `notifications.loading()`.
 - Windows: the second click of a double click that opens or closes one does nothing. A window that code closes takes its own question with it. The cross stays in view while the window scrolls.
+- A window that throws an error says so and can be closed, without its question. The page and the other windows live on. Text: `crashed`.
 - `WindowTop`, the top of a long window that stays in view. Variable `--ui-table-header-top`.
 - `onScan` for hand scanners, with `isCode` for `modals.prompt` and `EditableText`, and `data-code` for fields.
 - `OrderedList`, rows with arrows and a number to change their order. `RowOrder` and `RowPlace` are the same for the rows of a `Table`, which marks the row with `data-moved`.

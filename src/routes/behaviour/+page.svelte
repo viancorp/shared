@@ -4,6 +4,7 @@
 	import {
 		Button, Checkbox, ChipGroup, DatePicker, EditableText, fieldsAreValid, hotkeys, modals, NativeSelect, notifications, NumberInput, onScan, RadioGroup, Stack, Switch, TextInput,
 	} from '../../lib/index.js';
+	import BrokenWindow from './BrokenWindow.svelte';
 	import NoteWindow from './NoteWindow.svelte';
 
 	let log = $state<string[]>([]);
@@ -155,6 +156,17 @@
 		}}
 	>
 		Open and go
+	</Button>
+	<Button
+		onclick={() => {
+			modals.open(NoteWindow, {onnote: note}, {title: 'First'}).onClose.then(() => note('first closed'));
+			modals.open(BrokenWindow, {}, {title: 'Fragile'}).onClose.then(answer => note(`fragile ${answer}`));
+		}}
+	>
+		Fragile
+	</Button>
+	<Button onclick={() => modals.open(BrokenWindow, {broken: true}, {title: 'Fragile', withCloseButton: false}).onClose.then(answer => note(`fragile ${answer}`))}>
+		Broken
 	</Button>
 	<Button
 		onclick={() => {

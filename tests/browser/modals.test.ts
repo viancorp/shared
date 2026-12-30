@@ -440,6 +440,12 @@ test('windows stay open when the page changes, and Back goes back a page first',
 	await expect(page).toHaveURL('/behaviour');
 });
 
+const ways: Record<string, (page: Page) => Promise<unknown>> = {
+	'the cross': page => page.getByRole('dialog').last().getByRole('button', {name: 'Close'}).click(),
+	'Escape': page => page.keyboard.press('Escape'),
+	'Back': page => page.evaluate(() => history.back()),
+};
+
 test.describe('asking before closing', () => {
 	test.beforeEach(async ({page, open}) => {
 		await open('/other');
@@ -447,12 +453,6 @@ test.describe('asking before closing', () => {
 		await page.getByRole('button', {name: 'Full', exact: true}).click();
 		await expect(page.getByRole('dialog').getByLabel('Name')).toBeFocused();
 	});
-
-	const ways: Record<string, (page: Page) => Promise<unknown>> = {
-		'the cross': page => page.getByRole('dialog').getByRole('button', {name: 'Close'}).click(),
-		'Escape': page => page.keyboard.press('Escape'),
-		'Back': page => page.evaluate(() => history.back()),
-	};
 
 	for (const [name, leave] of Object.entries(ways)) {
 		test(`${name} asks, and only if something was typed`, async ({page}) => {
@@ -483,6 +483,44 @@ test.describe('asking before closing', () => {
 
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		expect(await takeLog(page)).toEqual(['full Ada']);
+	});
+});
+
+test.describe('a window that throws an error', () => {
+	test.beforeEach(({open}) => open('/behaviour'));
+
+	const takeErrors = (errors: string[]) => expect(errors.splice(0)).toEqual([expect.stringContaining('Cannot read properties of null')]);
+
+	for (const [name, leave] of Object.entries(ways)) {
+		test(`says so, and ${name} closes it without a question`, async ({page, errors}) => {
+			await page.getByRole('button', {name: 'Fragile'}).click();
+			const fragile = page.getByRole('dialog', {name: 'Fragile'});
+			await page.waitForTimeout(500);
+			await fragile.getByRole('button', {name: 'Break'}).click();
+			await expect(fragile.getByRole('alert')).toHaveText('This window stopped working');
+			await expect(fragile.getByLabel('Order')).toHaveCount(0);
+			takeErrors(errors);
+
+			await leave(page);
+			await expect(fragile).toHaveCount(0);
+			expect(await takeLog(page)).toEqual(['fragile undefined']);
+
+			// The window below and the page work as before.
+			await page.getByRole('dialog', {name: 'First'}).getByLabel('Pieces').fill('7');
+			await page.keyboard.press('Escape');
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+			expect(await takeLog(page)).toEqual(['pieces 7', 'asked', 'first closed']);
+		});
+	}
+
+	test('has a cross then, also if it had none', async ({page, errors}) => {
+		await page.getByRole('button', {name: 'Broken'}).click();
+		await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
+		takeErrors(errors);
+
+		await page.getByRole('dialog').getByRole('button', {name: 'Close'}).click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['fragile undefined']);
 	});
 });
 

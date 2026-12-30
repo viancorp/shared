@@ -13,6 +13,8 @@ const english = {
 	loading: 'One moment',
 	/** `notifications.error` without a message of its own */
 	error: 'Something went wrong',
+	/** In a window that threw an error, in place of its contents */
+	crashed: 'This window stopped working',
 	/** Why a typed number was not taken. They stand below the field, which can be narrow. */
 	invalidValue: 'Not a valid value',
 	wholeNumber: 'Whole numbers only',

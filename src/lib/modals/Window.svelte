@@ -193,7 +193,13 @@
 	.crashed {
 		margin: 0;
 		padding: 24px;
+		font-size: var(--ui-font-size-lg);
+		font-weight: 700;
 		text-align: center;
+	}
+
+	.isFull .crashed {
+		padding-top: 40vh;
 	}
 
 	/* Fingers need 44px. The look stays. */

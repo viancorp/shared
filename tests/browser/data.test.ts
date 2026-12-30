@@ -138,14 +138,15 @@ test('a small window has 440 pixels for its contents', async ({page, open}) => {
 	await expect.poll(async () => (await contents.boundingBox())?.width).toBe(440);
 });
 
-test.describe('OrderedList', () => {
+// The arrows and the number are the same in a list and in a table.
+for (const {name, row, text} of [{name: 'OrderedList', row: 'li', text: '.content'}, {name: 'RowPlace', row: 'tbody tr', text: 'td:first-child'}]) test.describe(name, () => {
 	const songs = ['Blue Train', 'Naima', 'So What', 'Take Five'];
 
 	test.beforeEach(({open}) => open('/'));
 
-	const listOf = (page: Page) => page.getByRole('group', {name: 'OrderedList'}).getByRole('list');
-	const button = (page: Page, name: string) => listOf(page).getByRole('button', {name});
-	const expectOrder = (page: Page, order: string[]) => expect(listOf(page).getByRole('listitem').locator('.content')).toHaveText(order);
+	const example = (page: Page) => page.getByRole('group', {name, exact: true});
+	const button = (page: Page, label: string) => example(page).getByRole('button', {name: label});
+	const expectOrder = (page: Page, order: string[]) => expect(example(page).locator(`${row} ${text}`)).toHaveText(order);
 
 	test('the arrows move a row by one, and end with the list', async ({page}) => {
 		await expect(button(page, 'Move up: Blue Train')).toBeDisabled();
@@ -155,10 +156,11 @@ test.describe('OrderedList', () => {
 		await expectOrder(page, ['Naima', 'Blue Train', 'So What', 'Take Five']);
 		await button(page, 'Move up: Take Five').click();
 		await expectOrder(page, ['Naima', 'Blue Train', 'Take Five', 'So What']);
+		await expect(example(page).locator('[data-moved=true]')).toContainText('Take Five');
 	});
 
 	test('quick clicks at one spot all move the row they began with', async ({page}) => {
-		await listOf(page).evaluate(list => list.scrollIntoView({block: 'center'}));
+		await example(page).evaluate(list => list.scrollIntoView({block: 'center'}));
 		const {x, y, width, height} = (await button(page, 'Move up: So What').boundingBox())!;
 
 		for (let click = 0; click < 3; click++) {
@@ -198,4 +200,11 @@ test.describe('OrderedList', () => {
 		await type('Place 2: Naima', '2');
 		await expectOrder(page, songs);
 	});
+});
+
+test('RowPlace leaves the rows of a table low', async ({page, open}) => {
+	await open('/');
+
+	const row = page.getByRole('group', {name: 'RowPlace', exact: true}).locator('tbody tr').first();
+	expect((await row.boundingBox())!.height).toBeLessThanOrEqual(44);
 });

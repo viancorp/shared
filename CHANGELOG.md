@@ -2,7 +2,7 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
-## Unreleased
+## 0.2.0
 
 Changed:
 
@@ -19,12 +19,19 @@ Changed:
 | `NumberInput` shows 12.5 as 13 without `precision` | 12.5 |
 | `min={0}` for the keyboard with numbers | not needed for that. A `min` below 0 brings the one with letters |
 | `modals.prompt` and `EditableText` take any number with `isNumber` | whole numbers, or give `precision` |
+| `Button size={50}` has 50 pixels at each side of its text | 25 |
 | Safari 14.1, Chrome 87, Firefox 78 | Safari 15.4, Chrome 98, Firefox 94 |
 
 Fixed: `modals.select` starts with `initialValue` also if that is `0` or an empty text.
 
 New:
 
+- `Menu` with `Menu.Item`, and `Dropdown` for a panel with anything else in it. Variable `--ui-z-menu`.
+- `Autocomplete`, a text field with suggestions. Text: `clearText`.
+- `Progress`, with a text on it.
+- `inView`, an attachment that says whether an element can be seen.
+- `EditableText` asks on a double click with `on="dblclick"`.
+- `Tooltip` goes away when what it is about scrolls out of a list, and stays above the keyboard of a phone.
 - `Calendar`, `DatePicker` and `pickPeriod`: a click on the month or the year in the title opens twelve months or years to choose from.
 - `min`, `max`, `precision` and `nullable` for the numbers of `modals.prompt` and `EditableText`.
 - `fieldsAreValid`, and `signal` for `modals.confirm`.

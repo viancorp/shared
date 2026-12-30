@@ -2,6 +2,17 @@
 
 The Svelte 5 components of the staff apps. It knows nothing of shops, rentals or Firebase.
 
+## Install
+
+It is on GitHub Packages, for viancorp only. An app's repository says where, in `.npmrc`, and never holds a token:
+
+```
+@viancorp:registry=https://npm.pkg.github.com
+```
+
+The token, with `read:packages`, is in `~/.npmrc` of whoever installs. A workflow uses its own `GITHUB_TOKEN` with `packages: read`, once the app's repository is added under
+"Manage Actions access" of the package.
+
 ## Use
 
 ```svelte
@@ -35,7 +46,7 @@ written, follow the language of the page (`<html lang="it">`).
 - **Margins and paddings**: `m mx my mt mr mb ml`, `p px py pt pr pb pl`, each a size (`xs` to `xl`), a number of pixels or any CSS length.
 - **Everything the component does not know goes to its element**, with `class` and `style`. In fields `class` and `style` go to the frame or the label, and the rest (`autocomplete`,
   `aria-label`, `onclick`, `{@attach}`) to the real `<input>`, `<select>` or `<button>`. `SkeletonTable` passes its props to each row.
-- **Sizes** are `xs sm md lg xl` wherever there is a `size`. Button, ActionIcon, Loader, Container, Text and Title also take a number of pixels.
+- **Sizes** are `xs sm md lg xl` wherever there is a `size`. Button, ActionIcon, Loader, Container, Text and Title also take a number of pixels: `<Button size={50}>` for a till.
 - **Colours** are a name from the palette (`red`, `teal`, `accent` ...) or any CSS colour (`#8a5a2b`, `rgb(...)`, `Tomato`). Text on it stays readable in every variant. Only `var(...)` can't be
   worked out: it fills, with the page's own text colour.
 - **A value** is `value` (`checked`, `page`), and `onchange` gives the new one, not the browser's event.
@@ -53,6 +64,8 @@ written, follow the language of the page (`<html lang="it">`).
 | A `Date` | `Calendar`, `DatePicker` (`null` when emptied, with `nullable`) |
 | A text, or a number with `isNumber` | `EditableText` |
 
+`Autocomplete` has `bind:value` and `onselect` instead, see below.
+
 All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`). All other events (`oninput`, `onblur`, `onkeydown` ...) are the browser's own.
 
 **Refusing a change**: with `value={x} onchange={...}` a field shows the user's choice until `x` changes. If the app may say no, bind to a function. Then the field always shows `x`:
@@ -66,6 +79,16 @@ reason below it, and `value` stays as it was. A button that saves asks `fieldsAr
 more decimals than `precision` is shown with all of them. `modals.prompt` and `EditableText` take the same `min`, `max`, `precision` and `nullable` with `isNumber`.
 
 Phones show the keyboard with numbers, with a point where there is a `precision`. That one has no minus on an iPhone: with a `min` below 0 it is the one with letters.
+
+`EditableText` asks with a click. In a list full of them that happens by accident: `on="dblclick"`. Enter asks all the same.
+
+`Autocomplete` is a text field with suggestions. Any other text is as good, and `bind:value` has every letter. `onselect` speaks only when one of the `items` was chosen: with
+the mouse, with the arrows and Enter, or with Enter after typing all of it, as a scanner does. Enter never takes a suggestion that only looks like the text.
+The field looks for what fits the text by itself, and shows ten at most. `items` may come later, or change while someone types.
+
+```svelte
+<Autocomplete bind:value={line.code} items={codes} label="Code" onselect={fillIn}/>
+```
 
 `OrderedList` draws its rows from a snippet. Each has two arrows, and its place as a number that can be changed, for a long way. It moves nothing itself: `onmove(from, to)` gives two
 indexes, and the rows follow when the app changes `items`. A few quick clicks on an arrow all move the same row, although after the first one another row is under the finger.
@@ -97,6 +120,31 @@ In a table `RowPlace` is that number with its arrows, in a cell of each row, and
 
 In every calendar the month and the year of the title open twelve months or years. Choosing one leads to its days, `onchange` speaks only for a day. Months and years outside `min` and `max`
 can't be chosen. Escape goes back to the days first, then closes the window.
+
+## Menus
+
+`Menu` is a button that opens a list of things to do. `Dropdown` is the same for anything else, filters for example: a choice in it does not close it. `control` draws the button,
+which takes the attributes it is given. That also names the panel.
+
+```svelte
+<Menu>
+	{#snippet control(attributes)}<Button {...attributes}>Export</Button>{/snippet}
+
+	<Menu.Item onclick={exportAll}>All songs</Menu.Item>
+	<Menu.Item onclick={exportAlbum}>Only this album</Menu.Item>
+</Menu>
+```
+
+They close with Escape, which leaves a window around them open, with a click beside them, and when the button scrolls out of view. No entry has the focus when a menu opens, so
+the Enter of a scanner chooses nothing. Menus, suggestions and tooltips stay on the screen, and a list or window that scrolls does not cut them off.
+
+## Rows in view
+
+`inView` says when an element comes into view and when it leaves, for rows that need live data only while someone looks at them:
+
+```svelte
+<tr {@attach inView(seen => isInView = seen)}>
+```
 
 ## Charts
 
@@ -247,6 +295,11 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 | `Accordion` + `Accordion.Item value` | each `Accordion` on its own, with `open` and `{#snippet control()}` |
 | `ChipGroup multiple` | `ChipGroup` always takes several, `RadioGroup` one |
 | `NumberInput defaultValue`, `PrettyNumberInput` | `value`, `buttons="sides"` |
+| `Menu` with `slot="control"` | `{#snippet control(attributes)}`. With fields in it: `Dropdown` |
+| `Progress label tween size={25}` | `Progress label` |
+| `use:io` and its `change` event | `{@attach inView(seen => ...)}` |
+| `EditableText` on double click (the apps' own) | `on="dblclick"` |
+| `Autocomplete data`, `on:change` (the apps' own) | `items`, `onselect`. Enter takes the first suggestion only after the arrow down |
 | `Notification withCloseButton` | `onclose` |
 | `Skeleton width={50}` (percent) | `width="50%"` |
 | `Space w h` | `width height` |
@@ -273,9 +326,8 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 
 ## Publish
 
-Inside this workspace the apps use the source. A published package has `dist`: `publishConfig` in package.json changes the paths, which only pnpm does, so not `npm publish`. It also
-says where it goes: GitHub Packages, for viancorp only.
-
 1. Set the version and write [CHANGELOG.md](CHANGELOG.md). A changed name, prop or variable is a new major, or a new minor while it is 0.x. A new text is neither.
-2. `pnpm check && pnpm test && pnpm test:browser`
-3. `pnpm publish --dry-run`, then `pnpm publish`. Both build and check `dist` first.
+2. `pnpm publish --dry-run` builds and checks `dist`, and lists what would go.
+3. Push to master in `viancorp/shared`. Its workflow runs all tests, and publishes a version that is not there yet.
+
+An app in the same workspace uses the source. A published package has `dist`: `publishConfig` in package.json changes the paths, which only pnpm does, so never `npm publish`.

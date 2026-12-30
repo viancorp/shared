@@ -1,11 +1,12 @@
 {
 	"name": "@viancorp/ui",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Svelte 5 components shared by the staff apps",
 	"license": "UNLICENSED",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/viancorp/shared.git"
+		"url": "git+https://github.com/viancorp/shared.git",
+		"directory": "packages/ui"
 	},
 	"type": "module",
 	"files": [

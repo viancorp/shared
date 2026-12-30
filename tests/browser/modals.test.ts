@@ -312,6 +312,15 @@ test('a window that code closes takes its own question with it', async ({page, o
 	expect(await takeLog(page)).toEqual(['full saved']);
 });
 
+test('a question goes away with its signal, that is a no', async ({page, open}) => {
+	await open('/behaviour');
+	await page.getByRole('button', {name: 'Question that goes'}).click();
+	await expect(page.getByRole('dialog', {name: 'Still there?'})).toBeVisible();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+
+	expect(await takeLog(page)).toEqual(['false']);
+});
+
 test('the second click of a double click that closes a window does nothing below it', async ({page, open}) => {
 	await open('/behaviour');
 

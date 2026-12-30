@@ -61,6 +61,8 @@ export interface ConfirmOptions {
 	danger?: boolean;
 	yesText?: string;
 	noText?: string;
+	/** Takes the question away when there is nothing to ask any more. That is a no. */
+	signal?: AbortSignal;
 }
 
 interface QuestionOptions {
@@ -256,8 +258,11 @@ async function alert(title: string, options: AlertOptions = {}): Promise<void> {
 }
 
 /** Asks yes or no. Closing it is a no. */
-async function confirm(title: string, options: ConfirmOptions = {}): Promise<boolean> {
-	return await openWindow<boolean>(ConfirmModal, {title, ...options}, {...dialog, title}).onClose ?? false;
+async function confirm(title: string, {signal, ...options}: ConfirmOptions = {}): Promise<boolean> {
+	const question = openWindow<boolean>(ConfirmModal, {title, ...options}, {...dialog, title});
+	signal?.addEventListener('abort', () => question.close());
+
+	return await question.onClose ?? false;
 }
 
 /** Asks for a text, or with `isNumber` for a number: then it does not close with anything else. `undefined` if cancelled. */

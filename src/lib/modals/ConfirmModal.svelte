@@ -3,7 +3,7 @@
 	import type {ConfirmOptions, WindowProps} from './modals.js';
 	import Question from './Question.svelte';
 
-	interface Props extends WindowProps<boolean>, ConfirmOptions {
+	interface Props extends WindowProps<boolean>, Omit<ConfirmOptions, 'signal'> {
 		title: string;
 	}
 

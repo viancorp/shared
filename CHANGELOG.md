@@ -27,7 +27,7 @@ New:
 
 - `Calendar`, `DatePicker` and `pickPeriod`: a click on the month or the year in the title opens twelve months or years to choose from.
 - `min`, `max`, `precision` and `nullable` for the numbers of `modals.prompt` and `EditableText`.
-- `fieldsAreValid`.
+- `fieldsAreValid`, and `signal` for `modals.confirm`.
 - Texts: `wholeNumber`, `maxDecimals`, `atLeast`, `atMost`, `previousYear`, `nextYear`, `previousYears`, `nextYears`, `chooseMonth`, `chooseYear`.
 - Windows: the second click of a double click that opens or closes one does nothing. A window that code closes takes its own question with it. The cross stays in view while the window scrolls.
 - `WindowTop`, the top of a long window that stays in view. Variable `--ui-table-header-top`.

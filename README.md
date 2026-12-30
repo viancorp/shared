@@ -77,7 +77,7 @@ const order = await modals.open(OrderWindow, {id}, {title: 'Order', size: 'sm'})
 await modals.full(OrderWindow, {id}, {title: 'Order'}).onClose;                   // the whole screen
 
 await modals.alert('Not found', {message, color: 'red', okText});
-if (await modals.confirm('Delete?', {message, danger: true, yesText, noText})) ...
+if (await modals.confirm('Delete?', {message, danger: true, yesText, noText, signal})) ...
 const name = await modals.prompt('Name', {message, label, initialValue, confirmText, cancelText});
 const count = await modals.prompt('How many', {isNumber: true, min: 1});          // closes only with a number
 const size = await modals.select('Size', ['S', 'M'], {message, label, initialValue, confirmText, cancelText});
@@ -112,6 +112,7 @@ A window is a component that takes `close`. TypeScript knows its props and its a
 - The cross stays in view while a window scrolls. `WindowTop`, first in a window of the whole screen, does the same for what is in it, and the titles of a table stay below it. On a
   screen where it would take more than a quarter of the height it scrolls away.
 - A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
+- `signal` of `modals.confirm`, an `AbortSignal`, takes the question away when there is nothing to ask any more.
 - A window that code closes while it asks whether it may close takes the question with it.
 - **Back** closes the window on top, each has its own step in the history. That works with SvelteKit 3; the tests under "Back" in `tests/browser/modals.test.ts`
   are the contract: run them with each new major of kit.

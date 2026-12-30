@@ -1,3 +1,4 @@
+import type {Page} from '@playwright/test';
 import {expect, takeLog, test} from './page.js';
 
 test('EditableText asks with the text it has, and refuses what is no number', async ({page, open}) => {
@@ -141,4 +142,75 @@ test('a small window has 440 pixels for its contents', async ({page, open}) => {
 
 	const contents = page.getByRole('dialog', {name: 'Sure?'}).locator('> div');
 	await expect.poll(async () => (await contents.boundingBox())?.width).toBe(440);
+});
+
+// The arrows and the number are the same in a list and in a table.
+for (const {name, row, text} of [{name: 'OrderedList', row: 'li', text: '.content'}, {name: 'RowPlace', row: 'tbody tr', text: 'td:first-child'}]) test.describe(name, () => {
+	const songs = ['Blue Train', 'Naima', 'So What', 'Take Five'];
+
+	test.beforeEach(({open}) => open('/'));
+
+	const example = (page: Page) => page.getByRole('group', {name, exact: true});
+	const button = (page: Page, label: string) => example(page).getByRole('button', {name: label});
+	const expectOrder = (page: Page, order: string[]) => expect(example(page).locator(`${row} ${text}`)).toHaveText(order);
+
+	test('the arrows move a row by one, and end with the list', async ({page}) => {
+		await expect(button(page, 'Move up: Blue Train')).toBeDisabled();
+		await expect(button(page, 'Move down: Take Five')).toBeDisabled();
+
+		await button(page, 'Move down: Blue Train').click();
+		await expectOrder(page, ['Naima', 'Blue Train', 'So What', 'Take Five']);
+		await button(page, 'Move up: Take Five').click();
+		await expectOrder(page, ['Naima', 'Blue Train', 'Take Five', 'So What']);
+		await expect(example(page).locator('[data-moved=true]')).toContainText('Take Five');
+	});
+
+	test('quick clicks at one spot all move the row they began with', async ({page}) => {
+		await example(page).evaluate(list => list.scrollIntoView({block: 'center'}));
+		const {x, y, width, height} = (await button(page, 'Move up: So What').boundingBox())!;
+
+		for (let click = 0; click < 3; click++) {
+			await page.mouse.click(x + width / 2 + click * 3, y + height / 2 - click * 3);
+			await page.waitForTimeout(200);
+		}
+		await expectOrder(page, ['So What', 'Blue Train', 'Naima', 'Take Five']);
+
+		await page.waitForTimeout(1100);
+		await page.mouse.click(x + width / 2, y + height / 2);
+		await expectOrder(page, ['So What', 'Naima', 'Blue Train', 'Take Five']);
+	});
+
+	test('with the keyboard the focus goes along, to the number at the end of the list', async ({page}) => {
+		await button(page, 'Move up: So What').focus();
+		await page.keyboard.press('Enter');
+		await expectOrder(page, ['Blue Train', 'So What', 'Naima', 'Take Five']);
+		await expect(button(page, 'Move up: So What')).toBeFocused();
+
+		await page.keyboard.press('Enter');
+		await expectOrder(page, ['So What', 'Blue Train', 'Naima', 'Take Five']);
+		await expect(button(page, 'Place 1: So What')).toBeFocused();
+	});
+
+	test('a row goes to the place that is typed, or to the last one', async ({page}) => {
+		const type = async (name: string, place: string) => {
+			await button(page, name).click();
+			await page.keyboard.type(place);
+			await page.keyboard.press('Enter');
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+		};
+
+		await type('Place 4: Take Five', '1');
+		await expectOrder(page, ['Take Five', ...songs.slice(0, 3)]);
+		await type('Place 1: Take Five', '99');
+		await expectOrder(page, songs);
+		await type('Place 2: Naima', '2');
+		await expectOrder(page, songs);
+	});
+});
+
+test('RowPlace leaves the rows of a table low', async ({page, open}) => {
+	await open('/');
+
+	const row = page.getByRole('group', {name: 'RowPlace', exact: true}).locator('tbody tr').first();
+	expect((await row.boundingBox())!.height).toBeLessThanOrEqual(44);
 });

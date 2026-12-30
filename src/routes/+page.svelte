@@ -1,6 +1,7 @@
 <!-- Every component in every state. -->
 <script lang="ts">
 	import Buttons from '../example/Buttons.svelte';
+	import Charts from '../example/Charts.svelte';
 	import Data from '../example/Data.svelte';
 	import Dates from '../example/Dates.svelte';
 	import Feedback from '../example/Feedback.svelte';
@@ -30,6 +31,7 @@
 		<Windows/>
 		<Feedback/>
 		<Data/>
+		<Charts/>
 		<Texts/>
 		<Layout/>
 	</Stack>

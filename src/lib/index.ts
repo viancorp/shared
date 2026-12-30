@@ -1,10 +1,17 @@
 export {default as ActionIcon, type ActionIconProps} from './buttons/ActionIcon.svelte';
 export {default as Button, type ButtonProps} from './buttons/Button.svelte';
 
+export {default as BarList, type BarListItem, type BarListProps} from './charts/BarList.svelte';
+export {default as ChartFrame, type ChartFrameProps, type ChartTable} from './charts/ChartFrame.svelte';
+export {default as ColumnChart, type ColumnChartPoint, type ColumnChartProps, type ColumnChartSeries} from './charts/ColumnChart.svelte';
+
 export {default as Accordion, type AccordionProps} from './data/Accordion.svelte';
 export {default as EditableText, type EditableTextProps} from './data/EditableText.svelte';
 export {default as Image, type ImageProps} from './data/Image.svelte';
+export {default as OrderedList, type OrderedListProps} from './data/OrderedList.svelte';
 export {default as PageSelector, type PageSelectorProps} from './data/PageSelector.svelte';
+export {RowOrder} from './data/row-order.svelte.js';
+export {default as RowPlace, type RowPlaceProps} from './data/RowPlace.svelte';
 export {default as Scrollable, type ScrollableProps} from './data/Scrollable.svelte';
 export {default as Table, type TableProps} from './data/Table.svelte';
 export {Timeline} from './data/timeline.js';

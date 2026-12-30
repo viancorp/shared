@@ -29,6 +29,12 @@
 	--ui-table-even: var(--ui-gray-1);
 	--ui-table-hover: rgb(0 0 0 / .08);
 	--ui-day-marked: var(--ui-yellow-2);
+	--ui-chart-1: var(--ui-blue-9);
+	--ui-chart-2: var(--ui-blue-5);
+	--ui-chart-before: var(--ui-gray-5);
+	--ui-chart-grid: var(--ui-gray-2);
+	--ui-chart-axis: var(--ui-gray-5);
+	--ui-chart-shade: rgb(0 0 0 / .05);
 
 	--ui-dark-fill: var(--ui-dark-7); --ui-dark-fill-hover: var(--ui-dark-8); --ui-dark-ink: var(--ui-dark-9); --ui-dark-line: var(--ui-dark-6); --ui-dark-tint: rgb(37 38 43 / .15); --ui-dark-tint-hover: rgb(37 38 43 / .25);
 	--ui-gray-fill: var(--ui-gray-7); --ui-gray-fill-hover: var(--ui-gray-8); --ui-gray-ink: var(--ui-gray-9); --ui-gray-line: var(--ui-gray-6); --ui-gray-tint: rgb(134 142 150 / .15); --ui-gray-tint-hover: rgb(134 142 150 / .25);

@@ -1,6 +1,6 @@
 <!-- What TypeScript must work out for components with values of their own kind. What it must refuse is in types.ts. -->
 <script lang="ts">
-	import {ChipGroup, DatePicker, EditableText, NativeSelect, NumberInput, RadioGroup, SegmentedControl, TextInput} from '../src/lib/index.js';
+	import {ChipGroup, DatePicker, EditableText, NativeSelect, NumberInput, OrderedList, RadioGroup, SegmentedControl, TextInput} from '../src/lib/index.js';
 
 	type Status = 'free' | 'busy';
 
@@ -26,5 +26,9 @@
 <EditableText isNumber onchange={next => amount = next}/>
 <EditableText isNumber nullable onchange={next => maybe = next}/>
 <EditableText items={['a']} onchange={next => next.trim()}/>
+
+<OrderedList getKey={({id}) => id} getLabel={({name}) => name} items={[{id: 1, name: 'a'}]} onmove={(from, to) => amount = to - from}>
+	{#snippet children({name})}{name.trim()}{/snippet}
+</OrderedList>
 
 {maybe}

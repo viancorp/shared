@@ -23,6 +23,10 @@ const english = {
 	editValue: 'New value',
 	/** Title when `PageSelector` asks for a page */
 	page: 'Page',
+	/** In an `OrderedList`. The first is also the title when it asks for the new place. */
+	place: 'Place',
+	moveUp: 'Move up',
+	moveDown: 'Move down',
 	previousPage: 'Previous page',
 	nextPage: 'Next page',
 	previousMonth: 'Previous month',
@@ -44,6 +48,11 @@ const english = {
 	decrease: 'Less',
 	showPassword: 'Show password',
 	hidePassword: 'Hide password',
+	/** In a `ChartFrame`: to the numbers behind a chart, and back */
+	showTable: 'Table',
+	showChart: 'Chart',
+	/** Of a column with several parts */
+	total: 'Total',
 };
 
 /** Every word the components show or read aloud. */

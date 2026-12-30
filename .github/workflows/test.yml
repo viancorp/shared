@@ -1,0 +1,42 @@
+name: test
+on:
+  push:
+    branches-ignore:
+      - master # publish.yml runs this there
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Check types
+        run: pnpm check
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Run browser tests
+        run: |
+          pnpm --filter @viancorp/ui exec playwright install --with-deps --only-shell chromium
+          pnpm test:browser

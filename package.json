@@ -1,0 +1,11 @@
+{
+	"name": "shared",
+	"private": true,
+	"packageManager": "pnpm@10.33.0",
+	"scripts": {
+		"dev": "pnpm --filter @viancorp/ui run dev",
+		"check": "pnpm --recursive run check",
+		"test": "pnpm --recursive run test",
+		"test:browser": "pnpm --recursive run test:browser"
+	}
+}

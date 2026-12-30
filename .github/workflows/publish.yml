@@ -1,0 +1,80 @@
+name: publish
+on:
+  push:
+    branches:
+      - master
+
+# Never two at once: the second would find the version of the first half published.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  publish_ui:
+    needs: test
+    runs-on: ubuntu-latest
+    # contents: the tag of each version. packages: GitHub Packages.
+    permissions:
+      contents: write
+      packages: write
+    defaults:
+      run:
+        working-directory: packages/ui
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Fetch code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      # With registry-url it writes an .npmrc that takes the token from NODE_AUTH_TOKEN.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+          cache-dependency-path: pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: '@viancorp'
+
+      - name: Look for this version on GitHub Packages
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          # Only "not found" means that it is new. Any other error stops here.
+          if answer=$(npm view "@viancorp/ui@$version" version 2>&1) && [[ -n "$answer" ]]; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          elif [[ -z "$answer" || "$answer" == *E404* ]]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "$answer"
+            exit 1
+          fi
+
+      - name: Install deps
+        if: steps.version.outputs.new == 'true'
+        run: pnpm install --frozen-lockfile
+
+      # pnpm, not npm: only pnpm takes the paths to dist from publishConfig. It builds and checks dist first (prepack).
+      - name: Publish
+        if: steps.version.outputs.new == 'true'
+        run: pnpm publish --no-git-checks
+
+      - name: Tag the version
+        if: steps.version.outputs.new == 'true'
+        run: |
+          tag="ui/${{ steps.version.outputs.version }}"
+          git tag "$tag"
+          git push origin "refs/tags/$tag"

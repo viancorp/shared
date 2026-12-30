@@ -49,7 +49,7 @@ export class RowOrder {
 		this.move(row, this.keys.indexOf(row.key) + step);
 	}
 
-	/** The nearest there is, if there is no such index. */
+	/** The nearest there is, if there is no such index any more. */
 	moveTo(index: number, button: HTMLButtonElement, key: Key): void {
 		this.move({key, button}, index);
 	}

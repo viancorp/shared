@@ -191,19 +191,23 @@ for (const {name, row, text} of [{name: 'OrderedList', row: 'li', text: '.conten
 		await expect(button(page, 'Place 1: So What')).toBeFocused();
 	});
 
-	test('a row goes to the place that is typed, or to the last one', async ({page}) => {
+	test('a row goes to the place that is typed, if there is one', async ({page}) => {
 		const type = async (name: string, place: string) => {
 			await button(page, name).click();
 			await page.keyboard.type(place);
 			await page.keyboard.press('Enter');
-			await expect(page.getByRole('dialog')).toHaveCount(0);
 		};
 
 		await type('Place 4: Take Five', '1');
 		await expectOrder(page, ['Take Five', ...songs.slice(0, 3)]);
 		await type('Place 1: Take Five', '99');
+		await expect(page.getByText('At most 4')).toBeVisible();
+		await page.keyboard.press('ControlOrMeta+a');
+		await page.keyboard.type('4');
+		await page.keyboard.press('Enter');
 		await expectOrder(page, songs);
 		await type('Place 2: Naima', '2');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await expectOrder(page, songs);
 	});
 });

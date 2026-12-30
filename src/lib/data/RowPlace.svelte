@@ -24,9 +24,9 @@
 	const index = $derived(order.keys.indexOf(key));
 
 	async function askPlace(button: HTMLButtonElement) {
-		const wanted = await modals.prompt(getTexts().place, {initialValue: index + 1, isNumber: true});
+		const wanted = await modals.prompt(getTexts().place, {initialValue: index + 1, isNumber: true, min: 1, max: order.keys.length});
 
-		if (wanted !== undefined) order.moveTo(Math.round(wanted) - 1, button, key);
+		if (wanted !== undefined) order.moveTo(wanted - 1, button, key);
 	}
 </script>
 

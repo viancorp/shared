@@ -69,6 +69,14 @@ describe('notifications', () => {
 		expect(shown()).toEqual([['warn', 'Another']]);
 	});
 
+	it('close what is loading without a result', () => {
+		const {close} = notifications.loading();
+		notifications.warn('Another');
+
+		close();
+		expect(shown()).toEqual([['warn', 'Another']]);
+	});
+
 	it('log the reason a promise failed, and leave the text to the app', () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const reason = new Error('offline');

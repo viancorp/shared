@@ -197,6 +197,7 @@ notifications.error();               // the text `error` of setTexts
 
 const {success, error} = notifications.loading();  // the text `loading` of setTexts, or loading('Saving the photo')
 save().then(() => success('Saved')).catch(error);  // the reason goes to the console, people see the text `error`
+// It also has `close`, if there is nothing to say in the end
 ```
 
 Without a `duration`: 3 seconds, an error 5, one with an action 6.

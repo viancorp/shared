@@ -1,5 +1,5 @@
 <script lang="ts">
-	import {ActionIcon, Button, Group, Stack} from '../lib/index.js';
+	import {ActionIcon, Button, Checkbox, Divider, Dropdown, Group, Menu, RadioGroup, Stack, Text} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import PlusIcon from './PlusIcon.svelte';
 	import Section from './Section.svelte';
@@ -7,6 +7,10 @@
 	const colors = ['accent', 'green', 'teal', 'gray', 'red', 'yellow', 'orange', 'violet', 'dark'];
 	const ownColors = ['white', 'black', '#ffd43b', '#1a2b6b', 'Tomato', 'rgb(120, 200, 120)', '#25262baa'];
 	const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+
+	let chosen = $state('nothing yet');
+	let onlyLive = $state(false);
+	let sorting = $state('Title');
 </script>
 
 <Section title="Buttons">
@@ -80,6 +84,32 @@
 			{/each}
 
 			<ActionIcon disabled label="disabled"><PlusIcon/></ActionIcon>
+		</Group>
+	</Example>
+
+	<Example name="Menu, and Dropdown for anything else">
+		<Group>
+			<Menu>
+				{#snippet control(attributes)}<Button {...attributes}>Export</Button>{/snippet}
+
+				<Menu.Item onclick={() => chosen = 'all'}>All songs</Menu.Item>
+				<Menu.Item onclick={() => chosen = 'album'}>Only this album</Menu.Item>
+				<Menu.Item disabled>Only what is chosen</Menu.Item>
+			</Menu>
+
+			<Dropdown>
+				{#snippet control(attributes)}
+					<ActionIcon {...attributes} color={onlyLive ? 'accent' : 'gray'} label="Filters" size="lg" variant="filled"><PlusIcon/></ActionIcon>
+				{/snippet}
+
+				<Stack spacing="xs">
+					<Checkbox bind:checked={onlyLive} label="Only live"/>
+					<Divider m={0}/>
+					<RadioGroup bind:value={sorting} items={['Title', 'Year']} label="Order"/>
+				</Stack>
+			</Dropdown>
+
+			<Text>Exported: {chosen}</Text>
 		</Group>
 	</Example>
 </Section>

@@ -31,6 +31,7 @@ export {default as Skeleton, type SkeletonProps} from './feedback/Skeleton.svelt
 export {default as SkeletonTable, type SkeletonTableProps} from './feedback/SkeletonTable.svelte';
 export {default as Tooltip, type TooltipProps} from './feedback/Tooltip.svelte';
 
+export {default as Autocomplete, type AutocompleteProps} from './fields/Autocomplete.svelte';
 export {default as Checkbox, type CheckboxProps} from './fields/Checkbox.svelte';
 export {default as ChipGroup, type ChipGroupProps} from './fields/ChipGroup.svelte';
 export type {Choice} from './fields/choice.js';
@@ -46,6 +47,10 @@ export {default as Textarea, type TextareaProps} from './fields/Textarea.svelte'
 export {default as TextInput, type TextInputProps} from './fields/TextInput.svelte';
 export {fieldsAreValid} from './fields/validity.js';
 
+export {default as Dropdown, type DropdownControl, type DropdownProps} from './floating/Dropdown.svelte';
+export {Menu} from './floating/menu.js';
+export type {MenuItemProps} from './floating/MenuItem.svelte';
+export type {MenuProps} from './floating/MenuRoot.svelte';
 export type {Side} from './floating/place.js';
 
 export {inView} from './in-view.js';

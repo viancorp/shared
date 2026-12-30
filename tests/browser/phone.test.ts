@@ -1,3 +1,4 @@
+import type {Locator} from '@playwright/test';
 import {expect, test} from './page.js';
 
 test.beforeEach(({open}) => open('/'));
@@ -77,4 +78,30 @@ test('notifications stay above a bar at the bottom', async ({page}) => {
 	const {y, height} = (await undo.boundingBox())!;
 	expect(y + height).toBeLessThanOrEqual(740 - 70);
 	expect(height).toBeGreaterThanOrEqual(44);
+});
+
+test('entries of a menu and suggestions are large enough for fingers, and fit', async ({page}) => {
+	const expectToFit = async (panel: Locator, entries: Locator) => {
+		await expect(panel).toBeVisible();
+		const {x, width} = (await panel.boundingBox())!;
+		expect(x).toBeGreaterThanOrEqual(0);
+		expect(x + width).toBeLessThanOrEqual(360);
+
+		for (const entry of await entries.all()) expect((await entry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+	};
+
+	await page.getByRole('button', {name: 'Export'}).tap();
+	await expectToFit(page.getByRole('menu'), page.getByRole('menuitem'));
+	await page.getByRole('menuitem', {name: 'All songs'}).tap();
+	await expect(page.getByText('Exported: all')).toBeVisible();
+
+	await page.getByRole('button', {name: 'Filters'}).tap();
+	await expectToFit(page.getByRole('dialog', {name: 'Filters'}), page.getByRole('menuitem'));
+	await page.getByRole('dialog', {name: 'Filters'}).locator('label').first().tap();
+	await expect(page.getByLabel('Only live')).toBeChecked();
+
+	await page.getByRole('combobox', {name: 'Label'}).tap();
+	await expectToFit(page.getByRole('listbox'), page.getByRole('listbox').getByRole('option'));
+	await page.getByRole('option', {name: 'Verve'}).tap();
+	await expect(page.getByRole('combobox', {name: 'Label'})).toHaveValue('Verve');
 });

@@ -28,7 +28,7 @@ export const test = base.extend<Fixtures>({
 /** What the page of the tests noted since the last time. */
 export async function takeLog(page: Page): Promise<string[]> {
 	const lines = await page.getByRole('list', {name: 'Log'}).getByRole('listitem').allTextContents();
-	await page.getByRole('button', {name: 'Clear'}).evaluate((button: HTMLElement) => button.click());
+	await page.getByText('Clear', {exact: true}).evaluate((button: HTMLElement) => button.click());
 
 	return lines;
 }

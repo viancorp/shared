@@ -136,6 +136,7 @@
 
 	/* Below a window. In a window they are above it anyway. */
 	--ui-z-overlay: 120;
+	--ui-z-menu: 140; /* menus and suggestions */
 	--ui-z-tooltip: 150;
 	--ui-z-modal: 200;
 	--ui-z-notification: 1000;

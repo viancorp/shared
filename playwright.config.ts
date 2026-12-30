@@ -15,7 +15,7 @@ export default defineConfig({
 	},
 	projects: [
 		{name: 'desktop', use: {viewport: {width: 1280, height: 900}}, testIgnore: '**/phone.test.ts'},
-		{name: 'phone', use: {...devices['Pixel 7'], viewport: {width: 360, height: 740}}, testMatch: ['**/phone.test.ts', '**/modals.test.ts']},
+		{name: 'phone', use: {...devices['Pixel 7'], viewport: {width: 360, height: 740}}, testMatch: ['**/phone.test.ts', '**/modals.test.ts', '**/floating.test.ts']},
 	],
 	webServer: {
 		command: `vite build --logLevel error && vite preview --port ${PORT} --strictPort --host 127.0.0.1`,

@@ -1,6 +1,9 @@
 <!-- What TypeScript must work out for components with values of their own kind. What it must refuse is in types.ts. -->
 <script lang="ts">
-	import {ChipGroup, DatePicker, EditableText, NativeSelect, NumberInput, OrderedList, RadioGroup, SegmentedControl, TextInput} from '../src/lib/index.js';
+	import {
+		ActionIcon, Autocomplete, Button, ChipGroup, DatePicker, Dropdown, EditableText, inView, Menu, NativeSelect, NumberInput, OrderedList, RadioGroup,
+		SegmentedControl, TextInput,
+	} from '../src/lib/index.js';
 
 	type Status = 'free' | 'busy';
 
@@ -9,6 +12,7 @@
 	let amount = $state(1);
 	let name = $state('');
 	let maybe = $state<number | null>(null);
+	let isInView = $state(false);
 </script>
 
 <NativeSelect bind:value={status} items={['free', 'busy']} onchange={next => status = next}/>
@@ -19,6 +23,8 @@
 
 <TextInput onchange={next => name = next} value={name}/>
 
+<Autocomplete bind:value={name} items={['a'] as const} onselect={next => name = next.trim()}/>
+
 <NumberInput onchange={next => amount = next}/>
 <NumberInput nullable onchange={next => maybe = next}/>
 <DatePicker onchange={next => day = next} value={day}/>
@@ -27,8 +33,16 @@
 <EditableText isNumber nullable onchange={next => maybe = next}/>
 <EditableText items={['a']} onchange={next => next.trim()}/>
 
+<Menu>
+	{#snippet control(attributes)}<Button {...attributes}>Open</Button>{/snippet}
+	<Menu.Item onclick={event => event.currentTarget.blur()}>One</Menu.Item>
+</Menu>
+<Dropdown>{#snippet control(attributes)}<ActionIcon {...attributes} label="Open"/>{/snippet}</Dropdown>
+
+<table><tbody><tr {@attach inView(next => isInView = next)}></tr></tbody></table>
+
 <OrderedList getKey={({id}) => id} getLabel={({name}) => name} items={[{id: 1, name: 'a'}]} onmove={(from, to) => amount = to - from}>
 	{#snippet children({name})}{name.trim()}{/snippet}
 </OrderedList>
 
-{maybe}
+{maybe} {isInView}

@@ -46,6 +46,8 @@ const english = {
 	chooseYear: 'Choose a year',
 	/** Empties a `DatePicker` that may be empty */
 	clear: 'No date',
+	/** Empties an `Autocomplete` */
+	clearText: 'Clear',
 	increase: 'More',
 	decrease: 'Less',
 	showPassword: 'Show password',

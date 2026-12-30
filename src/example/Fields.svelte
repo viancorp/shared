@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
-		Checkbox, ChipGroup, Code, Grid, Group, NativeSelect, NumberInput, PasswordInput, RadioGroup, SegmentedControl, SimpleGrid, Stack, Switch, Textarea,
-		TextInput,
+		Autocomplete, Checkbox, ChipGroup, Code, Grid, Group, NativeSelect, NumberInput, PasswordInput, RadioGroup, SegmentedControl, SimpleGrid, Stack, Switch,
+		Textarea, TextInput,
 	} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import Section from './Section.svelte';
@@ -10,7 +10,10 @@
 	const days = [{value: 'today', label: 'Today'}, {value: 'tomorrow', label: 'Tomorrow'}];
 	const formats = [{value: 'code_128', label: 'Code 128'}, {value: 'code_39', label: 'Code 39'}, {value: 'qr', label: 'QR code'}];
 
+	const labels = ['Blue Note', 'Blue Horizon', 'Columbia', 'Impulse!', 'Prestige', 'Riverside', 'Verve', 'ECM', 'Atlantic', 'Pacific Jazz', 'Savoy', 'Candid'];
+
 	let name = $state('Ada');
+	let recordLabel = $state('');
 	let category = $state('road');
 	let amount = $state(5);
 	let pieces = $state(2);
@@ -60,6 +63,15 @@ of text"/>
 			<NativeSelect items={['road', 'mountain']} label="With something in place of the arrows" value="road">
 				{#snippet rightSection()}12{/snippet}
 			</NativeSelect>
+		</SimpleGrid>
+	</Example>
+
+	<Example name="Autocomplete">
+		<SimpleGrid cols={2}>
+			<Autocomplete bind:value={recordLabel} items={labels} label="Label"/>
+			<Autocomplete error={!recordLabel} items={labels} label="xs, with an error while the other is empty" size="xs"/>
+			<Autocomplete disabled items={labels} label="Disabled" value="Verve"/>
+			<Autocomplete items={labels} label="Read only" readonly value="Verve"/>
 		</SimpleGrid>
 	</Example>
 

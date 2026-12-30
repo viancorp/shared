@@ -10,6 +10,7 @@ While it is 0.x, a new minor version may change names, props or variables. It sa
 - New: `WindowTop`, the top of a long window that stays in view. New variable: `--ui-table-header-top`.
 - New: `onScan` for hand scanners, with `isCode` for `modals.prompt` and `EditableText`, and `data-code` for fields.
 - New: `OrderedList`, rows with arrows and a number to change their order. New texts: `place`, `moveUp`, `moveDown`.
+- New: `ColumnChart`, `BarList` and `ChartFrame`. New texts: `showTable`, `showChart`, `total`. New variables: `--ui-chart-...`.
 
 ## 0.1.0
 

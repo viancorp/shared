@@ -71,6 +71,31 @@ indexes, and the rows follow when the app changes `items`. A few quick clicks on
 In every calendar the month and the year of the title open twelve months or years. Choosing one leads to its days, `onchange` speaks only for a day. Months and years outside `min` and `max`
 can't be chosen. Escape goes back to the days first, then closes the window.
 
+## Charts
+
+Three components, drawn as SVG and HTML with the variables `--ui-chart-...`. No library is behind them.
+
+```svelte
+<ChartFrame table={{columns: ['Day', 'Sold', 'Last year'], rows: [['Mon', '12', '9']], footer: ['Total', '12', '9']}} title="Bikes a day">
+	<ColumnChart
+		label="Bikes a day"
+		points={[{label: 'Mon 3 August', tick: '3'}]}
+		series={[{name: 'Sold', values: [12]}, {name: 'Last year', values: [9], kind: 'area'}]}
+	/>
+</ChartFrame>
+
+<BarList headings={['2026', '2025']} items={[{label: 'Phone', value: .4, before: .3}]} label="Where from" max={1}/>
+```
+
+- **`ColumnChart`** is for numbers over time, a few or a few hundred. The columns of several series lie on one another, first the lower one. `kind: 'area'` lies behind them, to
+  compare them with, or stands alone for something that only goes up and down, such as a stock. The box with the numbers comes with the mouse, and with the arrows, Home and End of the keyboard: for a screen reader the chart is a slider that says them. With `onselect` a
+  click or Enter chooses a point. `null` is "not known": nothing is drawn, the box has a dash. `note` is for what explains an odd number.
+- **`BarList`** compares things with a name. The number stands beside each bar, so there is nothing to point at. It is a table. A thing's own `color` is a small square; all bars have the same
+  colour, because their length is what they say. `muted` for those the page is not about.
+- **`ChartFrame`** is the title, and the button that shows the numbers as a table in the same place. The app writes them as texts. Every chart should have one: that is where the exact numbers are
+  read, copied and heard. The title says which question the chart answers, so it needs no other text.
+- More than two series on one another are hard to compare: `--ui-chart-1` and `-2` are all there is. Use a `BarList`, or two charts.
+
 ## Windows
 
 ```ts

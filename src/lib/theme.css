@@ -44,6 +44,13 @@
 	--ui-table-header-top: 0px; /* where it stays. In a window with a WindowTop that is below it */
 	--ui-day-marked: rgb(255 212 59 / .4);
 
+	--ui-chart-1: var(--ui-blue-4); /* columns and bars, then the part on top of them */
+	--ui-chart-2: var(--ui-blue-8);
+	--ui-chart-before: var(--ui-gray-7); /* what they are compared with */
+	--ui-chart-grid: var(--ui-dark-5);
+	--ui-chart-axis: var(--ui-dark-3);
+	--ui-chart-shade: rgb(255 255 255 / .06);
+
 	/*
 	 * How each colour is used. A theme sets these again, not the shades.
 	 *   fill, fill-hover   background of a filled button or badge, and under the mouse

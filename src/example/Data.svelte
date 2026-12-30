@@ -1,5 +1,5 @@
 <script lang="ts">
-	import {Accordion, ActionIcon, Code, EditableText, Group, Image, OrderedList, PageSelector, Scrollable, Table, Text, Timeline, Title} from '../lib/index.js';
+	import {Accordion, ActionIcon, Code, EditableText, Group, Image, OrderedList, PageSelector, RowOrder, RowPlace, Scrollable, Table, Text, Timeline, Title} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import PlusIcon from './PlusIcon.svelte';
 	import Section from './Section.svelte';
@@ -17,6 +17,8 @@
 
 		songs = [...others.slice(0, to), songs[from], ...others.slice(to)];
 	}
+
+	const songOrder = new RowOrder({getKeys: () => songs, onmove: moveSong});
 </script>
 
 <Section title="Data">
@@ -47,6 +49,22 @@
 		<OrderedList getKey={song => song} getLabel={song => song} items={songs} onmove={moveSong}>
 			{#snippet children(song)}<Text>{song}</Text>{/snippet}
 		</OrderedList>
+	</Example>
+
+	<Example name="RowPlace">
+		<Table>
+			<thead>
+				<tr><th>Song</th><th>Place</th></tr>
+			</thead>
+			<tbody>
+				{#each songs as song (song)}
+					<tr data-moved={songOrder.isMoved(song)}>
+						<td>{song}</td>
+						<td><RowPlace key={song} label={song} low order={songOrder}/></td>
+					</tr>
+				{/each}
+			</tbody>
+		</Table>
 	</Example>
 
 	<Example name="Accordion">

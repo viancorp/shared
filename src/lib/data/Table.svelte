@@ -49,6 +49,15 @@
 		background-color: var(--ui-table-even);
 	}
 
+	/* The row that was moved last, see RowOrder. It stays in view below the titles. */
+	.table :global(tr[data-moved='true']) {
+		scroll-margin: calc(var(--ui-table-header-top) + 60px) 0 20px;
+	}
+
+	.table :global(tr[data-moved='true'] > :first-child) {
+		box-shadow: inset 3px 0 0 var(--ui-accent-solid);
+	}
+
 	/* On the cells, over whatever background a row has of its own. */
 	@media (hover: hover) {
 		.table :global(tr:hover > td) {

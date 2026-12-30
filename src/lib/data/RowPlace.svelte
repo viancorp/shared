@@ -1,0 +1,102 @@
+<!-- The place of a row, as a number that can be changed, and two arrows. `OrderedList` has it in its rows, a table needs a cell for it. -->
+<script lang="ts" module>
+	import type {RowOrder} from './row-order.svelte.js';
+
+	export interface RowPlaceProps {
+		/** The same one for all rows */
+		order: RowOrder;
+		/** Of this row, as in the `getKeys` of `order` */
+		key: string | number;
+		/** What the row is about, for screen readers */
+		label: string;
+		/** The arrows beside each other, for the low rows of a table */
+		low?: boolean;
+	}
+</script>
+
+<script lang="ts">
+	import Icon from '../icons/Icon.svelte';
+	import {modals} from '../modals/modals.js';
+	import {getTexts} from '../texts.svelte.js';
+
+	let {order, key, label, low = false}: RowPlaceProps = $props();
+
+	const index = $derived(order.keys.indexOf(key));
+
+	async function askPlace(button: HTMLButtonElement) {
+		const wanted = await modals.prompt(getTexts().place, {initialValue: index + 1, isNumber: true});
+
+		if (wanted !== undefined) order.moveTo(Math.round(wanted) - 1, button, key);
+	}
+</script>
+
+<div class={['place', {low}]} data-place>
+	<button type="button" aria-label="{getTexts().place} {index + 1}: {label}" onclick={event => askPlace(event.currentTarget)}>{index + 1}</button>
+
+	<div class="arrows">
+		<button type="button" aria-label="{getTexts().moveUp}: {label}" class="arrow" disabled={index === 0} onclick={event => order.moveBy(-1, event, key)}>
+			<Icon name="chevronUp" size={22}/>
+		</button>
+		<button type="button" aria-label="{getTexts().moveDown}: {label}" class="arrow" disabled={index === order.keys.length - 1} onclick={event => order.moveBy(1, event, key)}>
+			<Icon name="chevronDown" size={22}/>
+		</button>
+	</div>
+</div>
+
+<style>
+	.place {
+		flex: none;
+		display: flex;
+		align-items: center;
+	}
+
+	.low .arrows {
+		display: flex;
+	}
+
+	button {
+		-webkit-appearance: none;
+		appearance: none;
+		-webkit-tap-highlight-color: transparent;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 28px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background: none;
+		color: var(--ui-text-dimmed);
+		cursor: pointer;
+		font: inherit;
+		font-variant-numeric: tabular-nums;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.low button {
+		width: 28px;
+	}
+
+	.arrow {
+		color: var(--ui-text);
+	}
+
+	button:focus-visible {
+		outline: 2px solid var(--ui-focus);
+		outline-offset: -2px;
+	}
+
+	.arrow:disabled {
+		cursor: default;
+		opacity: .25;
+	}
+
+	@media (hover: hover) {
+		button:not(:disabled):hover {
+			background-color: var(--ui-hover);
+		}
+	}
+</style>

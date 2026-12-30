@@ -6,6 +6,8 @@ export {default as EditableText, type EditableTextProps} from './data/EditableTe
 export {default as Image, type ImageProps} from './data/Image.svelte';
 export {default as OrderedList, type OrderedListProps} from './data/OrderedList.svelte';
 export {default as PageSelector, type PageSelectorProps} from './data/PageSelector.svelte';
+export {RowOrder} from './data/row-order.svelte.js';
+export {default as RowPlace, type RowPlaceProps} from './data/RowPlace.svelte';
 export {default as Scrollable, type ScrollableProps} from './data/Scrollable.svelte';
 export {default as Table, type TableProps} from './data/Table.svelte';
 export {Timeline} from './data/timeline.js';

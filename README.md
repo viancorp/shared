@@ -68,6 +68,25 @@ indexes, and the rows follow when the app changes `items`. A few quick clicks on
 </OrderedList>
 ```
 
+In a table `RowPlace` is that number with its arrows, in a cell of each row, and `RowOrder` is what the rows have in common. `data-moved` marks the row that was moved last:
+
+```svelte
+<script lang="ts">
+	const order = new RowOrder({getKeys: () => songs.map(({id}) => id), onmove: reorder});
+</script>
+
+<Table>
+	<tbody>
+		{#each songs as {id, title} (id)}
+			<tr data-moved={order.isMoved(id)}>
+				<td><RowPlace key={id} label={title} low {order}/></td>
+				<td>{title}</td>
+			</tr>
+		{/each}
+	</tbody>
+</Table>
+```
+
 In every calendar the month and the year of the title open twelve months or years. Choosing one leads to its days, `onchange` speaks only for a day. Months and years outside `min` and `max`
 can't be chosen. Escape goes back to the days first, then closes the window.
 

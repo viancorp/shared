@@ -154,6 +154,40 @@
 		box-shadow: none;
 	}
 
+	/* Totals that stay at the end of the page or list while the rows pass, as far from its edge as after the last row. */
+	.table :global(tfoot[data-stays]) {
+		position: sticky;
+		z-index: var(--ui-z-titles);
+		bottom: var(--stay-bottom, 0px);
+	}
+
+	.table :global(tfoot[data-stays] > tr > *) {
+		top: auto;
+		background-color: var(--ui-surface);
+		color: var(--ui-text-strong);
+	}
+
+	.table :global(tfoot[data-stays] > tr > :not([data-stays])) {
+		position: relative;
+	}
+
+	.table :global(tfoot[data-stays] > tr:not(:first-child) > *) {
+		box-shadow: none;
+	}
+
+	/* Nothing passes below them, in the padding of the place. */
+	.table :global(tfoot[data-stays] > tr:last-child > *::after) {
+		content: '';
+		position: absolute;
+		top: 100%;
+		right: 0;
+		bottom: auto;
+		left: 0;
+		height: var(--edge-bottom, 0px);
+		background: var(--ui-ground, var(--ui-background));
+		box-shadow: none;
+	}
+
 	/* An image lies over whatever colour a row or a cell has of its own: it still tells what it means. */
 	@media (hover: hover) {
 		.table :global(tr:hover > td:not([data-empty])) {
@@ -163,6 +197,24 @@
 
 	.table :global(tr[data-opens]:has(:focus-visible) > td) { /* newer: the button in the row has its own ring in any case */
 		background-image: linear-gradient(var(--ui-table-hover), var(--ui-table-hover));
+	}
+
+	/* In a `Scrollable toEdge` what passes would come out again at their left, in the padding there. */
+	.table :global([data-stays]:first-child::before) {
+		left: calc(-1 * var(--edge-side, 0px));
+	}
+
+	.table :global(th[data-stays]:first-child::before) {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: var(--edge-side, 0px);
+		background-color: var(--ui-ground, var(--ui-background));
+	}
+
+	.table :global(tfoot[data-stays] > tr:last-child > [data-stays]:first-child::before) {
+		bottom: calc(-1 * var(--edge-bottom, 0px));
 	}
 
 	/* A line behind the last of these columns, once something is below it */

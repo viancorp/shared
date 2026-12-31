@@ -31,13 +31,14 @@
 	let bar = $state<Bar>();
 	setPlace({kind: 'page', setBar: next => bar = next});
 
-	// What gets the cursor comes out below the menu and the TopBar, where the titles of a table are too: see `--ui-table-header-top` below.
+	// What gets the cursor comes out between the menus and bars, below the TopBar, where the titles of a table are too: see `--ui-table-header-top` below.
 	$effect(() => {
 		const menu = header ? 'var(--ui-top-bar) + env(safe-area-inset-top, 0px)' : '0px';
 		const {style} = document.documentElement;
+		style.scrollPaddingBottom = 'calc(var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px) + var(--ui-action-bar))';
 		style.scrollPaddingTop = bar?.isSticky ? `calc(${menu} - var(--ui-bar-hides) + ${bar.height}px)` : `calc(${menu})`;
 
-		return () => style.scrollPaddingTop = '';
+		return () => style.scrollPaddingTop = style.scrollPaddingBottom = '';
 	});
 </script>
 
@@ -120,12 +121,13 @@
 		--fill: 0px;
 		--fill-least: var(--ui-list-least);
 		--stay-top: calc(var(--menu-top) + var(--edge-top));
+		--stay-bottom: var(--edge-bottom);
 		--ui-table-header-top: var(--menu-top);
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		min-height: var(--ui-screen);
-		padding: calc(var(--menu-top) + var(--edge-top)) var(--edge-end) var(--edge-bottom) calc(var(--ui-side-bar) + var(--edge-side));
+		padding: calc(var(--menu-top) + var(--edge-top)) var(--edge-end) calc(var(--edge-bottom) + var(--ui-action-bar)) calc(var(--ui-side-bar) + var(--edge-side));
 	}
 
 	/* That one has the line of an iPhone above it. */

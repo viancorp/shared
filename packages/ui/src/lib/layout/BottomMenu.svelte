@@ -6,6 +6,8 @@
 	export interface BottomMenuItem {
 		value: string;
 		label: string;
+		/** What waits there, in a small sign. None for 0. */
+		count?: number;
 	}
 
 	export interface BottomMenuProps<Item extends BottomMenuItem = BottomMenuItem> extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onselect'> {
@@ -19,6 +21,8 @@
 </script>
 
 <script lang="ts" generics="Item extends BottomMenuItem">
+	import Count from './Count.svelte';
+
 	let {items, value, onselect, icon, class: className, ...rest}: BottomMenuProps<Item> = $props();
 </script>
 
@@ -27,6 +31,7 @@
 		<button type="button" aria-current={item.value === value ? 'page' : undefined} onclick={() => onselect(item.value)}>
 			{@render icon(item)}
 			{item.label}
+			{#if item.count}<span class="count"><Count value={item.count}/></span>{/if}
 		</button>
 	{/each}
 </nav>
@@ -58,10 +63,18 @@
 		opacity: .92;
 	}
 
+	/* On the corner of the icon */
+	.count {
+		position: absolute;
+		top: 1px;
+		left: calc(50% + 7px);
+	}
+
 	button {
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
+		position: relative;
 		box-sizing: border-box;
 		display: flex;
 		flex: 1 1 0;

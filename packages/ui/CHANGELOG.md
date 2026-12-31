@@ -11,6 +11,7 @@ New:
 - `nextPeriod`, the same for a `Calendar` with a `range`.
 - `underlined` in all calendars: days with a line below, beside `marked`. `--ui-day-underlined` is its colour.
 - A `marked` day keeps its colour within a period.
+- `SkeletonRows`, what stands in a `Table` while its data is loading, and its colour `--ui-skeleton`. Use it in place of `SkeletonTable`, which knows neither titles nor columns.
 
 ## 0.3.0
 

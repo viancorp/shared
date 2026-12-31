@@ -1,5 +1,8 @@
 <script lang="ts">
-	import {Accordion, ActionIcon, Code, EditableText, Group, Image, OrderedList, PageSelector, RowOrder, RowPlace, Scrollable, Table, Text, Timeline, Title} from '../lib/index.js';
+	import {
+		Accordion, ActionIcon, Checkbox, Code, EditableText, Group, Image, OrderedList, PageSelector, RowOrder, RowPlace, Scrollable, SkeletonRows, Switch, Table,
+		Text, Timeline, Title,
+	} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import PlusIcon from './PlusIcon.svelte';
 	import Section from './Section.svelte';
@@ -10,6 +13,7 @@
 	let note = $state('Click to change');
 	let remark = $state('Double click to change');
 	let order = $state(3);
+	let isLoading = $state(true);
 	let size = $state('M');
 	let songs = $state(['Blue Train', 'Naima', 'So What', 'Take Five']);
 
@@ -66,6 +70,24 @@
 			<tfoot>
 				<tr><th colspan={2}>Total</th><th data-number>1105 €</th><th></th></tr>
 			</tfoot>
+		</Table>
+	</Example>
+
+	<Example name="Table: loading">
+		<Switch bind:checked={isLoading} label="Loading"/>
+
+		<Table style="table-layout: fixed">
+			<colgroup><col style="width: 40%"/><col/><col style="width: 60px"/><col/></colgroup>
+			<thead><tr><th>Bike</th><th>Size</th><th>In</th><th data-number>Price</th></tr></thead>
+			<tbody>
+				{#if isLoading}
+					<SkeletonRows columns={['text', 'text', 'box', 'number']} rows={5}/>
+				{:else}
+					{#each ['Levo', 'Tero'] as bike (bike)}
+						<tr><td>{bike}</td><td>M</td><td><Checkbox aria-label="In" checked/></td><td data-number>1.200,00</td></tr>
+					{/each}
+				{/if}
+			</tbody>
 		</Table>
 	</Example>
 

@@ -2,6 +2,21 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.3.0
+
+Changed: the look of `Table`. Its titles stand on a band, lines separate the rows in place of stripes. Rows are as high as before.
+`--ui-table-odd` and `--ui-table-even` are gone: take them out of the app's theme.
+
+Changed: what is in a `Scrollable` has the same width with and without a scrollbar.
+
+Fixed: under the mouse a cell or row of a `Table` keeps the background the app gave it.
+
+New:
+
+- `data-number`, `data-opens` and `data-empty` in a `Table`. See "Tables" in the README.
+- `--ui-table-line` and `--ui-table-hover-opens`.
+- An app's `th {vertical-align: top}` counts, for titles with a field above the word.
+
 ## 0.2.4
 
 New: a series of a `ColumnChart` can be a line, `kind: 'line'`.

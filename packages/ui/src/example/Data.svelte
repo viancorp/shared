@@ -19,6 +19,12 @@
 		songs = [...others.slice(0, to), songs[from], ...others.slice(to)];
 	}
 
+	const orders = [
+		{name: 'Ada Lovelace', bike: 'Tarmac', toPay: 1050, color: undefined},
+		{name: 'Grace Hopper', bike: 'Levo', toPay: 0, color: 'var(--ui-green-tint)'},
+		{name: 'Edith Clarke, who has a name that does not fit on one line of a narrow table', bike: 'Como', toPay: 55, color: undefined},
+	];
+
 	const songOrder = new RowOrder({getKeys: () => songs, onmove: moveSong});
 </script>
 
@@ -38,6 +44,38 @@
 						<td><Group noWrap position="right"><ActionIcon label="Add"><PlusIcon/></ActionIcon></Group></td>
 					</tr>
 				{/each}
+			</tbody>
+		</Table>
+	</Example>
+
+	<Example name="Table: numbers, rows that open, colours of rows and cells">
+		<Table>
+			<thead>
+				<tr><th>Customer</th><th>Bike</th><th data-number>To pay</th><th></th></tr>
+			</thead>
+			<tbody>
+				{#each orders as {name, bike, toPay, color} (name)}
+					<tr data-opens style:background-color={color}>
+						<td>{name}</td>
+						<td>{bike}</td>
+						<td data-number style:background-color={toPay ? 'var(--ui-orange-8)' : undefined}>{toPay} €</td>
+						<td><Group noWrap position="right"><ActionIcon label="Open {name}"><PlusIcon/></ActionIcon></Group></td>
+					</tr>
+				{/each}
+			</tbody>
+			<tfoot>
+				<tr><th colspan={2}>Total</th><th data-number>1105 €</th><th></th></tr>
+			</tfoot>
+		</Table>
+	</Example>
+
+	<Example name="Table: nothing in it">
+		<Table>
+			<thead>
+				<tr><th>Customer</th><th>Bike</th></tr>
+			</thead>
+			<tbody>
+				<tr><td colspan={2} data-empty>No orders</td></tr>
 			</tbody>
 		</Table>
 	</Example>

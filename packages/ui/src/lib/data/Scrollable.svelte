@@ -25,6 +25,7 @@
 		padding-right: 10px;
 		overflow-x: hidden;
 		overflow-y: auto;
+		scrollbar-gutter: stable; /* what is in it keeps its width when the bar comes */
 	}
 
 	.scrollable::-webkit-scrollbar {

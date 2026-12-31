@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import type {Locator, Page} from '@playwright/test';
 import {expect, takeLog, test} from './page.js';
 
 test('EditableText asks with the text it has, and refuses what is no number', async ({page, open}) => {
@@ -222,6 +222,55 @@ for (const {name, row, text} of [{name: 'OrderedList', row: 'li', text: '.conten
 		await type('Place 2: Naima', '2');
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await expectOrder(page, songs);
+	});
+});
+
+test.describe('Table', () => {
+	const example = 'Table: numbers, rows that open, colours of rows and cells';
+	const style = (cell: Locator, name: string) => cell.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), name);
+
+	test.beforeEach(({open}) => open('/'));
+
+	test('a coloured row and cell stay as they are under the mouse', async ({page}) => {
+		const row = page.getByRole('group', {name: example}).getByRole('row', {name: 'Ada Lovelace'});
+		const toPay = row.getByRole('cell', {name: '1050 €'});
+		const before = await style(toPay, 'background-color');
+		await expect(toPay).toHaveCSS('background-image', 'none');
+
+		await row.hover();
+		await expect(toPay).not.toHaveCSS('background-image', 'none');
+		expect(await style(toPay, 'background-color')).toBe(before);
+	});
+
+	test('a row that opens shows where the keyboard is, and nothing moves', async ({page}) => {
+		const row = page.getByRole('group', {name: example}).getByRole('row', {name: 'Grace Hopper'});
+		const name = row.getByRole('cell').first();
+
+		await row.scrollIntoViewIfNeeded();
+		const before = await row.boundingBox();
+
+		await row.getByRole('button').press('Shift');
+		await expect(name).not.toHaveCSS('background-image', 'none');
+		await row.hover();
+		expect(await row.boundingBox()).toEqual(before);
+	});
+
+	test('numbers stand below their title', async ({page}) => {
+		const table = page.getByRole('group', {name: example});
+
+		for (const cell of [table.getByRole('columnheader', {name: 'To pay'}), table.getByRole('cell', {name: '55 €'})]) await expect(cell).toHaveCSS('text-align', 'right');
+	});
+
+	test('titles and rows are no higher than they need', async ({page}) => {
+		expect((await page.getByRole('group', {name: example}).getByRole('columnheader', {name: 'Customer'}).boundingBox())!.height).toBe(34);
+		expect((await page.getByRole('group', {name: example}).getByRole('row', {name: 'Ada Lovelace'}).boundingBox())!.height).toBe(44);
+	});
+
+	test('a message does not answer to the mouse', async ({page}) => {
+		const message = page.getByRole('cell', {name: 'No orders'});
+
+		await message.hover();
+		await expect(message).toHaveCSS('background-image', 'none');
 	});
 });
 

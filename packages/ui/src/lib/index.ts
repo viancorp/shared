@@ -13,6 +13,7 @@ export {default as PageSelector, type PageSelectorProps} from './data/PageSelect
 export {RowOrder} from './data/row-order.svelte.js';
 export {default as RowPlace, type RowPlaceProps} from './data/RowPlace.svelte';
 export {default as Scrollable, type ScrollableProps} from './data/Scrollable.svelte';
+export {default as SkeletonRows, type SkeletonColumn, type SkeletonRowsProps} from './data/SkeletonRows.svelte';
 export {default as Table, type TableProps} from './data/Table.svelte';
 export {Timeline} from './data/timeline.js';
 export type {TimelineItemProps} from './data/TimelineItem.svelte';

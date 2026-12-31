@@ -280,3 +280,20 @@ test('RowPlace leaves the rows of a table low', async ({page, open}) => {
 	const row = page.getByRole('group', {name: 'RowPlace', exact: true}).locator('tbody tr').first();
 	expect((await row.boundingBox())!.height).toBeLessThanOrEqual(44);
 });
+
+test('SkeletonRows are as high as the rows after them, and nobody hears them', async ({page, open}) => {
+	await open('/');
+	const table = page.getByRole('group', {name: 'Table: loading'});
+	const getHeights = () => table.locator('tbody tr').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
+	const getTitles = () => table.locator('th').evaluateAll(titles => titles.map(title => Math.round(title.getBoundingClientRect().left)));
+
+	const [height, ...others] = await getHeights();
+	const titles = await getTitles();
+	expect(others.every(other => other === height)).toBe(true);
+	await expect(table.getByRole('row')).toHaveCount(1); // the titles
+
+	await table.getByRole('switch').click({force: true});
+	await expect(table.getByText('Levo')).toBeVisible();
+	expect((await getHeights())[0]).toBe(height);
+	expect(await getTitles()).toEqual(titles);
+});

@@ -141,6 +141,19 @@ A row or a cell has the `background-color` the app gives it, also under the mous
 Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again give them a width: `style="table-layout: fixed"` and a `<colgroup>`. Then
 `<thead>` and `<tbody>` have to be written out, the browser adds them otherwise and Svelte does not find its rows.
 
+While the data is on its way `SkeletonRows` stands in the `<tbody>`, so titles and columns are there from the start. It says what each column has, and how high the content of a row is, for
+rows with controls. Nothing shows in the first moments, and the rows fade towards the last one: how many there will be is not known.
+
+```svelte
+<tbody>
+	{#if bikes}
+		{#each bikes as bike (bike.id)} ... {/each}
+	{:else}
+		<SkeletonRows columns={['text', 'box', 'number', '']} height={32}/>
+	{/if}
+</tbody>
+```
+
 ## Menus
 
 `Menu` is a button that opens a list of things to do. `Dropdown` is the same for anything else, filters for example: a choice in it does not close it. `control` draws the button,

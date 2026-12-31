@@ -37,6 +37,7 @@
 	--ui-scrollbar-track: rgb(255 255 255 / .06);
 
 	--ui-table-line: rgb(255 255 255 / .09);
+	--ui-skeleton: rgb(255 255 255 / .11); /* what stands for a text in SkeletonRows */
 	--ui-table-hover: rgb(255 255 255 / .05);
 	--ui-table-hover-opens: rgb(255 255 255 / .1); /* of a row that opens something */
 	--ui-table-font-size: 1em;

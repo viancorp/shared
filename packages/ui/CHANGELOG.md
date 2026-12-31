@@ -2,6 +2,10 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.3.1
+
+New: `SkeletonRows`, what stands in a `Table` while its data is loading, and its colour `--ui-skeleton`. Use it in place of `SkeletonTable`, which knows neither titles nor columns.
+
 ## 0.3.0
 
 Changed: the look of `Table`. Its titles stand on a band, lines separate the rows in place of stripes. Rows are as high as before.

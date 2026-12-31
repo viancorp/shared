@@ -219,6 +219,8 @@ entry, Escape takes it back. Any field can be in it, without a `label` but with 
 </tr>
 ```
 
+With `isCode` a scanner may type the text: the first click chooses all of it, so that the next code takes its place.
+
 While the promise of `onchange` is not over, `RowText` shows the new text, then `value`. So the app can ask or refuse. Where columns are narrow, `--ui-row-field-space` is the room between a
 text and its frame.
 
@@ -229,9 +231,10 @@ text and its frame.
 | `<button data-field>` | An app's own element stands like a field: its text in line with the others, its ground around it, as high as they are. The colours are the app's |
 | `<div data-field="group">` | The fields in it are one frame: a day and its hour, side by side or one below the other |
 | `--ui-row-field-rest` | The ground of fields while the mouse is elsewhere. On a cell it lights it up, under the mouse as well: `<td style="--ui-row-field-rest: var(--ui-yellow-4); color: ...">` |
-| `--ui-row-field-line` | Their frame meanwhile. With both on a row its fields always show |
+| `--ui-row-field-line` | Their frame meanwhile |
+| `--ui-row-field-arrows` | `flex`: the arrows of a choice or a number are there meanwhile, too |
 
-A field that is `disabled` stays a text under the mouse. A row whose fields always show leaves out the two variables when it is locked.
+A field that is `disabled` stays a text under the mouse. `data-fields="shown"` is a row whose fields always show, for example one above the titles that changes all rows. There a `disabled` one looks as anywhere else.
 
 A table that is too wide goes into a `Scrollable` that is `sideways`, with a `min-width` if its texts would be too narrow otherwise. Then it moves sideways below its titles, and the columns with
 `data-stays` stay.

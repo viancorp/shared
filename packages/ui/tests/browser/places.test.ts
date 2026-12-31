@@ -111,6 +111,32 @@ test.describe('a page on which only the list scrolls', () => {
 		expect((await box(page.getByRole('table'))).width).toBe(width);
 	});
 
+	test('a table wider than the page moves sideways up to the edge, its last column comes into view, and the page stays', async ({page, open}) => {
+		await open('/places?page=list&rows=60&wide=1200');
+		const [title, song] = [page.getByRole('columnheader', {name: 'Song'}), page.getByRole('cell', {name: 'Song 5', exact: true})];
+		const before = (await box(song)).x;
+		expect(before).toBe((await box(scrollable(page))).x + 16);
+
+		await scrollable(page).evaluate(element => element.scrollTo(1e6, 40));
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		for (const cell of [title, song]) expect((await box(cell)).x).toBe((await box(scrollable(page))).x);
+
+		const last = await box(page.getByLabel('Note 5', {exact: true}));
+		expect(last.x + last.width).toBeLessThan(1100 - 16);
+		expect(await covered(page)).toEqual([]);
+	});
+
+	test('what lies over a row, the reason below a refused number for example, scrolls with it', async ({page, open}) => {
+		await open('/places?page=list&rows=60');
+		const row = page.getByRole('cell').nth(38);
+		await row.evaluate(cell => cell.insertAdjacentHTML('beforeend', '<div style="position: absolute">Reason</div>'));
+		const getGap = async () => (await box(page.getByText('Reason'))).y - (await box(row)).y;
+		const gap = await getGap();
+
+		await scroll(scrollable(page), 200);
+		expect(await getGap()).toBe(gap);
+	});
+
 	test('something can stand below it', async ({page, open}) => {
 		await open('/places?page=list&rows=60&below');
 		expect(await pageHides(page)).toBe(0);

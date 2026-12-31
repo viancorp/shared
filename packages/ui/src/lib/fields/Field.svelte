@@ -226,8 +226,20 @@
 		background-color: var(--ui-row-field-rest);
 	}
 
-	:global([data-fields]) .disabled {
+	/* On its own ground, not on the one that lights it up */
+	:global([data-fields]) .frame:not(.invalid):focus-within {
+		color: var(--ui-text);
+	}
+
+	:global([data-fields]:not([data-fields='shown'])) .disabled {
 		opacity: 1;
+	}
+
+	/* Fields that change many rows at once, above their titles for example */
+	:global([data-fields='shown']) {
+		--ui-row-field-rest: var(--ui-surface);
+		--ui-row-field-line: var(--ui-border);
+		--ui-row-field-arrows: flex;
 	}
 
 	/* An app's own element: a button, or `group` for several fields that are one */
@@ -248,7 +260,7 @@
 	}
 
 	:global([data-fields] [data-field='group']) .field {
-		flex: 1 1 auto;
+		flex: 1;
 		min-width: 0;
 	}
 
@@ -302,7 +314,11 @@
 		}
 
 		/* That there is a choice shows on the field that is about to be used. */
-		:global([data-fields]) .frame:is(.disabled, :not(:hover, :focus-within)) :global(.arrows) {
+		:global([data-fields]) .frame:not(.disabled, :hover, :focus-within) :global(.arrows) {
+			display: var(--ui-row-field-arrows);
+		}
+
+		:global([data-fields]) .disabled :global(.arrows) {
 			display: none;
 		}
 	}

@@ -113,7 +113,7 @@
 	}
 
 	.table :global(:where([data-stays])) {
-		left: 0;
+		left: var(--stay-left, 0px);
 	}
 
 	/* A box to tick, and the column that stays beside it */
@@ -123,7 +123,7 @@
 	}
 
 	.table :global(:where([data-stays='tick'] + [data-stays])) {
-		left: var(--ui-table-tick);
+		left: calc(var(--stay-left, 0px) + var(--ui-table-tick));
 	}
 
 	.table :global(th[data-stays]) {

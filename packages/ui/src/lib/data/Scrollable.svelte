@@ -90,7 +90,9 @@
 		--room: none;
 		--room-height: auto;
 		--stay-top: 0px;
+		--stay-left: 0px;
 		--ui-table-header-top: 0px;
+		position: relative; /* what lies over its contents scrolls with them */
 		padding-right: var(--edge-end);
 		overflow-x: hidden;
 		overflow-y: auto;
@@ -130,6 +132,7 @@
 		--edge-side: inherit;
 		--edge-bottom: inherit;
 		--edge-end: calc(var(--edge-side) - var(--ui-scrollbar-size));
+		--stay-left: calc(-1 * var(--edge-side));
 		box-sizing: border-box;
 		margin-right: calc(-1 * var(--edge-side));
 		margin-left: calc(-1 * var(--edge-side));

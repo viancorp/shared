@@ -14,7 +14,8 @@ New:
 - `Grid.Col stays`.
 - `Loader centered`.
 - `ListCard` with a `start` is a low row with a colour. `onhold` for a finger that stays on any `ListCard`.
-- `data-field` for an app's own elements in a row with `data-fields`. `--ui-row-field-rest` and `--ui-row-field-line` for fields that are lit or always show.
+- `data-field` for an app's own elements in a row with `data-fields`. `--ui-row-field-rest`, `--ui-row-field-line` and `--ui-row-field-arrows` for fields
+  that are lit, `data-fields="shown"` for those that always show.
 - `Notifications` takes a line that stays.
 - `data-stays="tick"` for a column with nothing but a box to tick.
 - `--ui-page-scrollbar`, and the distances of bars and windows as variables: see "Layout" in theme.css.
@@ -37,7 +38,11 @@ Changed:
 - A cross with a row of its own has 4 pixels more.
 - `CenterTitle` stands 30 % down a phone in place of 40.
 - A `Scrollable` keeps no room for a scrollbar on a phone, which has its own.
-- A lit field in a row with `data-fields` stays lit under the mouse, and a `DatePicker` there is as wide as its column.
+- A lit field in a row with `data-fields` stays lit under the mouse, and a `DatePicker` there is as wide as its column. While someone types in it, its text has the colour of a field again.
+- A table that is moved sideways in a `Scrollable toEdge` goes on to the edge, and so do its columns that stay.
+- `RowText isCode`: the first click chooses all of the code, also when the mouse slips meanwhile.
+- What lies over the contents of a `Scrollable`, the reason below a refused number for example, scrolls with them.
+- `Skeleton`: what an app puts over it stays above it.
 
 ## 0.4.1
 

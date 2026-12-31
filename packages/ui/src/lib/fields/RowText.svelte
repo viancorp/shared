@@ -21,6 +21,8 @@
 	import Textarea from './Textarea.svelte';
 	import TextInput from './TextInput.svelte';
 
+	type CodeField = HTMLInputElement | HTMLTextAreaElement;
+
 	let {value, onchange, oneLine = false, isCode = false, title, ...rest}: RowTextProps = $props();
 
 	/** What someone is typing, or what is being stored */
@@ -31,12 +33,19 @@
 		autocomplete: 'off',
 		'data-code': isCode || undefined,
 		onblur: finish,
-		onfocus: ({currentTarget}: {currentTarget: HTMLInputElement | HTMLTextAreaElement}) => {
-			// Only after the click has put the cursor somewhere
-			if (isCode) setTimeout(() => document.activeElement === currentTarget && currentTarget.select());
-		},
+		onfocus: ({currentTarget}: {currentTarget: CodeField}) => isCode && currentTarget.select(),
+		onmousedown: chooseCode,
 		onkeydown: (event: KeyboardEvent & {currentTarget: HTMLElement}) => endEntry(event, typed !== undefined, () => typed = undefined),
 	} as const);
+
+	/** The first click chooses all of a code, also when the mouse slips meanwhile. The next one puts the cursor somewhere. */
+	function chooseCode(event: MouseEvent & {currentTarget: CodeField}) {
+		const {currentTarget: field, button} = event;
+		if (!isCode || button !== 0 || field === document.activeElement) return;
+
+		event.preventDefault();
+		field.focus();
+	}
 
 	async function finish() {
 		const entry = typed;

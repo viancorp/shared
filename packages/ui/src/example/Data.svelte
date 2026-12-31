@@ -114,7 +114,7 @@
 		<div style="overflow-x: auto; padding: 0 6px">
 			{#each bikes as bike, index (bike.code)}
 				<div aria-label="Bike {bike.code}" data-fields role="group" style="display: grid; min-width: 600px; grid-template-columns: 1fr 200px 110px 80px; gap: 12px; align-items: center; min-height: 46px">
-					<RowText aria-label="Model of {bike.code}" onchange={model => { bike.model = model; }} value={bike.model}/>
+					<RowText aria-label="Model of {bike.code}" isCode onchange={model => { bike.model = model; }} value={bike.model}/>
 
 					<div data-field="group" style={index ? '' : '--ui-row-field-rest: var(--ui-yellow-4); color: var(--ui-dark-8)'}>
 						<DatePicker aria-label="Back" value={new Date(2026, 11, 17)}/>
@@ -127,7 +127,7 @@
 			{/each}
 		</div>
 
-		<div aria-label="All bikes" data-fields role="group" style="--ui-row-field-rest: var(--ui-surface); --ui-row-field-line: var(--ui-border); width: 200px">
+		<div aria-label="All bikes" data-fields="shown" role="group" style="width: 200px">
 			<NativeSelect aria-label="Size of all" items={['S', 'M', 'L']} value="M"/>
 		</div>
 	</Example>

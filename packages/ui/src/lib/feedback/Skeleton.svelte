@@ -30,6 +30,7 @@
 <style>
 	.skeleton {
 		position: relative;
+		isolation: isolate; /* what lies over it on the page stays there */
 		overflow: hidden;
 	}
 

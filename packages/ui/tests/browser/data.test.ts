@@ -357,12 +357,40 @@ test('a lit field stays lit under the mouse, two fields in one are one frame, an
 	const group = await box(row.locator('[data-field=group]'));
 	expect([group.x, group.x + group.width]).toEqual([first.x, second.x + second.width]);
 	expect(group.width).toBe(200 + 12);
+	expect(first.width).toBe(second.width); // whatever a field asks for by itself
 
 	// An app's own button is in line with them.
 	const paid = await box(row.getByRole('button', {name: 'Paid'}));
 	expect(paid.height).toBe(32);
 
-	expect(await look(rows.getByLabel('Size of all'))).toEqual(['rgb(37, 38, 43)', 'rgb(55, 58, 64)']);
+	const all = rows.getByLabel('Size of all');
+	expect(await look(all)).toEqual(['rgb(37, 38, 43)', 'rgb(55, 58, 64)']);
+	// That there is a choice shows where the fields always do, in the others only under the mouse.
+	await expect(all.locator('..').locator('.arrows')).toBeVisible();
+	await expect(rows.getByLabel('Size of 103').locator('..').locator('.arrows')).toBeHidden();
+
+	// Its text is read on the ground of a field, not on what lit it up.
+	await hour.focus();
+	expect(await hour.locator('..').evaluate(frame => getComputedStyle(frame).color)).toBe('rgb(193, 194, 197)');
+});
+
+test('the first click on a code chooses all of it, also when the mouse slips, the second one puts the cursor somewhere', async ({page, open}) => {
+	await open('/');
+	const code = page.getByLabel('Model of 103');
+	const chosen = () => code.evaluate((field: HTMLTextAreaElement) => field.value.slice(field.selectionStart, field.selectionEnd));
+
+	await code.scrollIntoViewIfNeeded();
+	const {x, y} = (await code.boundingBox())!;
+	await page.mouse.move(x + 10, y + 16);
+	await page.mouse.down();
+	await page.mouse.move(x + 25, y + 16, {steps: 3});
+	await page.mouse.up();
+	expect(await chosen()).toBe('Como');
+
+	await page.waitForTimeout(500); // no double click
+	await page.mouse.click(x + 10, y + 16);
+	expect(await chosen()).toBe('');
+	await expect(code).toBeFocused();
 });
 
 test('RowText keeps what was typed until it is stored, and gives back what was there', async ({page, open}) => {

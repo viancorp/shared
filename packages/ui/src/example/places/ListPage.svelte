@@ -13,8 +13,8 @@
 
 {#if 'alert' in params}<Alert mb="md">The printer is off</Alert>{/if}
 
-<Scrollable fills toEdge={!('below' in params)}>
-	<SongTable rows={Number(params.rows ?? 60)}/>
+<Scrollable fills sideways toEdge={!('below' in params)}>
+	<SongTable minWidth={Number(params.wide ?? 0)} rows={Number(params.rows ?? 60)}/>
 </Scrollable>
 
 {#if 'below' in params}<Button mt="md">Next page</Button>{/if}

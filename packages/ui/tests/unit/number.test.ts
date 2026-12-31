@@ -12,8 +12,14 @@ describe('parseNumber', () => {
 		expect(parseNumber('0')).toBe(0);
 	});
 
+	it('knows points between thousands by the comma after them', () => {
+		expect(parseNumber('1.234,50')).toBe(1234.5);
+		expect(parseNumber('-1.234.567,8')).toBe(-1234567.8);
+		expect(parseNumber('1.234')).toBe(1.234);
+	});
+
 	it('does not make a number of anything else', () => {
-		const others = ['', ' ', '-', ',', 'abc', '12x', '1 200', '1,2,3', '1.234,50', '1e3', '0x10', 'Infinity', '--5'];
+		const others = ['', ' ', '-', ',', 'abc', '12x', '1 200', '1,2,3', '1.23,50', '1234.567,50', '1.234.56', '1,234.50', '1e3', '0x10', 'Infinity', '--5'];
 
 		for (const text of others) expect(parseNumber(text), text).toBeUndefined();
 	});

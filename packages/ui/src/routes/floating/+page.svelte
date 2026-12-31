@@ -33,6 +33,12 @@
 	</form>
 	<output aria-label="Code is">{code}</output>
 	<Autocomplete items={models} label="Model" onfocus={askModels} onselect={value => note(`model ${value}`)}/>
+	<Autocomplete
+		items={['Bent 100', 'Redster', 'Bent']}
+		label="Takes the first"
+		onselect={(value, event) => note(`${event.type} ${value}`)}
+		takesFirst
+	/>
 	<TextInput label="After"/>
 
 	<Menu>

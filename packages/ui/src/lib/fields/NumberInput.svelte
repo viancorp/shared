@@ -13,8 +13,8 @@
 		/** May be left empty: that is `null`. Otherwise an emptied field gets its number back. */
 		nullable?: Nullable;
 		step?: number;
-		/** Small arrows inside the field, or a button on each side */
-		buttons?: 'arrows' | 'sides';
+		/** Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. */
+		buttons?: 'arrows' | 'sides' | 'none';
 		/** How decimals are written. The language of the page if not given. */
 		locale?: string;
 	}
@@ -49,6 +49,8 @@
 	const locked = $derived(Boolean(props.disabled || props.readonly));
 	const hasArrows = $derived(buttons === 'arrows' && !locked);
 	const limits = $derived({min, max, precision});
+	/** Is new only when the number is: a store in an app without runes gives the same one again with every change of its other fields. */
+	const given = $derived(value);
 	const shown = $derived(value == null ? '' : formatNumber(value, locale, precision));
 
 	const iconSizes: Record<Size, Size> = {xs: 'md', sm: 'lg', md: 'xl', lg: 'xl', xl: 'xl'};
@@ -58,7 +60,7 @@
 
 	// A number from outside takes the place of a refused one. One that can't be corrected any more is forgotten.
 	$effect(() => {
-		void [value, locked];
+		void [given, locked];
 		untrack(() => fault && forget());
 	});
 
@@ -97,7 +99,7 @@
 	function keydown(event: KeyboardEvent) {
 		if (event.key === 'Enter') finish();
 
-		if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+		if (buttons === 'none' || event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
 
 		event.preventDefault();
 		if (!event.repeat && !locked) stepBy(event.key === 'ArrowUp' ? 1 : -1);

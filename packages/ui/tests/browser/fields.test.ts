@@ -26,6 +26,18 @@ test.describe('NumberInput', () => {
 		expect(await takeLog(page)).toEqual(['discount 20']);
 	});
 
+	test('keeps what it refused when something else changes', async ({page}) => {
+		const field = page.getByLabel('Of a store');
+
+		await field.fill('a lot');
+		await field.blur();
+		await page.getByRole('button', {name: 'Discount 50'}).click();
+		await expect(page.getByLabel('Discount', {exact: true})).toHaveValue('50');
+
+		await expect(field).toHaveValue('a lot');
+		await expect(field).toHaveAttribute('aria-invalid', 'true');
+	});
+
 	test('says nothing if the number is as before', async ({page}) => {
 		const discount = page.getByLabel('Discount');
 
@@ -170,6 +182,15 @@ test.describe('NumberInput', () => {
 
 		for (let i = 0; i < 6; i++) await more.click();
 		await expect(field).toHaveValue('4');
+	});
+
+	test('without buttons the arrow keys do not step', async ({page, open}) => {
+		await open('/');
+
+		const field = page.getByLabel('Without buttons', {exact: true});
+		await expect(page.locator('.frame', {has: field}).locator('button')).toHaveCount(0);
+		await field.press('ArrowUp');
+		await expect(field).toHaveValue('5');
 	});
 });
 

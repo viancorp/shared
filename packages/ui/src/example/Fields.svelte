@@ -3,6 +3,7 @@
 		Autocomplete, Checkbox, ChipGroup, Code, Grid, Group, NativeSelect, NumberInput, PasswordInput, RadioGroup, SegmentedControl, SimpleGrid, Stack, Switch,
 		Textarea, TextInput,
 	} from '../lib/index.js';
+	import Icon from '../lib/icons/Icon.svelte';
 	import Example from './Example.svelte';
 	import Section from './Section.svelte';
 
@@ -72,6 +73,7 @@ of text"/>
 			<Autocomplete error={!recordLabel} items={labels} label="xs, with an error while the other is empty" size="xs"/>
 			<Autocomplete disabled items={labels} label="Disabled" value="Verve"/>
 			<Autocomplete items={labels} label="Read only" readonly value="Verve"/>
+			<Autocomplete items={labels} label="Enter takes the first" takesFirst/>
 		</SimpleGrid>
 	</Example>
 
@@ -89,6 +91,12 @@ of text"/>
 			</Grid.Col>
 			<Grid.Col span={6}><NumberInput bind:value={pieces} buttons="sides" max={4} min={0} size="xs"/></Grid.Col>
 			<Grid.Col span={6}><NumberInput bind:value={pieces} buttons="sides" max={4} min={0} size="md"/></Grid.Col>
+			<Grid.Col span={6}><NumberInput buttons="none" label="Without buttons" value={5}/></Grid.Col>
+			<Grid.Col span={6}>
+				<NumberInput buttons="none" label="Without buttons, with a sign" value={5}>
+					{#snippet rightSection()}%{/snippet}
+				</NumberInput>
+			</Grid.Col>
 		</Grid>
 		<Code>{amount} and {pieces}</Code>
 	</Example>
@@ -104,6 +112,9 @@ of text"/>
 			<Stack spacing="xs">
 				<Checkbox checked color="yellow" label="Yellow"/>
 				<Checkbox indeterminate label="Some of them"/>
+				<Checkbox checked color="violet" label="With an icon of its own">
+					{#snippet mark()}<Icon name="plus" size={16}/>{/snippet}
+				</Checkbox>
 				<Checkbox disabled label="Disabled"/>
 				<Checkbox checked disabled label="Disabled, on"/>
 				<Checkbox aria-label="Without label" checked/>

@@ -2,6 +2,17 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.2.3
+
+Fixed: a `NumberInput` in an app without runes forgot what it had refused as soon as another field of the same store changed.
+
+New:
+
+- 1.234,50 is read as 1234,50, in `NumberInput`, `EditableText` and prompts.
+- `Autocomplete takesFirst`: Enter takes the first suggestion. `onselect` gets the event too.
+- `NumberInput buttons="none"`.
+- `Checkbox` with a `mark` of its own.
+
 ## 0.2.2
 
 Fixed: the lower part of letters such as g and p was cut off in fields on Windows.

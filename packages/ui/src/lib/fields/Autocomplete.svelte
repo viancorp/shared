@@ -1,6 +1,6 @@
 <!--
 	A text with suggestions below it. Any other text is as good. Enter takes the suggestion that the arrows chose, or the one that was typed in
-	full, never another one that only begins like it: a scanner ends with Enter too.
+	full, never another one that only begins like it: a scanner ends with Enter too. With `takesFirst` the first one is chosen from the start.
 -->
 <script lang="ts" module>
 	import type {TextInputProps} from './TextInput.svelte';
@@ -10,8 +10,10 @@
 		value?: string | null;
 		/** All there is to suggest. The field finds what fits the text. They may come, or change, while someone types. */
 		items: readonly string[];
-		/** Only when one of `items` was chosen, not with every text */
-		onselect?: (value: string) => void;
+		/** Enter takes the first suggestion, without the arrow down. The suggestions keep the order of `items`: whoever types learns which one is first. */
+		takesFirst?: boolean;
+		/** Only when one of `items` was chosen, not with every text. The event tells a click from Enter. */
+		onselect?: (value: string, event: MouseEvent | KeyboardEvent) => void;
 	}
 </script>
 
@@ -24,7 +26,7 @@
 	import Field from './Field.svelte';
 	import {findTyped, suggest} from './suggest.js';
 
-	let {value = $bindable(), items, onselect, onfocus, onblur, onclick, oninput, onkeydown, ...props}: AutocompleteProps = $props();
+	let {value = $bindable(), items, takesFirst = false, onselect, onfocus, onblur, onclick, oninput, onkeydown, ...props}: AutocompleteProps = $props();
 
 	const listID = $props.id();
 
@@ -32,18 +34,19 @@
 
 	/** The user is here and has not chosen yet. */
 	let isAsking = $state(false);
-	/** The one the arrows chose. The text itself is none of them. */
-	let active = $state<string>();
+	/** The one the arrows chose, or `null` for the text itself, which is none of them. `undefined` until an arrow is pressed. */
+	let active = $state<string | null>();
 	/** Someone wrote what is in the field, since it was entered. */
 	let isTyped = false;
 
 	const {field, rest} = $derived(splitField(props));
 
 	const locked = $derived(Boolean(props.disabled || props.readonly));
-	const suggestions = $derived(suggest(items, value ?? ''));
+	const suggestions = $derived(suggest(items, value ?? '', takesFirst));
 	const isOnlyItself = $derived(suggestions.length === 1 && suggestions[0] === value);
 	const isOpen = $derived(isAsking && !locked && suggestions.length > 0 && !isOnlyItself);
-	const activeIndex = $derived(isOpen && active !== undefined ? suggestions.indexOf(active) : -1);
+	const chosen = $derived(active === undefined && takesFirst ? suggestions[0] : active);
+	const activeIndex = $derived(isOpen && chosen != null ? suggestions.indexOf(chosen) : -1);
 
 	function ask() {
 		isAsking = true;
@@ -55,10 +58,10 @@
 		isTyped = false;
 	}
 
-	function choose(item: string) {
+	function choose(item: string, event: MouseEvent | KeyboardEvent) {
 		value = item;
 		stop();
-		onselect?.(item);
+		onselect?.(item, event);
 	}
 
 	function clear() {
@@ -72,16 +75,16 @@
 		if (!isOpen) return ask();
 
 		const places = suggestions.length + 1;
-		active = suggestions[(activeIndex + 1 + direction + places) % places - 1];
+		active = suggestions[(activeIndex + 1 + direction + places) % places - 1] ?? null;
 	}
 
 	function enter(event: KeyboardEvent) {
-		const chosen = suggestions[activeIndex] ?? (isTyped ? findTyped(items, value ?? '') : undefined);
+		const taken = suggestions[activeIndex] ?? (isTyped ? findTyped(items, value ?? '') : undefined);
 
 		// It answers the list, not the form around it.
 		if (activeIndex >= 0) event.preventDefault();
-		if (chosen === undefined) return stop();
-		choose(chosen);
+		if (taken === undefined) return stop();
+		choose(taken, event);
 	}
 
 	function keydown(event: KeyboardEvent) {
@@ -158,7 +161,7 @@
 						id="{listID}-{index}"
 						aria-selected={index === activeIndex}
 						class="option"
-						onclick={() => choose(item)}
+						onclick={event => choose(item, event)}
 						role="option"
 						tabindex="-1"
 						{@attach index === activeIndex && reveal}

@@ -1,5 +1,6 @@
 <!-- Sizes and colours from svelteui, MIT, Copyright (c) 2022 Kamell. See THIRD-PARTY.md. -->
 <script lang="ts" module>
+	import type {Snippet} from 'svelte';
 	import type {HTMLInputAttributes} from 'svelte/elements';
 	import type {Color, Size, SpacingProps} from '../style.js';
 
@@ -10,6 +11,8 @@
 		/** Neither on nor off: some of the things it stands for are */
 		indeterminate?: boolean;
 		label?: string;
+		/** An icon in place of the tick */
+		mark?: Snippet;
 		size?: Size;
 		color?: Color;
 	}
@@ -21,7 +24,7 @@
 	import {styles, takeSpacing, tone} from '../style.js';
 
 	let {
-		checked = $bindable(), indeterminate = false, label, size = 'md', color = 'accent',
+		checked = $bindable(), indeterminate = false, label, mark, size = 'md', color = 'accent',
 		onchange, class: className, style, ...props
 	}: CheckboxProps = $props();
 
@@ -55,6 +58,8 @@
 		<span class="mark">
 			{#if indeterminate}
 				<span class="dash"></span>
+			{:else if mark}
+				{@render mark()}
 			{:else}
 				<CheckMark width={marks[size]}/>
 			{/if}

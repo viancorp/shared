@@ -10,6 +10,10 @@ describe('suggest', () => {
 		expect(suggest(makers, 'x')).toEqual([]);
 	});
 
+	it('keeps the order of the items if asked', () => {
+		expect(suggest(makers, 's', true)).toEqual(['Rossignol', 'Salomon', 'Black Crows', 'La Sportiva']);
+	});
+
 	it('has the first ten while nothing is typed, nothing empty and nothing twice', () => {
 		expect(suggest(['', 'a', 'a', 'b'], '')).toEqual(['a', 'b']);
 		expect(suggest(Array.from({length: 30}, (_, index) => String(index)), '')).toHaveLength(10);

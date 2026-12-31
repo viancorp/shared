@@ -60,7 +60,7 @@ written, follow the language of the page (`<html lang="it">`).
 | | |
 |---|---|
 | A text, once the user has finished | `TextInput`, `PasswordInput`, `Textarea` |
-| `true` or `false` | `Checkbox`, `Switch` |
+| `true` or `false` | `Checkbox` (`mark` for an icon in place of the tick), `Switch` |
 | The value of one of the `items`, a text or a number | `NativeSelect`, `RadioGroup`, `SegmentedControl`; `ChipGroup` all chosen ones |
 | A number | `NumberInput` (`null` when emptied, with `nullable`), `PageSelector` (the first page is 0) |
 | A `Date` | `Calendar`, `DatePicker` (`null` when emptied, with `nullable`) |
@@ -73,7 +73,8 @@ All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`). All
 **Refusing a change**: with `value={x} onchange={...}` a field shows the user's choice until `x` changes. If the app may say no, bind to a function. Then the field always shows `x`:
 `<NativeSelect bind:value={() => status, askFirst} .../>`.
 
-`NumberInput` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before. Point and comma both begin the decimals. An emptied
+`NumberInput` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before. Point and comma both begin the decimals,
+and 1.234,50 is 1234,50. An emptied
 field gets its number back, unless it is `nullable`.
 
 **A number is never made to fit.** An entry outside `min` and `max`, with more decimals than `precision` (none, if not given), or that is no number stays in the field, with the
@@ -86,6 +87,7 @@ Phones show the keyboard with numbers, with a point where there is a `precision`
 
 `Autocomplete` is a text field with suggestions. Any other text is as good, and `bind:value` has every letter. `onselect` speaks only when one of the `items` was chosen: with
 the mouse, with the arrows and Enter, or with Enter after typing all of it, as a scanner does. Enter never takes a suggestion that only looks like the text.
+With `takesFirst` it does: the first one is marked from the start, and the suggestions keep the order of `items`. `onselect` also gets the event, which tells a click from Enter.
 The field looks for what fits the text by itself, and shows ten at most. `items` may come later, or change while someone types.
 
 ```svelte
@@ -321,7 +323,7 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 | `Progress label tween size={25}` | `Progress label` |
 | `use:io` and its `change` event | `{@attach inView(seen => ...)}` |
 | `EditableText` on double click (the apps' own) | `on="dblclick"` |
-| `Autocomplete data`, `on:change` (the apps' own) | `items`, `onselect`. Enter takes the first suggestion only after the arrow down |
+| `Autocomplete data`, `on:change` (the apps' own) | `items`, `onselect`. `takesFirst` for Enter as it was |
 | `Notification withCloseButton` | `onclose` |
 | `Skeleton width={50}` (percent) | `width="50%"` |
 | `Space w h` | `width height` |

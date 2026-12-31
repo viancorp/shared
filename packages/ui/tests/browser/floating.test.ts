@@ -206,6 +206,34 @@ test.describe('Autocomplete', () => {
 		expect(await takeLog(page)).toEqual(['chosen AT-1', 'sent', 'sent']);
 	});
 
+	test('takes the first suggestion with Enter if the app wants it so', async ({page}) => {
+		const field = page.getByRole('combobox', {name: 'Takes the first'});
+		const chosen = page.locator('[aria-selected=true]');
+
+		await field.focus();
+		await expect(chosen).toHaveText('Bent 100');
+		await page.keyboard.type('r');
+		await expect(chosen).toHaveText('Redster');
+		await page.keyboard.press('Enter');
+		await expect(field).toHaveValue('Redster');
+
+		await field.fill('bent');
+		await expect(options(page)).toHaveText(['Bent 100', 'Bent']);
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Enter');
+		await expect(field).toHaveValue('Bent');
+
+		await field.fill('bent');
+		await page.keyboard.press('ArrowUp');
+		await expect(chosen).toHaveCount(0);
+		await page.keyboard.press('Tab');
+		await expect(field).toHaveValue('bent');
+
+		await field.fill('b');
+		await options(page).last().click();
+		expect(await takeLog(page)).toEqual(['keydown Redster', 'keydown Bent', 'click Bent']);
+	});
+
 	test('Enter in a field that nobody touched chooses nothing', async ({page}) => {
 		const code = page.getByRole('combobox', {name: 'Code'});
 		await code.fill('AT-1');

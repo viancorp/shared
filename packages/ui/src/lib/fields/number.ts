@@ -12,9 +12,13 @@ export interface NumberLimits {
 /** Enough for any price or measure. What comes after them is an error of the computer's own, as in 0.1 + 0.2. */
 const ALL_DECIMALS = 10;
 
+/** 1.234,50: only the comma after them says that the points mark thousands. "1.234" alone may be either. */
+const WITH_THOUSANDS = /^[+-]?\d{1,3}(\.\d{3})+,\d*$/;
+
 /** Reads a typed number: digits, maybe a sign, and a point or a comma before the decimals. `undefined` if it is anything else. */
 export function parseNumber(text: string): number | undefined {
-	const plain = text.trim().replace(',', '.');
+	const trimmed = text.trim();
+	const plain = (WITH_THOUSANDS.test(trimmed) ? trimmed.replaceAll('.', '') : trimmed).replace(',', '.');
 
 	return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : undefined;
 }

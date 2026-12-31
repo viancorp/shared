@@ -75,6 +75,8 @@
 	<NumberInput label="Rate" onchange={value => note(`rate ${value}`)} precision={2} step={.1} value={.2}/>
 	<NumberInput label="Offset" max={10} min={-10} value={0}/>
 	<Button onclick={() => discount = 50}>Discount 50</Button>
+	<!-- As a store in an app without runes: read again, the same number, with every change of something else. -->
+	<NumberInput bind:value={() => discount * 0 + 5, note} label="Of a store"/>
 	<NumberInput label="Read only" onchange={note} readonly value={5}/>
 	<output aria-label="Year is">{year}</output>
 

@@ -4,6 +4,8 @@ While it is 0.x, a new minor version may change names, props or variables. It sa
 
 ## 0.3.1
 
+Fixed: a `Calendar` with a `range` that the app changed went on showing the day clicked last as chosen.
+
 Changed: a `Table` has the font of everything else, so texts and fields in a row match. `--ui-font-table` is gone.
 
 Changed: while `pickPeriod` waits for the last day, an earlier day can be chosen. It becomes the new first day.

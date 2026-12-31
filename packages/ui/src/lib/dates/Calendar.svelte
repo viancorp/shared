@@ -74,7 +74,8 @@
 	const hasNext = $derived(isAllowed(nextFirstDay));
 
 	const [from, to] = $derived(range.map(date => date ? number(date) : null));
-	const selected = $derived(value ? number(value) : null);
+	/** A period has its own first and last day, not also the one clicked last. */
+	const selected = $derived(value && !range[0] ? number(value) : null);
 
 	const texts = $derived(getTexts());
 	const arrows = $derived({

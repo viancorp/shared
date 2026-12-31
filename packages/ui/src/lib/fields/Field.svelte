@@ -210,6 +210,7 @@
 
 	:global([data-fields]) .field {
 		--height: var(--ui-row-field-height);
+		--date-width: auto; /* a day is as wide as its column */
 	}
 
 	:global([data-fields]) .frame {
@@ -221,12 +222,39 @@
 	}
 
 	:global([data-fields]) .frame:not(.invalid, :focus-within) {
-		border-color: transparent;
-		background-color: transparent;
+		border-color: var(--ui-row-field-line);
+		background-color: var(--ui-row-field-rest);
 	}
 
 	:global([data-fields]) .disabled {
 		opacity: 1;
+	}
+
+	/* An app's own element: a button, or `group` for several fields that are one */
+	:global([data-fields] [data-field]) {
+		box-sizing: border-box;
+		margin: 0 calc(-1px - var(--ui-row-field-space));
+		border-radius: 6px;
+	}
+
+	:global([data-fields] [data-field='']) {
+		min-height: var(--ui-row-field-height);
+		padding: 0 calc(1px + var(--ui-row-field-space));
+	}
+
+	:global([data-fields] [data-field='group']) {
+		display: flex;
+		overflow: hidden;
+	}
+
+	:global([data-fields] [data-field='group']) .field {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	:global([data-fields] [data-field='group']) .frame {
+		margin: 0;
+		border-radius: 0;
 	}
 
 	:global([data-fields]) .invalid {
@@ -264,8 +292,9 @@
 	}
 
 	@media (hover: hover) {
+		/* An image, over the ground that a cell is lit up with */
 		:global([data-fields]:hover) .frame:not(.disabled, .invalid, :focus-within) {
-			background-color: var(--ui-row-field);
+			background-image: linear-gradient(var(--ui-row-field), var(--ui-row-field));
 		}
 
 		:global([data-fields]) .frame:not(.disabled, .invalid, :focus-within):hover {
@@ -280,7 +309,7 @@
 
 	@media (hover: none) {
 		:global([data-fields]) .frame:not(.disabled, .invalid, :focus-within) {
-			background-color: var(--ui-row-field);
+			background-image: linear-gradient(var(--ui-row-field), var(--ui-row-field));
 		}
 	}
 </style>

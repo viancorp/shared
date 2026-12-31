@@ -287,9 +287,9 @@ test('fields in a row are texts until they are used, and no row gets higher', as
 	const row = table.locator('tbody tr').first();
 	const model = row.getByLabel('Model'), price = row.getByLabel('Price');
 	const getFrame = (field: Locator) => field.evaluate(element => {
-		const {backgroundColor, borderColor} = getComputedStyle(element.parentElement!);
+		const {backgroundImage, borderColor} = getComputedStyle(element.parentElement!);
 
-		return [backgroundColor, borderColor].map(color => color !== 'rgba(0, 0, 0, 0)');
+		return [backgroundImage !== 'none', borderColor !== 'rgba(0, 0, 0, 0)'];
 	});
 	const getHeights = () => table.locator('tbody tr').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
 
@@ -333,6 +333,36 @@ test('fields in a row are texts until they are used, and no row gets higher', as
 	await page.keyboard.press('Delete');
 	await page.keyboard.press('Enter');
 	await expect(price).toHaveValue('');
+});
+
+test('a lit field stays lit under the mouse, two fields in one are one frame, and fields that always show do', async ({page, open}) => {
+	await open('/');
+	const rows = page.getByRole('group', {name: /^A row that is no table/});
+	const row = rows.getByRole('group', {name: 'Bike 101'});
+	const look = (field: Locator) => field.locator('..').evaluate(frame => { const {backgroundColor, borderColor} = getComputedStyle(frame); return [backgroundColor, borderColor]; });
+	const LIT = 'rgb(255, 212, 59)', NONE = 'rgba(0, 0, 0, 0)';
+	const [day, hour, size] = [row.getByLabel('Back'), row.getByLabel('Hour'), row.getByLabel('Size of 101')];
+
+	expect(await look(day)).toEqual([LIT, NONE]);
+	expect(await look(hour)).toEqual([LIT, NONE]);
+	expect(await look(size)).toEqual([NONE, NONE]);
+	await size.hover();
+	await expect.poll(() => size.locator('..').evaluate(frame => getComputedStyle(frame).backgroundImage)).not.toBe('none');
+	expect((await look(day))[0]).toBe(LIT);
+
+	// One frame of both: without a gap, as far over the line of the texts as that of a single field
+	const box = async (target: Locator) => (await target.boundingBox())!;
+	const [first, second] = [await box(day.locator('..')), await box(hour.locator('..'))];
+	expect(first.x + first.width).toBeCloseTo(second.x, 0);
+	const group = await box(row.locator('[data-field=group]'));
+	expect([group.x, group.x + group.width]).toEqual([first.x, second.x + second.width]);
+	expect(group.width).toBe(200 + 12);
+
+	// An app's own button is in line with them.
+	const paid = await box(row.getByRole('button', {name: 'Paid'}));
+	expect(paid.height).toBe(32);
+
+	expect(await look(rows.getByLabel('Size of all'))).toEqual(['rgb(37, 38, 43)', 'rgb(55, 58, 64)']);
 });
 
 test('RowText keeps what was typed until it is stored, and gives back what was there', async ({page, open}) => {
@@ -387,6 +417,7 @@ test('a table wider than its place moves sideways, and its first columns stay in
 	await box.scrollIntoViewIfNeeded();
 	await box.evaluate(element => element.scrollTo(200, 60));
 	expect(await Promise.all([title, code, model].map(getLeft))).toEqual([before[0], before[1], before[2] - 200]);
+	expect(before[0] - await getLeft(box)).toBe(40);
 
 	// The titles stay as well, and nothing is seen through the columns that stay.
 	const [top, boxTop] = await Promise.all([title, box].map(element => element.evaluate(e => e.getBoundingClientRect().top)));

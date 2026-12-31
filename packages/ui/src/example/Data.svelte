@@ -1,6 +1,6 @@
 <script lang="ts">
 	import {
-		Accordion, ActionIcon, Checkbox, Code, EditableText, Group, Image, NativeSelect, NumberInput, OrderedList, PageSelector, RowOrder, RowPlace,
+		Accordion, ActionIcon, Checkbox, Code, DatePicker, EditableText, Group, Image, NativeSelect, NumberInput, OrderedList, PageSelector, RowOrder, RowPlace,
 		RowText, Scrollable, SkeletonRows, Switch, Table, Text, Timeline, Title,
 	} from '../lib/index.js';
 	import Example from './Example.svelte';
@@ -110,16 +110,38 @@
 		</div>
 	</Example>
 
+	<Example name="A row that is no table, with fields, some of them lit">
+		<div style="overflow-x: auto; padding: 0 6px">
+			{#each bikes as bike, index (bike.code)}
+				<div aria-label="Bike {bike.code}" data-fields role="group" style="display: grid; min-width: 600px; grid-template-columns: 1fr 200px 110px 80px; gap: 12px; align-items: center; min-height: 46px">
+					<RowText aria-label="Model of {bike.code}" onchange={model => { bike.model = model; }} value={bike.model}/>
+
+					<div data-field="group" style={index ? '' : '--ui-row-field-rest: var(--ui-yellow-4); color: var(--ui-dark-8)'}>
+						<DatePicker aria-label="Back" value={new Date(2026, 11, 17)}/>
+						<NativeSelect aria-label="Hour" items={['10:00', '18:30']} value="18:30"/>
+					</div>
+
+					<NativeSelect aria-label="Size of {bike.code}" bind:value={bike.size} items={['S', 'M', 'L']}/>
+					<button data-field style="border: 0; background: var(--ui-green-tint); color: inherit; font: inherit; text-align: left">Paid</button>
+				</div>
+			{/each}
+		</div>
+
+		<div aria-label="All bikes" data-fields role="group" style="--ui-row-field-rest: var(--ui-surface); --ui-row-field-line: var(--ui-border); width: 200px">
+			<NativeSelect aria-label="Size of all" items={['S', 'M', 'L']} value="M"/>
+		</div>
+	</Example>
+
 	<Example name="Table: wider than its place">
 		<Scrollable height={170} sideways style="max-width: 420px">
 			<Table style="min-width: 760px">
 				<thead>
-					<tr><th data-stays style="width: 24px"><Checkbox aria-label="All"/></th><th data-stays style="left: 40px">Code</th>{#each ['Brand', 'Model', 'Size', 'Season', 'Color', 'Count'] as title (title)}<th>{title}</th>{/each}</tr>
+					<tr><th data-stays="tick"><Checkbox aria-label="All"/></th><th data-stays>Code</th>{#each ['Brand', 'Model', 'Size', 'Season', 'Color', 'Count'] as title (title)}<th>{title}</th>{/each}</tr>
 				</thead>
 				<tbody>
 					{#each ['A-1001', 'A-1002', 'A-1003', 'A-1004', 'A-1005', 'A-1006'] as code, index (code)}
 						<tr style:background-color={index === 1 ? 'rgb(255 0 0 / .2)' : undefined}>
-							<td data-stays><Checkbox aria-label={code}/></td><td data-stays style="left: 40px">{code}</td>
+							<td data-stays="tick"><Checkbox aria-label={code}/></td><td data-stays>{code}</td>
 							{#each ['Northwind', 'Shell jacket', 'M', 'W26', 'Midnight blue', index] as text, column (column)}<td>{text}</td>{/each}
 						</tr>
 					{/each}

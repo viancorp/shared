@@ -45,7 +45,7 @@
 
 	.table :global(th) {
 		position: var(--ui-table-header);
-		z-index: 100;
+		z-index: var(--ui-z-titles);
 		top: var(--ui-table-header-top);
 		background-color: var(--ui-surface);
 		line-height: 18px;
@@ -116,8 +116,18 @@
 		left: 0;
 	}
 
+	/* A box to tick, and the column that stays beside it */
+	.table :global([data-stays='tick']) {
+		box-sizing: border-box;
+		width: var(--ui-table-tick);
+	}
+
+	.table :global(:where([data-stays='tick'] + [data-stays])) {
+		left: var(--ui-table-tick);
+	}
+
 	.table :global(th[data-stays]) {
-		z-index: 101;
+		z-index: calc(var(--ui-z-titles) + 1);
 	}
 
 	.table :global(td[data-stays]) {
@@ -140,7 +150,7 @@
 
 	.table :global(td[data-stays]::before) {
 		z-index: -2;
-		background: var(--ui-table-background, var(--ui-background));
+		background: var(--ui-ground, var(--ui-background));
 		box-shadow: none;
 	}
 

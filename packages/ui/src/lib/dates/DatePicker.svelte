@@ -35,7 +35,7 @@
 		disabled, style, ...props
 	}: DatePickerProps<Nullable> = $props();
 
-	const {field, rest} = $derived(splitField({...props, disabled, style: styles('width:5.5em', style)}));
+	const {field, rest} = $derived(splitField({...props, disabled, style: styles('width:var(--date-width, 5.5em)', style)}));
 
 	const shortDate = $derived(new Intl.DateTimeFormat(locale, {day: '2-digit', month: '2-digit', year: '2-digit'}));
 	const text = $derived(value ? (format ?? shortDate.format)(value) : '');

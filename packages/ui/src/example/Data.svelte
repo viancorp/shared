@@ -88,24 +88,26 @@
 	</Example>
 
 	<Example name="Table: fields in its rows">
-		<Table style="table-layout: fixed; max-width: 700px">
-			<colgroup><col style="width: 70px"/><col/><col style="width: 80px"/><col style="width: 110px"/><col style="width: 160px"/><col style="width: 44px"/></colgroup>
-			<thead><tr><th>Code</th><th>Model</th><th>Size</th><th data-number>Price</th><th>Note</th><th></th></tr></thead>
-			<tbody>
-				{#each bikes as bike (bike.code)}
-					<tr data-fields>
-						<td><RowText aria-label="Code" disabled onchange={() => undefined} value={bike.code}/></td>
-						<td><RowText aria-label="Model" onchange={model => saveModel(bike, model)} value={bike.model}/></td>
-						<td><NativeSelect aria-label="Size" bind:value={bike.size} items={['S', 'M', 'L']}/></td>
-						<td data-number>
-							<NumberInput aria-label="Price" bind:value={bike.price} buttons="none" format={euros.format} min={0} nullable placeholder="None" precision={2}/>
-						</td>
-						<td><RowText aria-label="Note" onchange={note => { bike.note = note; }} oneLine value={bike.note}/></td>
-						<td><ActionIcon label="Open"><PlusIcon/></ActionIcon></td>
-					</tr>
-				{/each}
-			</tbody>
-		</Table>
+		<div style="overflow-x: auto">
+			<Table style="table-layout: fixed; width: 700px">
+				<colgroup><col style="width: 70px"/><col/><col style="width: 80px"/><col style="width: 110px"/><col style="width: 160px"/><col style="width: 44px"/></colgroup>
+				<thead><tr><th>Code</th><th>Model</th><th>Size</th><th data-number>Price</th><th>Note</th><th></th></tr></thead>
+				<tbody>
+					{#each bikes as bike (bike.code)}
+						<tr data-fields>
+							<td><RowText aria-label="Code" disabled onchange={() => undefined} value={bike.code}/></td>
+							<td><RowText aria-label="Model" onchange={model => saveModel(bike, model)} value={bike.model}/></td>
+							<td><NativeSelect aria-label="Size" bind:value={bike.size} items={['S', 'M', 'L']}/></td>
+							<td data-number>
+								<NumberInput aria-label="Price" bind:value={bike.price} buttons="none" format={euros.format} min={0} nullable placeholder="None" precision={2}/>
+							</td>
+							<td><RowText aria-label="Note" onchange={note => { bike.note = note; }} oneLine value={bike.note}/></td>
+							<td><ActionIcon label="Open"><PlusIcon/></ActionIcon></td>
+						</tr>
+					{/each}
+				</tbody>
+			</Table>
+		</div>
 	</Example>
 
 	<Example name="Table: loading">

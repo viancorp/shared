@@ -119,3 +119,18 @@ test('a row of a BarList is chosen once, by mouse and by keyboard', async ({page
 	await list.getByRole('button', {name: '2025'}).press('Enter');
 	await expect(row('2025')).not.toHaveClass(/muted/);
 });
+
+test('a line goes through all points, and the box has its number', async ({page, open}) => {
+	await open('/');
+	const stock = page.getByRole('slider', {name: 'Stock'});
+	const line = stock.locator('path.line');
+
+	await expect(line).toHaveCount(1);
+	const {width} = (await stock.boundingBox())!;
+	expect((await line.boundingBox())!.width).toBeGreaterThan(width * .85);
+
+	await stock.focus();
+	await page.keyboard.press('Home');
+	await expect(stock.locator('circle')).toHaveCount(1);
+	await expect(stock.locator('.box')).toContainText('Stock');
+});

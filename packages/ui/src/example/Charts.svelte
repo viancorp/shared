@@ -67,7 +67,7 @@
 			height={160}
 			label="Stock"
 			points={season.map(day => ({label: day.toLocaleDateString('en', {day: 'numeric', month: 'long'})}))}
-			series={[{name: 'Stock', values: stock, kind: 'area'}]}
+			series={[{name: 'Stock', values: stock, kind: 'line'}]}
 		/>
 	</Example>
 

@@ -2,6 +2,10 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.2.4
+
+New: a series of a `ColumnChart` can be a line, `kind: 'line'`.
+
 ## 0.2.3
 
 Fixed: a `NumberInput` in an app without runes forgot what it had refused as soon as another field of the same store changed.

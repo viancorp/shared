@@ -1,5 +1,5 @@
 <!--
-	Columns side by side, the series of a column on top of one another. A series can be an area behind them, to compare with.
+	Columns side by side, the series of a column on top of one another. A series can be an area behind them, to compare with, or a line.
 	The box with the numbers comes with the mouse, and with the arrows of the keyboard, where a screen reader reads it.
 -->
 <script lang="ts" module>
@@ -18,7 +18,7 @@
 		name: string;
 		/** One for each point, `null` where there is none */
 		values: readonly (number | null)[];
-		kind?: 'column' | 'area';
+		kind?: 'column' | 'area' | 'line';
 		/** From the variables `--ui-chart-...`, if not given */
 		color?: Color;
 	}
@@ -62,11 +62,12 @@
 	let active = $state<number>();
 
 	const styled = $derived(paint(series));
-	const columns = $derived(styled.filter(({kind}) => kind !== 'area'));
+	const columns = $derived(styled.filter(({kind = 'column'}) => kind === 'column'));
 	const areas = $derived(styled.filter(({kind}) => kind === 'area'));
+	const lines = $derived(styled.filter(({kind}) => kind === 'line'));
 
 	const totals = $derived(points.map((_, index) => addUp(columns.map(({values}) => values[index]))));
-	const heights = $derived([...totals, ...areas.flatMap(({values}) => values)].filter(value => value !== null));
+	const heights = $derived([...totals, ...[...areas, ...lines].flatMap(({values}) => values)].filter(value => value !== null));
 	const end = $derived(Math.max(...heights, 0) || 1);
 	const ticks = $derived(getTicks(heights));
 
@@ -122,14 +123,24 @@
 		});
 	}
 
-	/** The rows of the box, as they lie on one another: the sum, the columns from the top down, the areas. */
+	/** Through the middle of each point, with a gap where there is none. One alone is a dot. */
+	function getLine(values: readonly (number | null)[]): string {
+		return values.map((value, index) => {
+			if (value === null) return '';
+			const place = `${getCenter(index)} ${getY(value)}`;
+
+			return values[index - 1] == null ? `M${place}h0` : `L${place}`;
+		}).join('');
+	}
+
+	/** The rows of the box, as they lie on one another: the sum, the columns from the top down, the lines, the areas. */
 	function getRows(index: number) {
 		const write = (value: number | null) => value === null ? '–' : format(value);
 		const total = {name: getTexts().total, value: write(totals[index]), color: undefined};
 
 		return [
 			...(columns.length > 1 ? [total] : []),
-			...[...columns].reverse().concat(areas).map(({name, color, values}) => ({name, color, value: write(values[index])})),
+			...[...columns].reverse().concat(lines, areas).map(({name, color, values}) => ({name, color, value: write(values[index])})),
 		];
 	}
 
@@ -234,6 +245,15 @@
 						{/each}
 					</g>
 				{/each}
+
+				{#each lines as {name, color, values} (name)}
+					{const value = $derived(active === undefined ? null : values[active])}
+
+					<path class="line" d={getLine(values)} style="stroke:{color}"/>
+					{#if active !== undefined && value != null}
+						<circle cx={getCenter(active)} cy={getY(value)} r={4} style="fill:{color}"/>
+					{/if}
+				{/each}
 			</g>
 		</svg>
 
@@ -306,6 +326,13 @@
 
 	.grid {
 		stroke: var(--ui-chart-grid);
+	}
+
+	.line {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2px;
 	}
 
 	.axis {

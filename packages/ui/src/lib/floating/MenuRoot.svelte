@@ -1,8 +1,11 @@
-<!-- A button that opens a list of things to do, each a `Menu.Item`. The arrows, Home and End go through them. -->
+<!--
+	A button that opens a list of things to do, each a `Menu.Item`. The arrows, Home and End go through them. Or the list alone, beside the element `at`.
+-->
 <script lang="ts" module>
-	import type {DropdownProps} from './Dropdown.svelte';
+	import type {BoxProps} from '../style.js';
+	import type {DropdownPlace} from './Dropdown.svelte';
 
-	export interface MenuProps extends Omit<DropdownProps, 'role'> {}
+	export type MenuProps = Omit<BoxProps, 'role' | 'title' | 'onclose'> & DropdownPlace;
 </script>
 
 <script lang="ts">

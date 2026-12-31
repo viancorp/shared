@@ -10,7 +10,7 @@
 
 	let {onclick, class: className, children, ...rest}: MenuItemProps = $props();
 
-	const close = getContext<() => void>(CLOSE_DROPDOWN);
+	const close = getContext<(action: () => void) => void>(CLOSE_DROPDOWN);
 </script>
 
 <button
@@ -19,10 +19,7 @@
 	tabindex="-1"
 	{...rest}
 	class={['item', className]}
-	onclick={event => {
-		close();
-		onclick?.(event);
-	}}
+	onclick={event => close(() => onclick?.(event))}
 >
 	{@render children?.()}
 </button>

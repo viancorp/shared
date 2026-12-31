@@ -23,7 +23,7 @@
 		width: 100%;
 		border-collapse: separate;
 		border-spacing: 0;
-		font-family: var(--ui-font-table);
+		font-family: var(--ui-font);
 		font-variant-numeric: tabular-nums;
 	}
 

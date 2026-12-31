@@ -258,3 +258,13 @@ test('a new version is told over all of it, a line that stays in the middle at t
 	expect(x + width / 2).toBeCloseTo(550, 0);
 	expect(y + height).toBeCloseTo(700 - 20, 0);
 });
+
+test('the corner between two scrollbars has the colour of the page', async ({page, open}) => {
+	await open('/');
+	const both = page.getByRole('group', {name: 'Table: wider than its place'}).locator('.scrollable');
+	await both.scrollIntoViewIfNeeded();
+	const {x, y, width, height} = await box(both);
+	const at = (left: number, top: number) => page.screenshot({clip: {x: left, y: top, width: 2, height: 2}});
+
+	expect(await at(x + width - 5, y + height - 5)).toEqual(await at(x + width + 3, y + height - 5));
+});

@@ -39,6 +39,8 @@ Changed:
 - A `Scrollable` keeps no room for a scrollbar on a phone, which has its own.
 - A lit field in a row with `data-fields` stays lit under the mouse, and a `DatePicker` there is as wide as its column.
 
+Fixed: the corner between the two scrollbars of a `Scrollable sideways` was white.
+
 ## 0.4.1
 
 Fixed on a phone:

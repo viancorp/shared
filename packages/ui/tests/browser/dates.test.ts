@@ -248,7 +248,7 @@ test('pickPeriod takes days that are years apart', async ({page, open}) => {
 	await calendar.getByRole('button', {name: 'December 20, 2026'}).click();
 
 	await calendar.getByRole('heading').getByRole('button', {name: '2026'}).click();
-	await expect(calendar.getByRole('button', {name: '2025'})).toBeDisabled();
+	await expect(calendar.getByRole('button', {name: '2025'})).toBeEnabled(); // an earlier day is a new first one
 	await calendar.getByRole('button', {name: '2028'}).click();
 	await calendar.getByRole('button', {name: 'December 3, 2028'}).click();
 

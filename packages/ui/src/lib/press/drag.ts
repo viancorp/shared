@@ -87,7 +87,7 @@ export function createDrag({find, onlift, onmove, ondrop, oncancel}: DragOptions
 			requestAnimationFrame(draw);
 		}
 
-		/** The pointer is still down after Escape. It must not click when it goes up. */
+		/** No click at the end, on whatever is there: browsers differ in who gets it. Also after Escape, when the pointer is still down. */
 		function release() {
 			document.removeEventListener('pointerup', release, true);
 			document.removeEventListener('pointercancel', release, true);

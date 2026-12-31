@@ -56,5 +56,5 @@ export function checkRoom(element: HTMLElement, place: Place | undefined): void 
 export function needsColumn(element: HTMLElement, what: string): void {
 	if (!import.meta.env?.DEV || element.parentElement?.hasAttribute('data-column')) return;
 
-	throw new Error(`${what} has to stand right on a page (AppFrame), in a window of the whole screen or in a \`Stack fits\`. Put a \`Stack fits\` around it`);
+	throw new Error(`${what} has to stand right on a page (AppFrame), in a window of the whole screen or in a Stack fits. Put a Stack fits around it`);
 }

@@ -55,7 +55,7 @@
 	let element: HTMLElement;
 
 	onMount(() => {
-		if (fills || toEdge || atLeast) needsColumn(element, `\`Scrollable ${fills ? 'fills' : toEdge ? 'toEdge' : 'atLeast'}\``);
+		if (fills || toEdge || atLeast) needsColumn(element, `Scrollable ${fills ? 'fills' : toEdge ? 'toEdge' : 'atLeast'}`);
 	});
 
 	let offsetHeight = $state(0);

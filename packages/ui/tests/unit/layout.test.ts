@@ -18,8 +18,8 @@ const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 afterEach(() => warn.mockClear());
 
 it('says what to write when a list that fills is not in a column', () => {
-	expect(() => needsColumn(elementIn({}), '`Scrollable fills`')).toThrow('Put a `Stack fits` around it');
-	expect(() => needsColumn(elementIn({isColumn: true}), '`Scrollable fills`')).not.toThrow();
+	expect(() => needsColumn(elementIn({}), 'Scrollable fills')).toThrow('Put a Stack fits around it');
+	expect(() => needsColumn(elementIn({isColumn: true}), 'Scrollable fills')).not.toThrow();
 });
 
 it('says that a `Stack fits` has no room, but not when its own contents are too long for a low screen', () => {

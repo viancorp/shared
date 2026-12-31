@@ -16,6 +16,8 @@
 	--ui-text-strong: #fff;
 	--ui-text-dimmed: var(--ui-dark-2);
 	--ui-text-faint: var(--ui-dark-3);
+	--ui-title: var(--ui-text); /* of a `Title` that has no colour or weight of its own */
+	--ui-title-weight: 400;
 	--ui-field: var(--ui-dark-8);
 	--ui-field-border: var(--ui-dark-5);
 	--ui-placeholder: var(--ui-gray-5);

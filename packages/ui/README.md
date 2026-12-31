@@ -87,6 +87,8 @@ more decimals than `precision` is shown with all of them. `modals.prompt` and `E
 
 Phones show the keyboard with numbers, with a point where there is a `precision`. That one has no minus on an iPhone: with a `min` below 0 it is the one with letters.
 
+`buttons="large"` is for the one number a page is about: it stands big between two wide buttons, and can be typed all the same.
+
 `EditableText` asks with a click. In a list full of them that happens by accident: `on="dblclick"`. Enter asks all the same.
 
 `Autocomplete` is a text field with suggestions. Any other text is as good, and `bind:value` has every letter. `onselect` speaks only when one of the `items` was chosen: with
@@ -168,6 +170,7 @@ A page needs nothing else: it scrolls as a whole. These are for what should stay
 | **Window at the bottom of a phone** | nothing: it is as high as its contents, and scrolls as a whole. What is written for a smaller window is right there too |
 | **Columns, each with its list** | a `<Stack fits>` in each `Grid.Col`, with everything of that column in it. A `TopBar` over all columns stands before the `Grid` |
 | **Two lists one above the other**, both in view | a `<Stack fits>`, in it a `Scrollable fills`, and as the last one a `Scrollable height="auto" atLeast={200}` |
+| A column of the same width on every screen | `<Grid.Col width={340}>`, and `span="auto"` for the one that takes the rest |
 | A column that stays while the others scroll | `<Grid.Col stays>`, if it is not higher than the screen |
 | Something to save, or to do with what was chosen | `{#if hasChanged}<ActionBar>...</ActionBar>{/if}`, anywhere on the page |
 | One line on an empty page | `<CenterTitle>` |
@@ -262,6 +265,8 @@ A field that is `disabled` stays a text under the mouse. A row whose fields alwa
 A table that is too wide goes into a `Scrollable` that is `sideways`, with a `min-width` if its texts would be too narrow otherwise. Then it moves sideways below its titles, and the columns with
 `data-stays` stay.
 
+`<Table dense>` is a sheet with many cells, a line for each day for example: its rows are as high as the fields in them, and a rule parts the columns.
+
 Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again give them a width: `style="table-layout: fixed"` and a `<colgroup>`. Then
 `<thead>` and `<tbody>` have to be written out, the browser adds them otherwise and Svelte does not find its rows.
 
@@ -277,6 +282,26 @@ rows with controls. Nothing shows in the first moments, and the rows fade toward
 	{/if}
 </tbody>
 ```
+
+## Lists
+
+A few lines below one another, in a card or a window, that need no columns:
+
+```svelte
+<List loading={!days && 4}>
+	{#each days as {date, hours} (date)}
+		<List.Item onclick={() => open(date)}>
+			{prettyDay(date)}
+
+			{#snippet end()}<Text weight="bold">{hours}</Text>{/snippet}
+		</List.Item>
+	{:else}
+		<List.Item><Text color="dimmed">No hours</Text></List.Item>
+	{/each}
+</List>
+```
+
+With an `onclick` all of the line is one button. `start` and `end` are something small beside the text. `loading` is the number of lines that stand in while the data is on its way.
 
 ## A month
 
@@ -309,7 +334,7 @@ rows with controls. Nothing shows in the first moments, and the rows fade toward
 | `loading` | The days are there, and what is in them is on its way. Nobody can move anything meanwhile |
 | `today` | If the clock of the device is not the one that counts: a shop in another time zone |
 
-`MonthGrid.Item` is one line. `label` is all of its name, `short` what a phone shows in place of it, `note` more about it. `onremove` is a cross under the mouse and the Delete key; a finger needs another way, for
+`MonthGrid.Item` is one line. `label` is all of its name, `short` what stands there where that does not fit, and always on a phone, `note` more about it. `onremove` is a cross under the mouse and the Delete key; a finger needs another way, for
 example an `onclick` with a `Menu` beside the item. Outside of a grid an item is a sample, for a line that says what the colours mean. `var(--ui-hatch)` is the ground of a closed day, for the same.
 
 **Several days** are chosen by the app: `onselect` tells of each click, and `chosen` shows them. An `ActionBar` is there for what comes next.
@@ -580,6 +605,7 @@ All colours, sizes and radii are variables in [theme.css](src/lib/theme.css), wi
 	--ui-background: #10151c;
 	--ui-accent-fill: #087f5b;  /* and fill-hover, on, ink, line, solid, tint, tint-hover */
 	--ui-bottom-bar: 70px;      /* the menu of AppFrame. Notifications stay above it */
+	--ui-title-weight: 700;     /* of every Title that has no weight of its own. --ui-title is their colour */
 }
 ```
 

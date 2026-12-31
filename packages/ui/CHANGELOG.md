@@ -16,6 +16,11 @@ New:
 - `<tfoot data-stays>`: totals of a `Table` that stay in view.
 - `--ui-hatch`, the ground of what is closed.
 - `onPhone`, for an app that is one for PC and phone.
+- `List` and `List.Item`: lines with a rule between them, for a card or a window.
+- `Table dense`: a sheet with many cells.
+- `Grid.Col width={340}`, and `span="auto"` for what takes the rest.
+- `NumberInput buttons="large"`: the one number a page is about.
+- `--ui-title` and `--ui-title-weight`, for all titles of an app.
 
 Changed:
 

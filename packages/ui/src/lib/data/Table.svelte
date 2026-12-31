@@ -2,18 +2,21 @@
 	import type {HTMLTableAttributes} from 'svelte/elements';
 	import type {SpacingProps} from '../style.js';
 
-	export interface TableProps extends HTMLTableAttributes, SpacingProps {}
+	export interface TableProps extends HTMLTableAttributes, SpacingProps {
+		/** Rows close together, and a rule between the columns: a sheet with many cells, a line for each day for example */
+		dense?: boolean;
+	}
 </script>
 
 <script lang="ts">
 	import {styles, takeSpacing} from '../style.js';
 
-	let {class: className, style, children, ...props}: TableProps = $props();
+	let {dense = false, class: className, style, children, ...props}: TableProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<table {...rest} class={['table', className]} style={styles(spacing, style)}>
+<table {...rest} class={['table', {dense}, className]} style={styles(spacing, style)}>
 	{@render children?.()}
 </table>
 
@@ -93,6 +96,22 @@
 	.table :global(tr[data-fields] > td) {
 		padding-top: 7px;
 		padding-bottom: 7px;
+	}
+
+	/* Its fields and buttons are the row's height. The rules are the page's own colour: they part cells that are lit up. */
+	.dense :global(td),
+	.dense :global(tr[data-fields] > td) {
+		padding-top: 1px;
+		padding-bottom: 1px;
+	}
+
+	.dense :global(:is(td, th):not(:last-child)) {
+		border-right: 1px solid var(--ui-ground, var(--ui-background));
+	}
+
+	/* What is lit up and passes below would show in the round corners. */
+	.dense :global(th) {
+		border-radius: 0;
 	}
 
 	/* The row that was moved last, see RowOrder. It stays in view below the titles. */

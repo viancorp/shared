@@ -55,6 +55,23 @@ test.describe('a month', () => {
 		expect(last.y + last.height).toBeLessThanOrEqual(y + height);
 	});
 
+	test('a name that does not fit gives way to its short one', async ({page}) => {
+		const seen = (date: number, name: string) => item(page, date, name).locator('.texts').evaluate(line => {
+			const {top, bottom} = line.getBoundingClientRect();
+			return [...line.children].filter(text => {
+				const box = text.getBoundingClientRect();
+				return box.width > 2 && box.top < bottom - 2 && box.bottom > top + 2;
+			}).map(text => text.textContent);
+		});
+		const all = await page.locator('[data-key]').evaluateAll(items => items.map(item => (item as HTMLElement).dataset.key!));
+		const date = Number(await page.locator(`[data-key="${all[0]}"]`).first().evaluate(item => item.closest<HTMLElement>('[data-day]')!.dataset.day!.slice(-2)));
+
+		await page.setViewportSize({width: 1900, height: 900});
+		expect(await seen(date, all[0])).toEqual([all[0]]);
+		await page.setViewportSize({width: 760, height: 900});
+		expect(await seen(date, all[0])).toEqual([all[0].split(' ')[0]]);
+	});
+
 	test('on a low screen the days keep room for their lines, and the page scrolls', async ({page}) => {
 		await page.setViewportSize({width: 1100, height: 420});
 		expect((await box(day(page, 20))).height).toBeGreaterThanOrEqual(10 + 20 + 3 * 19);

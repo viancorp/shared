@@ -174,6 +174,38 @@ test.describe('NumberInput', () => {
 		await expect(page.getByLabel('Read only').locator('..').locator('button')).toHaveCount(0);
 	});
 
+	test('large: a number on the page between two wide buttons, which can also be typed', async ({page, open}) => {
+		await open('/');
+		const hours = page.getByRole('spinbutton', {name: 'Hours'});
+		const field = page.locator('.large').filter({has: hours});
+
+		await expect(hours).toHaveValue('1.5');
+		await expect(hours).toHaveCSS('font-size', '38px');
+		await field.getByRole('button', {name: 'More'}).click();
+		await expect(hours).toHaveValue('2.0');
+
+		// A click takes all of it.
+		const type = async (text: string) => {
+			await hours.click();
+			await page.waitForTimeout(50);
+			await page.keyboard.type(text);
+			await page.keyboard.press('Enter');
+		};
+		await type('7.75');
+		await field.getByRole('button', {name: 'More'}).click();
+		await expect(hours).toHaveValue('8.0');
+		await expect(field.getByRole('button', {name: 'More'})).toBeDisabled();
+
+		await type('9');
+		await expect(page.getByText('At most 8')).toBeVisible();
+
+		// The buttons reach the ends of the field.
+		const [all, less, more] = await Promise.all([field, field.getByRole('button', {name: 'Less'}), field.getByRole('button', {name: 'More'})].map(part => part.boundingBox()));
+		expect(less!.x).toBe(all!.x);
+		expect(more!.x + more!.width).toBeCloseTo(all!.x + all!.width, 0);
+		expect([less!.width, less!.height]).toEqual([64, 60]);
+	});
+
 	test('with buttons on the sides stops at the limits', async ({page, open}) => {
 		await open('/');
 

@@ -1,26 +1,28 @@
 <script lang="ts" module>
-	import type {BoxProps} from '../style.js';
+	import type {BoxProps, Length} from '../style.js';
 
 	export interface GridColProps extends BoxProps {
-		/** How many of the grid's columns it takes. All of them if not given. */
-		span?: number;
+		/** How many of the grid's columns it takes. All of them if not given. `auto` takes what the others leave. */
+		span?: number | 'auto';
+		/** As wide as that on every screen, in place of a `span`: a list beside something that takes the rest */
+		width?: Length;
 		/** Stays in view while the others scroll. For what is not higher than the screen */
 		stays?: boolean;
 	}
 </script>
 
 <script lang="ts">
-	import {styles, takeSpacing} from '../style.js';
+	import {length, styles, takeSpacing} from '../style.js';
 
-	let {span, stays = false, class: className, style, children, ...props}: GridColProps = $props();
+	let {span, width, stays = false, class: className, style, children, ...props}: GridColProps = $props();
 
 	const box = $derived(takeSpacing(props));
 </script>
 
 <div
 	{...box.rest}
-	class={['col', {stays}, className]}
-	style={styles(`--span:${span ?? 'var(--cols)'}`, box.spacing, style)}
+	class={['col', {stays, auto: span === 'auto', wide: width !== undefined}, className]}
+	style={styles(width === undefined ? `--span:${span ?? 'var(--cols)'}` : `--width:${length(width)}`, box.spacing, style)}
 >
 	{@render children?.()}
 </div>
@@ -31,6 +33,18 @@
 		flex: 0 0 calc(100% * var(--span) / var(--cols));
 		max-width: calc(100% * var(--span) / var(--cols));
 		padding: calc(var(--spacing) / 2);
+	}
+
+	.auto {
+		flex: 1 1 0;
+		max-width: none;
+		min-width: 0;
+	}
+
+	/* Its width is that of its contents, without the space around them. */
+	.wide {
+		flex: 0 0 calc(var(--width) + var(--spacing));
+		max-width: 100%;
 	}
 
 	/* Where it is at the start, or right below the TopBar */

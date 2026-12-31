@@ -8,6 +8,9 @@ export {default as ColumnChart, type ColumnChartPoint, type ColumnChartProps, ty
 export {default as Accordion, type AccordionProps} from './data/Accordion.svelte';
 export {default as EditableText, type EditableTextProps} from './data/EditableText.svelte';
 export {default as Image, type ImageProps} from './data/Image.svelte';
+export {List} from './data/list.js';
+export type {ListItemProps} from './data/ListItem.svelte';
+export type {ListProps} from './data/ListRoot.svelte';
 export {default as OrderedList, type OrderedListProps} from './data/OrderedList.svelte';
 export {default as PageSelector, type PageSelectorProps} from './data/PageSelector.svelte';
 export {RowOrder} from './data/row-order.svelte.js';

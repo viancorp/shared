@@ -8,7 +8,7 @@
 
 	export interface MonthItemProps extends Omit<HTMLAttributes<HTMLElement>, 'onclick' | 'children' | 'color' | 'title'> {
 		label: string;
-		/** In place of it on a phone, where a day is narrow */
+		/** In place of it where that does not fit, and always on a phone */
 		short?: string;
 		/** More about it, for a mouse that rests on it and for screen readers: "approved" */
 		note?: string;
@@ -61,8 +61,11 @@
 </script>
 
 {#snippet text()}
-	<span class={['label', {isLong: short}]}>{label}</span>
-	{#if short}<span class="label short" aria-hidden="true">{short}</span>{/if}
+	{#if short}
+		<span class="texts"><span class="label short" aria-hidden="true">{short}</span><span class="label">{label}</span></span>
+	{:else}
+		<span class="label">{label}</span>
+	{/if}
 {/snippet}
 
 <span
@@ -150,8 +153,25 @@
 		white-space: nowrap;
 	}
 
-	.short {
-		display: none;
+	/*
+	 * One line high. Where both stand in it the label takes all of the room, and nothing is left for the short one. A label that does not fit goes to the
+	 * next line, which is cut off, and the short one has the first for itself.
+	 */
+	.texts {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		min-width: 0;
+		height: 1.25em;
+		overflow: hidden;
+	}
+
+	.texts > .label {
+		flex: 1000000 0 auto;
+	}
+
+	.texts > .short {
+		flex: 1 1 0;
 	}
 
 	.filled {
@@ -246,12 +266,8 @@
 			text-overflow: clip;
 		}
 
-		.isLong {
+		.short + .label {
 			display: none;
-		}
-
-		.short {
-			display: block;
 		}
 
 		/* The last of a day also answers below it, where a thumb lands. */

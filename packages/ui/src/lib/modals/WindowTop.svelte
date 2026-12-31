@@ -15,7 +15,7 @@
 	let {children}: WindowTopProps = $props();
 
 	/** Of the padding above it, this much scrolls away. */
-	const hidden = $derived(onPhone.current ? 0 : 10);
+	const hidden = $derived(onPhone.current ? 8 : 10);
 
 	const setStickyTop = getStickyTop();
 
@@ -56,8 +56,8 @@
 			display: flex;
 			flex-direction: column;
 			justify-content: center;
-			min-height: calc(52px + env(safe-area-inset-top, 0px));
-			padding: calc(4px + env(safe-area-inset-top, 0px)) 52px 4px var(--window-side);
+			min-height: calc(60px + env(safe-area-inset-top, 0px));
+			padding: calc(16px + env(safe-area-inset-top, 0px)) 52px 4px var(--window-side);
 			background: none;
 			-webkit-backdrop-filter: blur(14px);
 			backdrop-filter: blur(14px);

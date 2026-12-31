@@ -307,8 +307,13 @@
 			--window-side: 16px;
 		}
 
+		/* 8 of the 16 pixels above the cross scroll away, as above a `WindowTop`. */
+		.corner {
+			top: calc(var(--window-padding) - 8px);
+		}
+
 		.cross {
-			top: calc(6px + env(safe-area-inset-top, 0px) - var(--window-padding));
+			top: calc(16px + env(safe-area-inset-top, 0px) - var(--window-padding));
 			right: -12px;
 			width: 40px;
 			height: 40px;

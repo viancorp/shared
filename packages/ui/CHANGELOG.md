@@ -2,6 +2,12 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.4.1
+
+Fixed on a phone:
+
+- `PageBar`, `WindowTop` and the cross of a whole-screen window were too close to the top. They have 16 pixels above them, 8 once it scrolls.
+
 ## 0.4.0
 
 New:

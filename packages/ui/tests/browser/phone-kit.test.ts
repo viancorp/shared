@@ -277,7 +277,7 @@ test.describe('windows on a phone', () => {
 		const field = (await sheet(page).getByLabel('Name', {exact: true}).boundingBox())!;
 		const cross = (await sheet(page).getByRole('button', {name: 'Close'}).boundingBox())!;
 		expect(field.x + field.width).toBeLessThanOrEqual(cross.x);
-		expect(cross).toMatchObject({x: 316, y: 6, width: 40, height: 40});
+		expect(cross).toMatchObject({x: 316, y: 16, width: 40, height: 40});
 		expect(await page.locator('.scrim').evaluate(element => element.scrollWidth)).toBe(360);
 	});
 });

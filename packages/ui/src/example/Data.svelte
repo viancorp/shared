@@ -110,6 +110,24 @@
 		</div>
 	</Example>
 
+	<Example name="Table: wider than its place">
+		<Scrollable height={170} sideways style="max-width: 420px">
+			<Table style="min-width: 760px">
+				<thead>
+					<tr><th data-stays style="width: 24px"><Checkbox aria-label="All"/></th><th data-stays style="left: 40px">Code</th>{#each ['Brand', 'Model', 'Size', 'Season', 'Color', 'Count'] as title (title)}<th>{title}</th>{/each}</tr>
+				</thead>
+				<tbody>
+					{#each ['A-1001', 'A-1002', 'A-1003', 'A-1004', 'A-1005', 'A-1006'] as code, index (code)}
+						<tr style:background-color={index === 1 ? 'rgb(255 0 0 / .2)' : undefined}>
+							<td data-stays><Checkbox aria-label={code}/></td><td data-stays style="left: 40px">{code}</td>
+							{#each ['Northwind', 'Shell jacket', 'M', 'W26', 'Midnight blue', index] as text, column (column)}<td>{text}</td>{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</Table>
+		</Scrollable>
+	</Example>
+
 	<Example name="Table: loading">
 		<Switch bind:checked={isLoading} label="Loading"/>
 

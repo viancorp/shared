@@ -375,3 +375,26 @@ test('SkeletonRows are as high as the rows after them, and nobody hears them', a
 	expect((await getHeights())[0]).toBe(height);
 	expect(await getTitles()).toEqual(titles);
 });
+
+test('a table wider than its place moves sideways, and its first columns stay in view', async ({page, open}) => {
+	await open('/');
+	const table = page.getByRole('group', {name: 'Table: wider than its place'});
+	const box = table.locator('.scrollable');
+	const getLeft = (cell: Locator) => cell.evaluate(element => Math.round(element.getBoundingClientRect().left));
+	const [title, code, model] = [table.getByText('Code', {exact: true}), table.getByRole('cell', {name: 'A-1004'}).last(), table.getByRole('cell', {name: 'Shell jacket'}).nth(3)];
+	const before = await Promise.all([title, code, model].map(getLeft));
+
+	await box.scrollIntoViewIfNeeded();
+	await box.evaluate(element => element.scrollTo(200, 60));
+	expect(await Promise.all([title, code, model].map(getLeft))).toEqual([before[0], before[1], before[2] - 200]);
+
+	// The titles stay as well, and nothing is seen through the columns that stay.
+	const [top, boxTop] = await Promise.all([title, box].map(element => element.evaluate(e => e.getBoundingClientRect().top)));
+	expect(top).toBeCloseTo(boxTop, 0);
+	const onTop = await code.evaluate(element => {
+		const {left, top, height} = element.getBoundingClientRect();
+		return document.elementFromPoint(left + 4, top + height / 2) === element;
+	});
+	expect(onTop).toBe(true);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

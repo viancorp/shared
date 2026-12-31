@@ -5,18 +5,20 @@
 		/** Any CSS length, `calc(100vh - 165px)` for example */
 		height: Length;
 		noScrollbars?: boolean;
+		/** What is wider can be moved sideways too, a `Table` with many columns for example. Otherwise it is cut off. */
+		sideways?: boolean;
 	}
 </script>
 
 <script lang="ts">
 	import {length, styles, takeSpacing} from '../style.js';
 
-	let {height, noScrollbars = false, class: className, style, children, ...props}: ScrollableProps = $props();
+	let {height, noScrollbars = false, sideways = false, class: className, style, children, ...props}: ScrollableProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<div {...rest} class={['scrollable', {noScrollbars}, className]} style={styles(`height:${length(height)}`, spacing, style)}>
+<div {...rest} class={['scrollable', {noScrollbars, sideways}, className]} style={styles(`height:${length(height)}`, spacing, style)}>
 	{@render children?.()}
 </div>
 
@@ -28,8 +30,13 @@
 		scrollbar-gutter: stable; /* what is in it keeps its width when the bar comes */
 	}
 
+	.sideways {
+		overflow-x: auto;
+	}
+
 	.scrollable::-webkit-scrollbar {
 		width: 8px;
+		height: 8px;
 	}
 
 	.scrollable::-webkit-scrollbar-track {

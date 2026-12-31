@@ -11,6 +11,7 @@ New:
 - `NumberInput format`, how a number is shown while nobody types.
 - The rows of a table with a `RowPlace` slide to their new places, as those of an `OrderedList`.
 - `'picture'` in the `columns` of `SkeletonRows`.
+- `Scrollable sideways`, and `data-stays` for the columns of a `Table` that stay when it is moved sideways.
 
 For phones: a touch screen no wider than 600 pixels. On any other screen, a till with a touch screen for example, nothing changes but what is under "New" and "Fixed".
 

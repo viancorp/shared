@@ -104,6 +104,46 @@
 		box-shadow: inset 3px 0 var(--ui-accent-solid), inset 0 -1px var(--ui-table-line);
 	}
 
+	/*
+	 * Columns that stay when a wide table is moved sideways. What passes below them must not show through, and the colour of a row may be
+	 * see-through: so there is the page's colour first, and what the cell and its row have lies on it.
+	 */
+	.table :global([data-stays]) {
+		position: sticky;
+	}
+
+	.table :global(:where([data-stays])) {
+		left: 0;
+	}
+
+	.table :global(th[data-stays]) {
+		z-index: 101;
+	}
+
+	.table :global(td[data-stays]) {
+		z-index: 1;
+	}
+
+	.table :global(td:where([data-stays])) {
+		background-color: inherit;
+	}
+
+	.table :global(td[data-stays]::before),
+	.table :global(td[data-stays]::after) {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		background: inherit;
+		box-shadow: inherit;
+	}
+
+	.table :global(td[data-stays]::before) {
+		z-index: -2;
+		background: var(--ui-table-background, var(--ui-background));
+		box-shadow: none;
+	}
+
 	/* An image lies over whatever colour a row or a cell has of its own: it still tells what it means. */
 	@media (hover: hover) {
 		.table :global(tr:hover > td:not([data-empty])) {
@@ -113,5 +153,24 @@
 
 	.table :global(tr[data-opens]:has(:focus-visible) > td) { /* newer: the button in the row has its own ring in any case */
 		background-image: linear-gradient(var(--ui-table-hover), var(--ui-table-hover));
+	}
+
+	/* A line behind the last of these columns, once something is below it */
+	@supports (animation-timeline: scroll()) {
+		.table :global([data-stays]:not(:has(+ [data-stays]))) { /* newer: without it there is no line */
+			animation: edge linear both;
+			animation-timeline: scroll(nearest inline);
+			animation-range: 0 12px;
+		}
+	}
+
+	@keyframes edge {
+		from {
+			border-right: 1px solid transparent;
+		}
+
+		to {
+			border-right: 1px solid var(--ui-border);
+		}
 	}
 </style>

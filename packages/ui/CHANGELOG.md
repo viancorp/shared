@@ -2,6 +2,26 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.4.0
+
+For phones: a touch screen no wider than 600 pixels. On any other screen, a till with a touch screen for example, nothing changes but what is under "Fixed".
+
+Changed on a phone:
+
+- Buttons and fields are 40, 44 and 48 pixels high in place of 36, 42 and 50, `ActionIcon size="lg"` 40, corners rounder. All of it in one block at the end of theme.css.
+- The arrows of a `NumberInput` are a button at each side, off at `min` and `max`.
+- A `Checkbox` with a label stands on a field of its own, and is as wide as its place.
+- An `Accordion variant="filled"` has its background from the start.
+- Buttons no longer move by a pixel. Put `<Press/>` in the root layout, which answers to the finger.
+
+New:
+
+- `ListCard`, `SkeletonCards`, `DateSwitch`, `PageBar`, `BottomMenu` and `Press`. See "Phones" in the README.
+- `--ui-icon-xs` to `-xl`, `--ui-radius-nested`, `--ui-page-padding` and `--ui-press`.
+- Texts `previousDay` and `nextDay`.
+
+Fixed: a `NumberInput buttons="sides"` with a label or a reason has its buttons beside the field, not beside all of it.
+
 ## 0.3.1
 
 Fixed: a `Calendar` with a `range` that the app changed went on showing the day clicked last as chosen.

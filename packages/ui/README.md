@@ -180,6 +180,35 @@ which takes the attributes it is given. That also names the panel.
 They close with Escape, which leaves a window around them open, with a click beside them, and when the button scrolls out of view. No entry has the focus when a menu opens, so
 the Enter of a scanner chooses nothing. Menus, suggestions and tooltips stay on the screen, and a list or window that scrolls does not cut them off.
 
+## Phones
+
+A phone is a touch screen no wider than 600 pixels. There the sizes at the end of theme.css hold, and controls are made for a thumb: 44 pixels answer to it, also where less is to be
+seen. An app that wants other sizes sets them again under the same condition. To see it on a PC, let the browser imitate a phone: a narrow window with a mouse is none.
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<Press/>
+```
+
+| | |
+|---|---|
+| `Press` | Once, beside `Modals`. What is touched lights up at once, and lets go when the finger moves on. For every `<button>`, also the app's own |
+| `ListCard` | A card that opens something: all of it is one button. `actions` are `ActionIcon size="lg"` at its right end. A state is a `style="background-color: ..."` |
+| `SkeletonCards` | In place of `ListCard`s while they load, as high as a card with a name, a line and tags. `actions` for those that have some |
+| `DateSwitch` | The day of a page, with arrows and the calendar |
+| `PageBar` | The buttons of a page, first on it. They stay in view. It covers `--ui-page-padding`, which the app also gives its page |
+| `BottomMenu` | The main pages. The app sets its height, `--ui-bottom-bar`, and says which one is lit |
+
+```svelte
+<ListCard onclick={open}>
+	<Title order={4}>{name}</Title>
+
+	{#snippet actions()}<ActionIcon label="Copy" onclick={copy} size="lg"><CopyIcon/></ActionIcon>{/snippet}
+</ListCard>
+```
+
+What is in a `ListCard` can't be a button itself.
+
 ## Rows in view
 
 `inView` says when an element comes into view and when it leaves, for rows that need live data only while someone looks at them:
@@ -363,6 +392,7 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 | `EditableText` on double click (the apps' own) | `on="dblclick"` |
 | `Autocomplete data`, `on:change` (the apps' own) | `items`, `onselect`. `takesFirst` for Enter as it was |
 | `Notification withCloseButton` | `onclose` |
+| `<div on:click>` around a card | `ListCard` |
 | `Skeleton width={50}` (percent) | `width="50%"` |
 | `Space w h` | `width height` |
 | `Tooltip opened` | `open` |

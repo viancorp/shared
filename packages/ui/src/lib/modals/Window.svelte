@@ -4,11 +4,11 @@
 	import {prefersReducedMotion} from 'svelte/motion';
 	import {fade, scale} from 'svelte/transition';
 	import Icon from '../icons/Icon.svelte';
+	import {getHiddenByKeyboard} from '../keyboard.js';
 	import {type Bar, setPlace} from '../layout/place.js';
 	import {onPhone} from '../phone.js';
 	import {getTexts} from '../texts.svelte.js';
 	import {dim, sheet} from './appear.js';
-	import {getHiddenByKeyboard} from './keyboard.js';
 	import {dismiss, forgetContents, isOpen, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
 	import {pullDown} from './pull-down.js';
 	import {SECOND_CLICK_MS} from './second-click.js';

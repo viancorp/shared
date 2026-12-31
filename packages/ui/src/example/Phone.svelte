@@ -17,6 +17,7 @@
 	let menuPage = $state('albums');
 	let day = $state(new Date(2027, 1, 28));
 	let isLoading = $state(false);
+	let areRowsLoading = $state(false);
 </script>
 
 <!-- What these do on a phone, `Press` and the larger sizes for example, is only to be seen on one, or with the browser imitating it. -->
@@ -62,6 +63,9 @@
 					{/snippet}
 				</ListCard>
 			{/each}
+
+			<Switch bind:checked={areRowsLoading} label="Loading rows"/>
+			{#if areRowsLoading}<SkeletonCards actions={2} cards={3} low/>{/if}
 		</Stack>
 	</Example>
 

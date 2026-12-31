@@ -2,6 +2,21 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## Unreleased
+
+New:
+
+- `TopBar fills`: a field to search with takes the line beside the buttons.
+- `SkeletonCards low`, in place of `ListCard`s with a `start`.
+
+Changed:
+
+- A `Button` that is `loading` has a ring in place of its text, and no longer beside it: nothing in it moves. It is no darker meanwhile.
+
+Fixed on a phone:
+
+- Notifications stand above the keyboard. They were behind it.
+
 ## 0.5.0
 
 The layout of pages and windows. See "Layout" in the README.

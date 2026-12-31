@@ -8,16 +8,18 @@
 	import EmptyPage from '../../example/places/EmptyPage.svelte';
 	import ListPage from '../../example/places/ListPage.svelte';
 	import LongPage from '../../example/places/LongPage.svelte';
+	import SearchPage from '../../example/places/SearchPage.svelte';
 	import WindowsPage from '../../example/places/WindowsPage.svelte';
 	import WrongPage from '../../example/places/WrongPage.svelte';
 	import PlusIcon from '../../example/PlusIcon.svelte';
 	import {AppFrame, BottomMenu, Button, Notification, Notifications, Stack, Text} from '../../lib/index.js';
 
-	const pages = {long: LongPage, list: ListPage, columns: ColumnsPage, empty: EmptyPage, windows: WindowsPage, wrong: WrongPage};
+	const pages = {long: LongPage, list: ListPage, columns: ColumnsPage, empty: EmptyPage, search: SearchPage, windows: WindowsPage, wrong: WrongPage};
 	type PageName = keyof typeof pages;
 
 	const names: {value: PageName, label: string}[] = [
-		{value: 'long', label: 'Long'}, {value: 'list', label: 'List'}, {value: 'columns', label: 'Columns'}, {value: 'empty', label: 'Empty'}, {value: 'windows', label: 'Windows'},
+		{value: 'long', label: 'Long'}, {value: 'list', label: 'List'}, {value: 'columns', label: 'Columns'}, {value: 'empty', label: 'Empty'}, {value: 'search', label: 'Search'},
+		{value: 'windows', label: 'Windows'},
 	];
 
 	/** What an app has in its CSS */

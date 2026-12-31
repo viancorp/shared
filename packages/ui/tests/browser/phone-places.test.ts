@@ -54,6 +54,36 @@ test('a line that stays has the others above it', async ({page, open}) => {
 	expect([x, x + width]).toEqual([20, 360 - 20]);
 });
 
+test('a field takes the line beside a button', async ({page, open}) => {
+	await open('/places?page=search&menu=footer');
+	const [field, add] = [await box(page.locator('main .frame')), await box(button(page, 'Add'))];
+
+	expect(field).toMatchObject({x: 16, y: 16, height: 40});
+	expect([field.x + field.width + 8, add.y]).toEqual([add.x, field.y]);
+	expect(add.x + add.width).toBe(360 - 16);
+});
+
+test('notifications stand above the keyboard, and at the menu again when it goes', async ({page, open}) => {
+	await open('/places?page=search&menu=footer&line');
+	await button(page, 'So What').tap();
+	const line = page.getByRole('alert'), saved = page.getByRole('status').last();
+	const at = async (hidden: number) => {
+		await page.evaluate(hidden => {
+			Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => innerHeight - hidden});
+			visualViewport!.dispatchEvent(new Event('resize'));
+		}, hidden);
+
+		return Promise.all([bottom(line), bottom(saved)]);
+	};
+
+	const [atMenu, above] = await at(0);
+	expect(atMenu).toBe(HEIGHT - MENU - 20);
+	expect(await at(300)).toEqual([HEIGHT - 300 - 20, above - 300 + MENU]);
+	// Lower than the menu, a bar of the browser for example
+	expect(await at(40)).toEqual([atMenu, above]);
+	expect(await at(0)).toEqual([atMenu, above]);
+});
+
 test.describe('windows', () => {
 	async function openWindow(page: Page, open: (path: string) => Promise<void>, name: string, query = '') {
 		await open(`/places?page=windows&menu=footer${query}`);

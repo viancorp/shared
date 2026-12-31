@@ -13,7 +13,7 @@
 		compact?: boolean;
 		uppercase?: boolean;
 		fullSize?: boolean;
-		/** Shows that it is busy. It can't be pressed then, and does not send a form. */
+		/** A ring in place of its text: it stays as large as it is. It can't be pressed then, and does not send a form. */
 		loading?: boolean;
 		leftIcon?: Snippet;
 		rightIcon?: Snippet;
@@ -51,9 +51,7 @@
 		style,
 	)}
 >
-	{#if loading}
-		<span class="left"><Loader size="xs" style="stroke:var(--on)"/></span>
-	{:else if leftIcon}
+	{#if leftIcon}
 		<span class="left">{@render leftIcon()}</span>
 	{/if}
 
@@ -62,6 +60,10 @@
 	{#if rightIcon}
 		<span class="right">{@render rightIcon()}</span>
 	{/if}
+
+	{#if loading}
+		<span class="ring"><Loader size="xs" style="stroke:var(--ring)"/></span>
+	{/if}
 </button>
 
 <style>
@@ -69,6 +71,7 @@
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
+		--ring: var(--ink);
 		position: relative;
 		box-sizing: border-box;
 		display: flex;
@@ -161,6 +164,7 @@
 	}
 
 	.filled {
+		--ring: var(--on);
 		background-color: var(--fill);
 		color: var(--on);
 	}
@@ -195,20 +199,25 @@
 		pointer-events: none;
 	}
 
-	.loading {
+	/* What is in it keeps its place, and its words for a screen reader. */
+	.button.loading {
+		color: transparent;
 		pointer-events: none;
 	}
 
-	.loading::before {
-		content: '';
+	.loading > :global(:not(.ring)) {
+		opacity: 0;
+	}
+
+	.ring {
 		position: absolute;
 		top: 0;
 		right: 0;
 		bottom: 0;
 		left: 0;
-		border-radius: inherit;
-		background-color: var(--ui-background);
-		opacity: .5;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.left,

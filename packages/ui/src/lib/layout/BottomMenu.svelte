@@ -1,4 +1,4 @@
-<!-- The main pages of an app on a phone, at the bottom of the screen on every page. As high as `--ui-bottom-bar`, which the app sets. -->
+<!-- The main pages of an app on a phone, for the `footer` of AppFrame. As high as `--ui-bottom-bar`, which the app sets. -->
 <script lang="ts" module>
 	import type {Snippet} from 'svelte';
 	import type {HTMLAttributes} from 'svelte/elements';
@@ -33,15 +33,11 @@
 
 <style>
 	.menu {
-		box-sizing: content-box;
-		position: fixed;
-		z-index: 100;
-		right: 0;
-		bottom: 0;
-		left: 0;
+		box-sizing: border-box;
+		position: relative;
 		display: flex;
 		gap: 2px;
-		height: calc(var(--ui-bottom-bar) - 9px);
+		height: calc(var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px));
 		/* The line at the bottom of an iPhone lies in the last one. */
 		padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
 		border-top: 1px solid var(--ui-field-border);

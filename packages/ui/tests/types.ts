@@ -1,7 +1,7 @@
 /* What TypeScript must accept and refuse. `pnpm check` reads this file, nothing runs it. */
 import type {Component} from 'svelte';
 import {
-	type ActionIconProps, type ButtonProps, type DatePickerProps, modals, type NativeSelectProps, notifications, type NumberInputProps, onScan, pickPeriod,
+	type ActionIconProps, type ButtonProps, type DatePickerProps, modals, type NativeSelectProps, notifications, type NumberInputProps, onScan, pickPeriod, type ScrollableProps,
 	setTexts, type Texts, type WindowProps,
 } from '../src/lib/index.js';
 
@@ -66,3 +66,12 @@ setTexts({yess: 'Si'});
 ({items: ['gone', 'busy']}) satisfies NativeSelectProps<'free' | 'busy'>;
 // @ts-expect-error it needs a label
 ({size: 'sm'}) satisfies ActionIconProps;
+
+({fills: true, toEdge: true}) satisfies ScrollableProps;
+({height: 'auto', atLeast: 200}) satisfies ScrollableProps;
+// @ts-expect-error a height, or `fills`
+({toEdge: true}) satisfies ScrollableProps;
+// @ts-expect-error not both
+({fills: true, height: 200}) satisfies ScrollableProps;
+// @ts-expect-error a list with a height does not give way
+({height: 300, atLeast: 200}) satisfies ScrollableProps;

@@ -45,7 +45,7 @@
 	.list {
 		position: relative;
 		max-height: 45vh;
-		margin: 0 calc(-1 * var(--window-side));
+		margin: 0 calc(-1 * var(--edge-side));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
@@ -60,7 +60,7 @@
 		gap: 12px;
 		width: 100%;
 		min-height: 48px;
-		padding: 8px var(--window-side);
+		padding: 8px var(--edge-side);
 		border: 0;
 		background: none;
 		color: var(--ui-text);

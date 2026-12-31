@@ -168,7 +168,7 @@ test.describe('a long window', () => {
 	const getTop = async (target: Locator) => (await target.boundingBox())!.y;
 	const getBottom = async (target: Locator) => (await target.boundingBox())!.y + (await target.boundingBox())!.height;
 
-	test('the cross and what is in a WindowTop stay where they are, the titles of a table come below', async ({page}) => {
+	test('the cross and what is in a TopBar stay where they are, the titles of a table come below', async ({page}) => {
 		await page.setViewportSize({width: 1000, height: 900});
 		const cross = page.getByRole('button', {name: 'Close', exact: true});
 		await expect.poll(() => getTop(cross)).toBe(10); // it opens a little smaller
@@ -182,7 +182,7 @@ test.describe('a long window', () => {
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
 
-	test('Shift and Tab bring each field out of the WindowTop', async ({page}) => {
+	test('Shift and Tab bring each field out of the TopBar', async ({page}) => {
 		await page.setViewportSize({width: 1000, height: 900});
 		await page.getByLabel('Note 40').focus();
 
@@ -194,9 +194,9 @@ test.describe('a long window', () => {
 		}
 	});
 
-	test('on a short screen the WindowTop scrolls away, the cross stays', async ({page}) => {
+	test('on a short screen the TopBar scrolls away, the cross stays', async ({page}) => {
 		await page.setViewportSize({width: 1000, height: 400});
-		await expect.poll(() => getTop(page.getByRole('alert'))).toBe(20);
+		await expect.poll(() => getTop(page.getByRole('alert'))).toBe(8);
 		await page.getByLabel('Note 30').scrollIntoViewIfNeeded();
 
 		await expect(page.getByLabel('Name')).not.toBeInViewport();
@@ -205,7 +205,7 @@ test.describe('a long window', () => {
 	});
 });
 
-test('a cross with a row of its own also stays above a WindowTop when the window scrolls', async ({page, open}) => {
+test('a cross with a row of its own also stays above a TopBar when the window scrolls', async ({page, open}) => {
 	await page.setViewportSize({width: 1000, height: 900});
 	await open('/behaviour');
 	await page.getByRole('button', {name: 'Full, cross above'}).click();

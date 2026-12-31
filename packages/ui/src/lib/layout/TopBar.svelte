@@ -1,0 +1,107 @@
+<!--
+	What stays in view at the top of a page, a window or a `Scrollable`: a title, filters, buttons. It comes first there and reaches to its edges. In a
+	window it is one line with the cross. On a screen where it would take more than a quarter of the height it scrolls away.
+-->
+<script lang="ts" module>
+	import type {Snippet} from 'svelte';
+	import type {BoxProps} from '../style.js';
+
+	export interface TopBarProps extends BoxProps {
+		/** At the right end */
+		end?: Snippet;
+		/** In the middle of the screen, whatever the cross takes */
+		centered?: boolean;
+	}
+</script>
+
+<script lang="ts">
+	import {innerHeight} from 'svelte/reactivity/window';
+	import {styles, takeSpacing} from '../style.js';
+	import {getPlace} from './place.js';
+
+	let {end, centered = false, class: className, style, children, ...props}: TopBarProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
+
+	const place = getPlace();
+	if (!place) throw new Error('A TopBar only works on a page (AppFrame), in a window or in a Scrollable');
+
+	let height = $state(0);
+
+	/** On a short screen the rest needs the room. */
+	const isSticky = $derived(height <= (innerHeight.current ?? 0) / 4);
+
+	$effect(() => place.setBar({height, isSticky}));
+	$effect(() => () => place.setBar(undefined));
+</script>
+
+<div {...rest} bind:offsetHeight={height} class={['bar', {isSticky, centered}, className]} style={styles(spacing, style)}>
+	{@render children?.()}
+
+	{#if end}
+		<div class="end">{@render end()}</div>
+	{/if}
+</div>
+
+<style>
+	/* As wide as its place, so that nothing passes by beside it. As high as with a button from the start: nothing moves when one comes. */
+	.bar {
+		position: relative;
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-bar-gap);
+		min-height: calc(var(--bar-above) + var(--ui-control-sm) + var(--ui-bar-below));
+		margin: calc(-1 * var(--edge-top)) calc(-1 * var(--edge-end)) 0 calc(-1 * var(--edge-side));
+		padding: var(--bar-above) var(--bar-end) var(--ui-bar-below) var(--edge-side);
+		background-color: var(--ui-ground, var(--ui-background));
+	}
+
+	/* Nothing below it, a list that is closed for example: it ends where its place ends. */
+	.bar:only-child {
+		margin-bottom: calc(-1 * var(--edge-bottom));
+	}
+
+	.isSticky {
+		position: sticky;
+		z-index: var(--ui-z-top);
+		top: var(--bar-top);
+	}
+
+	.centered {
+		justify-content: center;
+		padding-left: var(--bar-end);
+	}
+
+	.end {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--ui-bar-gap);
+		margin-left: auto;
+	}
+
+	/* What scrolls below it shows through a little. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.bar {
+			background: none;
+			-webkit-backdrop-filter: blur(14px);
+			backdrop-filter: blur(14px);
+		}
+
+		.bar::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			top: 0;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			background-color: var(--ui-ground, var(--ui-background));
+			opacity: .86;
+		}
+	}
+</style>

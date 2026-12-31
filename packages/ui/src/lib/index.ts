@@ -63,6 +63,7 @@ export {inView} from './in-view.js';
 export {type Hotkey, type HotkeyOptions, hotkeys} from './keys/hotkeys.js';
 export {onScan, type ScanOptions} from './keys/scan.js';
 
+export {default as AppFrame, type AppFrameProps} from './layout/AppFrame.svelte';
 export {default as BottomMenu, type BottomMenuItem, type BottomMenuProps} from './layout/BottomMenu.svelte';
 export {default as Box} from './layout/Box.svelte';
 export {Card} from './layout/card.js';
@@ -75,18 +76,17 @@ export type {GridColProps} from './layout/GridCol.svelte';
 export type {GridProps} from './layout/GridRoot.svelte';
 export {default as Group, type GroupProps} from './layout/Group.svelte';
 export {default as ListCard, type ListCardProps} from './layout/ListCard.svelte';
-export {default as PageBar} from './layout/PageBar.svelte';
 export {default as Paper, type PaperProps} from './layout/Paper.svelte';
 export {default as SimpleGrid, type SimpleGridProps} from './layout/SimpleGrid.svelte';
 export {default as Space, type SpaceProps} from './layout/Space.svelte';
 export {default as Stack, type StackProps} from './layout/Stack.svelte';
+export {default as TopBar, type TopBarProps} from './layout/TopBar.svelte';
 
 export {
 	type AlertOptions, type ConfirmOptions, type Modal, type ModalKind, type ModalOptions, modals, type ModalSize, type OpenModal, type PromptOptions,
 	type SelectOptions, type WindowProps,
 } from './modals/modals.js';
 export {default as Modals} from './modals/Modals.svelte';
-export {default as WindowTop, type WindowTopProps} from './modals/WindowTop.svelte';
 
 export {default as Notification, type NotificationProps} from './notifications/Notification.svelte';
 export {type NotificationAction, type NotificationOptions, notifications} from './notifications/notifications.js';

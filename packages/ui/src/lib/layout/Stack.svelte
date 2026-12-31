@@ -5,20 +5,51 @@
 		spacing?: Length;
 		align?: string;
 		justify?: string;
+		/**
+		 * As high as there is room on the page or in the window of the whole screen, in a smaller window at most that. A `Scrollable fills` in it takes what
+		 * the rest leaves. It has everything that is in its place in it, but for a `TopBar` above it. A window at the bottom of a phone is as high as what
+		 * is in it, and scrolls as a whole.
+		 */
+		fits?: boolean;
 	}
 </script>
 
 <script lang="ts">
+	import {onMount} from 'svelte';
 	import {length, styles, takeSpacing} from '../style.js';
+	import {checkRoom, getPlace, setPlace} from './place.js';
 
-	let {spacing = 'md', align = 'stretch', justify = 'center', class: className, style, children, ...props}: StackProps = $props();
+	let {
+		spacing = 'md', align = 'stretch', fits = false, justify = fits ? 'flex-start' : 'center',
+		class: className, style, children, ...props
+	}: StackProps = $props();
 
 	const box = $derived(takeSpacing(props));
+
+	let element: HTMLElement;
+
+	// It never changes.
+	// svelte-ignore state_referenced_locally
+	if (fits) {
+		const place = getPlace();
+
+		// A TopBar in it is a part of its height.
+		setPlace({kind: 'column', setBar: () => undefined});
+
+		onMount(() => {
+			// Once the place knows how high its TopBar is
+			const timer = setTimeout(() => checkRoom(element, place), 100);
+
+			return () => clearTimeout(timer);
+		});
+	}
 </script>
 
 <div
 	{...box.rest}
-	class={['stack', className]}
+	bind:this={element}
+	class={['stack', {fits}, className]}
+	data-column={fits ? '' : undefined}
 	style={styles(`align-items:${align}`, `justify-content:${justify}`, `gap:${length(spacing)}`, box.spacing, style)}
 >
 	{@render children?.()}
@@ -28,5 +59,14 @@
 	.stack {
 		display: flex;
 		flex-direction: column;
+	}
+
+	/* A list in it is as high as its contents, and gives way when there is no room for that: in a smaller window nothing is empty. */
+	.fits {
+		--fill: auto;
+		--fill-least: 0px;
+		box-sizing: border-box;
+		height: var(--room-height);
+		max-height: var(--room);
 	}
 </style>

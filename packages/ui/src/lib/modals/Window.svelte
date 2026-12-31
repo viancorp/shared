@@ -4,6 +4,7 @@
 	import {prefersReducedMotion} from 'svelte/motion';
 	import {fade, scale} from 'svelte/transition';
 	import Icon from '../icons/Icon.svelte';
+	import {type Bar, setPlace} from '../layout/place.js';
 	import {onPhone} from '../phone.js';
 	import {getTexts} from '../texts.svelte.js';
 	import {dim, sheet} from './appear.js';
@@ -11,7 +12,6 @@
 	import {dismiss, forgetContents, isOpen, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
 	import {pullDown} from './pull-down.js';
 	import {SECOND_CLICK_MS} from './second-click.js';
-	import {setStickyTop} from './sticky-top.js';
 
 	interface Props {
 		modal: OpenModal;
@@ -25,10 +25,6 @@
 	const {id, component: Content, props: contentProps, options: {title, size = 'auto', centered, withCloseButton}} = modal;
 
 	setContext(WINDOW_ID, id);
-
-	/** Pixels at the top that a `WindowTop` keeps for itself */
-	let stickyTop = $state(0);
-	setStickyTop(height => stickyTop = height);
 
 	/** A double click opens a window once: until then its second click would land on whatever comes up under the mouse. */
 	let isSettled = $state(false);
@@ -44,6 +40,11 @@
 
 	/** On a phone a window that is not the whole screen lies at the bottom, where the thumb is. */
 	const isSheet = $derived(onPhone.current && size !== 'full');
+	const isFull = size === 'full';
+
+	let bar = $state<Bar>();
+	setPlace({kind: 'window', setBar: next => bar = next});
+
 	const hidden = $derived(isSheet ? getHiddenByKeyboard() : undefined);
 
 	/** Pixels that a finger has pulled the sheet down */
@@ -87,7 +88,8 @@
 <!-- The keyboard has Escape. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-	class={['scrim', {centered, isFull: size === 'full', isSheet, isSettled}]}
+	class={['scrim', {centered, isFull, isSheet, isSettled, hasCross: withCloseButton || isCrashed, hasCrossAbove: withCloseButton === 'above', hasStickyBar: bar?.isSticky}]}
+	data-scroller={isSheet ? undefined : ''}
 	inert={!isOnTop}
 	onclick={event => {
 		if (pressedBeside && event.target === event.currentTarget) void dismiss(id);
@@ -97,10 +99,9 @@
 		if (!isSettled) event.preventDefault();
 	}}
 	onpointerdown={event => pressedBeside = isSettled && event.target === event.currentTarget}
-	style:--ui-table-header-top="{stickyTop}px"
+	style:--bar-height={bar && `${bar.height}px`}
 	style:--dim={isSheet ? darkness : undefined}
 	style:bottom={hidden && `${hidden.bottom}px`}
-	style:scroll-padding-top="{stickyTop}px"
 	style:top={hidden && `${hidden.top}px`}
 	transition:showScrim|global
 >
@@ -110,7 +111,8 @@
 		{id}
 		aria-label={title}
 		aria-modal="true"
-		class={['window', {isFull: size === 'full', isSheet, isPulling, hasCrossAbove: withCloseButton === 'above'}]}
+		class={['window', {isFull, isSheet, isPulling}]}
+		data-column={isFull ? '' : undefined}
 		role="dialog"
 		style:max-width={isSheet ? undefined : typeof size === 'number' ? `${size}px` : widths[size]}
 		style:transform={pulled ? `translateY(${pulled}px)` : undefined}
@@ -136,7 +138,25 @@
 </div>
 
 <style>
+	/*
+	 * What the window says to what is in it: see ../layout/place.ts. `--around` is the padding of what scrolls, `--line` where the first line of a TopBar
+	 * begins, and with it the line of the cross.
+	 */
 	.scrim {
+		--around: 20px;
+		--line: var(--ui-bar-above);
+		--cross-side: var(--ui-cross-side);
+		--edge-top: var(--ui-window-padding);
+		--edge-side: var(--ui-window-side);
+		--edge-end: var(--ui-window-side);
+		--edge-bottom: var(--ui-window-padding);
+		--bar-above: var(--line);
+		--bar-end: var(--edge-end);
+		--bar-top: calc(-1 * var(--around));
+		--room: calc(var(--ui-screen) - 2 * var(--around) - var(--bar-height, var(--edge-top)) - var(--edge-bottom));
+		--room-height: auto;
+		--stay-top: calc(var(--bar-top) + var(--edge-top));
+		--ui-table-header-top: 0px;
 		position: fixed;
 		z-index: var(--ui-z-modal);
 		top: 0;
@@ -145,54 +165,31 @@
 		left: 0;
 		display: flex;
 		justify-content: center;
-		padding: 20px 16px;
+		padding: var(--around) 16px;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		background-color: var(--ui-scrim);
 	}
 
 	.scrim.isFull {
+		--around: 0px;
+		--line: calc(var(--ui-bar-above) + env(safe-area-inset-top, 0px));
+		--edge-top: calc(var(--ui-window-padding) + env(safe-area-inset-top, 0px));
+		--edge-bottom: calc(var(--ui-window-padding) + env(safe-area-inset-bottom, 0px));
+		--bar-top: calc(-1 * var(--ui-bar-hides));
+		--room-height: var(--room);
+		--fill: 0px;
+		--fill-least: var(--ui-list-least);
 		padding: 0;
-	}
-
-	/* The keyboard works at once. */
-	.scrim:not(.isSettled) .window {
-		pointer-events: none;
-	}
-
-	.window {
-		--window-padding: 16px;
-		--window-side: 20px;
-		position: relative;
-		isolation: isolate;
-		align-self: flex-start;
-		width: 100%;
-		padding: var(--window-padding) var(--window-side) 16px;
-		border-radius: var(--ui-radius-md);
-		outline: none;
-		background-color: var(--ui-background);
-		color: var(--ui-text);
-		line-height: normal;
-	}
-
-	.centered .window {
-		align-self: center;
-	}
-
-	.window.isFull {
-		--window-padding: 20px;
-		min-height: 100%;
-		padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-		border-radius: 0;
-	}
-
-	/* The cross ends at 42 pixels, and 10 of these scroll away above a `WindowTop`. */
-	.window.hasCrossAbove {
-		--window-padding: 52px;
 	}
 
 	/* A sheet: the window scrolls, not what is around it. */
 	.scrim.isSheet {
+		--cross-side: 8px; /* the corners are round */
+		--edge-top: 26px; /* below the handle */
+		--edge-bottom: calc(var(--ui-window-padding) + env(safe-area-inset-bottom, 0px));
+		--bar-top: calc(-1 * var(--edge-top));
+		--room: none;
 		align-items: flex-end;
 		padding: 0;
 		overflow: hidden;
@@ -210,21 +207,65 @@
 		opacity: var(--dim, 1);
 	}
 
+	/* The room beside the cross */
+	.scrim.hasCross {
+		--bar-end: calc(var(--cross-side) + var(--ui-cross) + var(--ui-bar-gap));
+	}
+
+	/* The cross has a row of its own, as high as a TopBar. */
+	.scrim.hasCrossAbove {
+		--edge-top: calc(var(--line) + var(--ui-control-sm) + var(--ui-bar-below));
+		--bar-above: var(--edge-top);
+		--bar-end: var(--edge-end);
+	}
+
+	.scrim.hasStickyBar {
+		--ui-table-header-top: calc(var(--bar-top) + var(--bar-height));
+		--stay-top: var(--ui-table-header-top);
+		scroll-padding-top: calc(var(--around) + var(--ui-table-header-top));
+	}
+
+	/* The keyboard works at once. */
+	.scrim:not(.isSettled) .window {
+		pointer-events: none;
+	}
+
+	.window {
+		position: relative;
+		isolation: isolate;
+		align-self: flex-start;
+		width: 100%;
+		padding: var(--edge-top) var(--edge-end) var(--edge-bottom) var(--edge-side);
+		border-radius: var(--ui-radius-md);
+		outline: none;
+		background-color: var(--ui-background);
+		color: var(--ui-text);
+		line-height: normal;
+	}
+
+	.centered .window {
+		align-self: center;
+	}
+
+	.window.isFull {
+		display: flex;
+		flex-direction: column;
+		min-height: 100%;
+		border-radius: 0;
+	}
+
 	.scrim .window.isSheet {
-		--window-padding: 26px;
-		--window-side: 16px;
 		--calendar-width: 100%;
 		align-self: flex-end;
 		max-height: calc(100% - 40px);
-		padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 		border-radius: 20px 20px 0 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		transition: transform .22s cubic-bezier(.2, .8, .2, 1);
 	}
 
-	.scrim .window.isSheet.hasCrossAbove {
-		--window-padding: 60px;
+	.hasStickyBar .window.isSheet {
+		scroll-padding-top: var(--bar-height);
 	}
 
 	.scrim .window.isPulling {
@@ -249,26 +290,28 @@
 		box-sizing: border-box;
 	}
 
-	/* Takes no room, and stays in view while the window scrolls. Above whatever the content puts there, such as the header of a table. */
+	/* Takes no room, and stays in view while the window scrolls, on the line of a TopBar. Above whatever the content puts there. */
 	.corner {
 		position: sticky;
 		z-index: 1000;
-		top: var(--window-padding);
+		flex: none;
+		top: calc(var(--bar-top) + var(--edge-top));
 		height: 0;
 	}
 
+	/* In the middle of a line with buttons */
 	.cross {
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
 		position: absolute;
-		top: calc(10px - var(--window-padding));
-		right: -10px;
+		top: calc(var(--line) + (var(--ui-control-sm) - var(--ui-cross)) / 2 - var(--edge-top));
+		right: calc(var(--cross-side) - var(--edge-end));
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 32px;
-		height: 32px;
+		width: var(--ui-cross);
+		height: var(--ui-cross);
 		padding: 0;
 		border: 0;
 		border-radius: var(--ui-radius-sm);
@@ -299,35 +342,7 @@
 	}
 
 	.isFull .crashed {
-		padding-top: 40vh;
-	}
-
-	@media (pointer: coarse) and (max-width: 600px) {
-		.window.isFull {
-			--window-side: 16px;
-		}
-
-		/* 8 of the 16 pixels above the cross scroll away, as above a `WindowTop`. */
-		.corner {
-			top: calc(var(--window-padding) - 8px);
-		}
-
-		.cross {
-			top: calc(16px + env(safe-area-inset-top, 0px) - var(--window-padding));
-			right: -12px;
-			width: 40px;
-			height: 40px;
-		}
-
-		/* The sheet scrolls itself, and what sticks in it counts from below its padding. */
-		.isSheet .corner {
-			top: 0;
-		}
-
-		.isSheet .cross {
-			top: calc(16px - var(--window-padding));
-			right: -8px;
-		}
+		padding-top: var(--ui-empty-top);
 	}
 
 	/* Fingers need 44px. The look stays. */

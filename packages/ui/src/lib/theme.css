@@ -44,9 +44,11 @@
 	--ui-row-field: rgb(255 255 255 / .05); /* fields in a row with data-fields, while the mouse is on it */
 	--ui-row-field-height: 32px;
 	--ui-row-field-space: 5px; /* between their text and their frame */
+	--ui-row-field-rest: transparent; /* their ground and their frame while the mouse is elsewhere: on a cell to light it up, on a row to show its fields always */
+	--ui-row-field-line: transparent;
 	--ui-table-font-size: 1em;
 	--ui-table-header: sticky; /* or static, to let it scroll away */
-	--ui-table-header-top: 0px; /* where it stays. In a window with a WindowTop that is below it */
+	--ui-table-header-top: 0px; /* where it stays. A page, a window and a Scrollable set it: below their TopBar */
 	--ui-day-marked: rgb(255 212 59 / .4);
 	--ui-day-underlined: var(--ui-yellow-5);
 
@@ -145,13 +147,40 @@
 	--ui-radius-xl: 32px;
 	--ui-radius-nested: var(--ui-radius-sm); /* of a button within a frame */
 
-	/* Set this to the height of a bar at the bottom of the screen: notifications stay above it. */
+	/*
+	 * Layout. AppFrame, windows, TopBar and Scrollable read these, and say what follows from them to what is in them: see layout/place.ts.
+	 */
+	--ui-screen: 100vh; /* the height of the screen */
+	--ui-page-padding: 16px;
+	--ui-page-scrollbar: auto; /* `stable` keeps the room of the page's scrollbar, so that nothing moves when it comes */
+
+	/* What is around the page, see AppFrame. The app sets the size of each one it has. Notifications stay above the one at the bottom. */
+	--ui-side-bar: 0px;
+	--ui-top-bar: 0px;
 	--ui-bottom-bar: 0px;
 
-	/* Set this to the padding of the page: a PageBar reaches over it to the edges of the screen. */
-	--ui-page-padding: 0px;
+	--ui-window-padding: 16px;
+	--ui-window-side: 20px;
 
-	/* Below a window. In a window they are above it anyway. */
+	/* A TopBar: above it in a window, below it, between what is in it, and how much of it scrolls away. On a page there is the page's padding above it. */
+	--ui-bar-above: 8px;
+	--ui-bar-below: 12px;
+	--ui-bar-gap: 12px;
+	--ui-bar-hides: 0px;
+
+	/* The cross of a window. It is in the middle of the first line of a TopBar, this far from the side. */
+	--ui-cross: 32px;
+	--ui-cross-side: 10px;
+
+	--ui-empty-top: 40vh; /* above the one line of an empty page, and above a centered Loader */
+	--ui-list-least: 120px; /* a Scrollable that fills a page gets no lower: then the page scrolls too */
+	--ui-table-tick: 40px; /* a column with nothing but a box to tick */
+	--ui-scrollbar-size: 8px;
+
+	/* What lies over what. The titles of a table, a TopBar and the menus of AppFrame, then what opens over the page. In a window that is all above it anyway. */
+	--ui-z-titles: 100;
+	--ui-z-top: 110;
+	--ui-z-frame: 115;
 	--ui-z-overlay: 120;
 	--ui-z-menu: 140; /* menus and suggestions */
 	--ui-z-tooltip: 150;
@@ -330,6 +359,22 @@
 		--ui-radius-xs: 4px;
 		--ui-radius-sm: 8px;
 		--ui-radius-nested: 6px;
+
+		--ui-window-side: 16px;
+		--ui-bar-above: 16px;
+		--ui-bar-below: 8px;
+		--ui-bar-gap: 8px;
+		--ui-bar-hides: 8px;
+		--ui-cross: 40px;
+		--ui-cross-side: 4px;
+		--ui-empty-top: 30vh;
+	}
+}
+
+/* Without the bars of a phone's browser, which come and go */
+@supports (height: 100dvh) { /* newer: the browsers without it have 100vh */
+	:root {
+		--ui-screen: 100dvh; /* newer: see the line above */
 	}
 }
 
@@ -337,6 +382,7 @@ html {
 	margin: 0;
 	font-family: sans-serif;
 	line-height: 1.15;
+	scrollbar-gutter: var(--ui-page-scrollbar);
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }

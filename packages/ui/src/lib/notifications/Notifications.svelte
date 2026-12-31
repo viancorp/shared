@@ -1,4 +1,15 @@
-<!-- What `notifications` shows. Once, in the root layout. -->
+<!--
+	What `notifications` shows. Once, in the root layout. What is in it is a line that stays for as long as the app says, in the middle at the bottom: a
+	`Notification` about lost data, for example. On a phone the others stand above it.
+-->
+<script lang="ts" module>
+	import type {Snippet} from 'svelte';
+
+	export interface NotificationsProps {
+		children?: Snippet;
+	}
+</script>
+
 <script lang="ts">
 	import {flip} from 'svelte/animate';
 	import {prefersReducedMotion} from 'svelte/motion';
@@ -6,6 +17,8 @@
 	import {getTexts} from '../texts.svelte.js';
 	import Notification from './Notification.svelte';
 	import {type NotificationItem, notifications} from './notifications.js';
+
+	let {children}: NotificationsProps = $props();
 
 	const colors = {success: 'teal', warn: 'yellow', error: 'red', loading: 'accent'};
 
@@ -16,8 +29,10 @@
 </script>
 
 <div class="notifications">
+	<div class="line">{@render children?.()}</div>
+
 	{#each $notifications as item (item.id)}
-		<div transition:fly={{x: prefersReducedMotion.current ? 0 : 200, duration: 200}} animate:flip={{duration: 200}}>
+		<div class="item" transition:fly={{x: prefersReducedMotion.current ? 0 : 200, duration: 200}} animate:flip={{duration: 200}}>
 			<Notification
 				action={item.action && {...item.action, onclick: () => run(item)}}
 				color={colors[item.status]}
@@ -33,20 +48,43 @@
 <style>
 	/* The oldest at the bottom. Above a bar at the bottom, and out of the way of clicks beside it. */
 	.notifications {
+		--edge: var(--ui-space-lg);
+		--width: calc(100vw - 2 * var(--edge));
 		position: fixed;
 		z-index: var(--ui-z-notification);
-		right: 20px;
-		bottom: calc(20px + var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px));
+		right: var(--edge);
+		bottom: calc(var(--edge) + var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px));
 		display: flex;
 		flex-direction: column-reverse;
 		align-items: flex-end;
 		gap: 2px;
-		max-width: min(480px, calc(100vw - 40px));
+		max-width: min(480px, var(--width));
 		pointer-events: none;
 	}
 
-	.notifications > div {
-		min-width: min(300px, calc(100vw - 40px));
+	.item,
+	.line {
+		min-width: min(300px, var(--width));
 		pointer-events: auto;
+	}
+
+	.line:empty {
+		display: none;
+	}
+
+	@media not all and (pointer: coarse) and (max-width: 600px) {
+		.line {
+			position: fixed;
+			bottom: inherit;
+			left: 50%;
+			max-width: inherit;
+			transform: translateX(-50%);
+		}
+	}
+
+	@media (pointer: coarse) and (max-width: 600px) {
+		.line {
+			width: var(--width);
+		}
 	}
 </style>

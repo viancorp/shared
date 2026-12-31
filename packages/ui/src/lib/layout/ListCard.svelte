@@ -52,9 +52,8 @@
 	}
 
 	.isLow {
-		--height: 48px;
 		isolation: isolate;
-		min-height: var(--height);
+		min-height: var(--ui-control-lg);
 		border-radius: var(--ui-radius-nested);
 	}
 
@@ -89,7 +88,7 @@
 		flex: none;
 		align-items: stretch;
 		justify-content: center;
-		min-width: var(--height);
+		min-width: var(--ui-control-lg);
 		border-top-left-radius: inherit;
 		border-bottom-left-radius: inherit;
 		background-color: var(--ui-card-color, transparent);

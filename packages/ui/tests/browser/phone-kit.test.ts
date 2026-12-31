@@ -75,7 +75,7 @@ test.describe('on a phone', () => {
 	});
 
 	test('a card opens with a tap anywhere but on its actions', async ({page}) => {
-		const card = example(page, /^ListCard/).locator('.card').first();
+		const card = example(page, /^ListCard, with/).locator('.card').first();
 
 		await card.getByText('1957').tap();
 		await expect(last(page)).toHaveText('Last: opened Blue Train');
@@ -96,7 +96,7 @@ test.describe('on a phone', () => {
 	});
 
 	test('what is touched answers at once, and lets go when the finger moves on', async ({page}) => {
-		const card = example(page, /^ListCard/).locator('.card').first();
+		const card = example(page, /^ListCard, with/).locator('.card').first();
 		const touch = await finger(page);
 
 		const [x, y] = await touch.down(card.getByText('1957'));
@@ -135,7 +135,7 @@ test.describe('on a phone', () => {
 		// Nothing in the first moments
 		expect(await cards.first().evaluate(card => card.getAnimations()[0].effect!.getTiming())).toMatchObject({delay: 200, fill: 'backwards'});
 
-		const real = example(page, /^ListCard/).locator('.card').first();
+		const real = example(page, /^ListCard, with/).locator('.card').first();
 		expect(await height(cards.first())).toBeCloseTo(await height(real), 0);
 		await expect.poll(() => cards.evaluateAll(all => all.map(card => Number(getComputedStyle(card).opacity).toFixed(2)))).toEqual(['1.00', '0.67', '0.33']);
 	});
@@ -152,17 +152,62 @@ test.describe('on a phone', () => {
 		expect(await height(artists)).toBeGreaterThanOrEqual(44);
 	});
 
-	test('the buttons of a page stay at its top, edge to edge', async ({page}) => {
-		const region = page.getByRole('region', {name: 'Page'});
-		const button = region.getByRole('button', {name: 'New'});
-		await region.scrollIntoViewIfNeeded();
+	test('low rows: one line each, their names below one another, the code is a button of its own', async ({page}) => {
+		const rows = example(page, /^ListCard, a low row/).locator('.card');
+		expect(await Promise.all([rows.nth(0), rows.nth(2)].map(height))).toEqual([48, 48]);
+		expect(await height(rows.nth(1))).toBeGreaterThan(48);
 
-		const before = (await button.boundingBox())!;
-		await region.evaluate(element => element.scrollTo(0, 80));
-		expect(await button.boundingBox()).toEqual(before);
+		const row = rows.nth(1);
+		await row.scrollIntoViewIfNeeded();
+		const start = (await row.locator('.start').boundingBox())!;
+		expect([start.width, start.height]).toEqual([48, await height(row)]);
 
-		const [bar, box] = [(await button.locator('..').boundingBox())!, await region.evaluate(element => element.clientWidth)];
-		expect(bar.width).toBe(box);
+		// Also close to its edge
+		await page.touchscreen.tap(start.x + 3, start.y + 3);
+		await expect(last(page)).toHaveText('Last: code 7');
+		await row.getByText('Freddie').tap();
+		await expect(last(page)).toHaveText('Last: opened Freddie Freeloader');
+		await row.getByRole('button', {name: 'Copy'}).tap();
+		await expect(last(page)).toHaveText('Last: copied Freddie Freeloader');
+
+		await expect(page.locator('[data-pressed]')).toHaveCount(0);
+		const [copy, remove] = [(await row.getByRole('button', {name: 'Copy'}).boundingBox())!, (await row.getByRole('button', {name: 'Remove'}).boundingBox())!];
+		expect([copy.y, copy.x + copy.width + 4]).toEqual([remove.y, remove.x]);
+	});
+
+	test('a finger held on a row does what it is for, and letting go nothing more', async ({page}) => {
+		const row = example(page, /^ListCard, a low row/).locator('.card').first();
+		const touch = await finger(page);
+
+		for (const target of [row.locator('.main'), row.locator('.start button')]) {
+			await row.getByRole('button', {name: 'Copy'}).tap();
+			await touch.down(target);
+			await page.waitForTimeout(300);
+			await expect(last(page)).toHaveText('Last: copied So What');
+			await expect(last(page)).toHaveText('Last: held So What');
+
+			await touch.up();
+			await page.waitForTimeout(100);
+			await expect(last(page)).toHaveText('Last: held So What');
+			expect(await page.evaluate(() => String(getSelection()))).toBe('');
+		}
+	});
+
+	test('a finger that slides, or is held on an action, is no held row', async ({page}) => {
+		const row = example(page, /^ListCard, a low row/).locator('.card').first();
+		const touch = await finger(page);
+		await row.getByRole('button', {name: 'Copy'}).tap();
+
+		const [x, y] = await touch.down(row.locator('.main'));
+		await touch.move(x, y - 30);
+		await page.waitForTimeout(700);
+		await touch.up();
+		await expect(last(page)).toHaveText('Last: copied So What');
+
+		await touch.down(row.getByRole('button', {name: 'Remove'}));
+		await page.waitForTimeout(700);
+		await expect(last(page)).toHaveText('Last: copied So What');
+		await touch.up();
 	});
 
 	test('the day changes with the arrows and in the calendar, up to the last one', async ({page}) => {
@@ -264,6 +309,8 @@ test.describe('windows on a phone', () => {
 
 		const choices = sheet(page).getByRole('radio');
 		await expect(choices).toHaveText(['2', '1', '0']);
+		// From one side of the screen to the other
+		expect((await choices.first().boundingBox())!.width).toBe(360);
 		await choices.first().tap();
 		await expect(choices.first()).toBeChecked();
 		await sheet(page).getByRole('button', {name: 'Confirm'}).tap();
@@ -297,7 +344,7 @@ test.describe('on a wide touch screen, a till for example', () => {
 		await expect(field.locator('..').locator('.arrows button')).toHaveCount(2);
 
 		const touch = await finger(page);
-		await touch.down(example(page, /^ListCard/).locator('.card').first());
+		await touch.down(example(page, /^ListCard, with/).locator('.card').first());
 		await expect(page.locator('[data-pressed]')).toHaveCount(0);
 		await touch.up();
 	});

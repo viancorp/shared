@@ -1,11 +1,17 @@
 <script lang="ts">
-	import {ActionIcon, Badge, BottomMenu, Button, DateSwitch, Group, ListCard, PageBar, SkeletonCards, Stack, Switch, Text, Title} from '../lib/index.js';
+	import {ActionIcon, Badge, BottomMenu, DateSwitch, Group, ListCard, SkeletonCards, Stack, Switch, Text, Title} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import PlusIcon from './PlusIcon.svelte';
 	import Section from './Section.svelte';
 
 	const pages = [{value: 'albums', label: 'Albums'}, {value: 'artists', label: 'Artists'}, {value: 'settings', label: 'Settings'}];
 	const albums = [{title: 'Blue Train', years: '1957 - 1958', labels: ['Blue Note', 'Coltrane']}, {title: 'Kind of Blue', years: '1959', labels: ['Columbia']}];
+
+	const rows = [
+		{code: '101', title: 'So What', color: 'rgb(221 34 34 / .67)'},
+		{code: '7', title: 'Freddie Freeloader', note: 'With Wynton Kelly in place of Bill Evans, the only one of the five', color: 'rgb(34 221 34 / .67)', edge: 'var(--ui-orange-4)'},
+		{code: '1003', title: 'Blue in Green'},
+	];
 
 	let last = $state('nothing yet');
 	let menuPage = $state('albums');
@@ -37,6 +43,28 @@
 		<ListCard disabled onclick={() => last = 'must not happen'}>Disabled</ListCard>
 	</Example>
 
+	<Example name="ListCard, a low row with a start">
+		<Stack spacing={4}>
+			{#each rows as {code, title, note, color, edge} (code)}
+				<ListCard
+					onclick={() => last = `opened ${title}`}
+					onhold={() => last = `held ${title}`}
+					style="{color ? `--ui-card-color: ${color};` : ''} {edge ? `--ui-card-edge: ${edge}` : ''}"
+				>
+					{#snippet start()}<button onclick={() => last = `code ${code}`} style="border: 0; background: none; color: inherit; font: inherit"><Text weight="bold">{code}</Text></button>{/snippet}
+
+					<Text>{title}</Text>
+					{#if note}<Text color="dimmed" size="sm">{note}</Text>{/if}
+
+					{#snippet actions()}
+						<ActionIcon label="Copy {title}" onclick={() => last = `copied ${title}`} size="lg"><PlusIcon/></ActionIcon>
+						<ActionIcon label="Remove {title}" onclick={() => last = `removed ${title}`} size="lg"><PlusIcon/></ActionIcon>
+					{/snippet}
+				</ListCard>
+			{/each}
+		</Stack>
+	</Example>
+
 	<Example name="SkeletonCards">
 		<Switch bind:checked={isLoading} label="Loading cards"/>
 
@@ -49,22 +77,8 @@
 		<DateSwitch bind:value={day} max={new Date(2027, 2, 2)}/>
 	</Example>
 
-	<Example name="PageBar">
-		<div aria-label="Page" role="region" style="--ui-page-padding: 16px; height: 160px; overflow-y: auto; padding: 16px; border: 1px dashed gray">
-			<Stack spacing="xs">
-				<PageBar>
-					<Button aria-label="Search" variant="light"><PlusIcon/></Button>
-					<Button aria-label="New" color="green"><PlusIcon/></Button>
-				</PageBar>
-
-				{#each {length: 12}, line (line)}<Text>Line {line + 1}</Text>{/each}
-			</Stack>
-		</div>
-	</Example>
-
 	<Example name="BottomMenu">
-		<!-- With a transform it lies at the bottom of this box, and not of the screen. -->
-		<div style="--ui-bottom-bar: 59px; height: 100px; transform: translate(0); border: 1px dashed gray">
+		<div style="--ui-bottom-bar: 59px; border: 1px dashed gray">
 			<BottomMenu
 				aria-label="Main"
 				items={pages}

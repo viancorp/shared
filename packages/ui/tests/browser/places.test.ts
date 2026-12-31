@@ -1,0 +1,260 @@
+import type {Locator, Page} from '@playwright/test';
+import {expect, test} from './page.js';
+
+const box = async (target: Locator) => (await target.boundingBox())!;
+const bottom = async (target: Locator) => { const {y, height} = await box(target); return y + height; };
+const list = (page: Page, name = 'List') => page.getByRole('region', {name});
+const scroll = (target: Locator, to: number) => target.evaluate((element, to) => element.scrollTop = to, to);
+const bar = (page: Page) => page.locator('main .bar').first();
+
+/** How far something can be scrolled */
+const hidden = (target: Locator) => target.evaluate(element => element.scrollHeight - element.clientHeight);
+const pageHides = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight);
+
+/** Buttons and fields in view whose middle belongs to something else. `below`: what is higher up is behind the titles of its table. */
+const covered = (page: Page, below = 0) => page.evaluate(below => {
+	const scope = [...document.querySelectorAll('[role=dialog]')].pop() ?? document.body;
+
+	return [...scope.querySelectorAll('button, input')].filter(control => {
+		const {x, y, width, height} = control.getBoundingClientRect();
+		// What its list has scrolled away is not in view.
+		const list = control.closest('.scrollable');
+		const area = list?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
+		const titles = control.closest('table')?.querySelector('thead')?.offsetHeight ?? 0;
+		const [left, top] = [x + width / 2, y + height / 2];
+		const isAway = titles > 0 && top < area.top + titles + (list ? 0 : below);
+
+		return width > 0 && !isAway && top < Math.min(area.bottom, innerHeight) && !control.contains(document.elementFromPoint(left, top));
+	}).map(control => control.outerHTML.slice(0, 80));
+}, below);
+
+test.use({viewport: {width: 1100, height: 700}});
+
+test.describe('a page that scrolls', () => {
+	for (const [menu, top, left] of [['side', 0, 180], ['header', 70, 0]] as const) {
+		test(`${menu}: the bar reaches to its edges and stays, the titles of the table and what stays come right below it`, async ({page, open}) => {
+			await open(`/places?page=long&menu=${menu}`);
+			const width = await page.evaluate(() => document.documentElement.clientWidth);
+			expect(await box(bar(page))).toEqual({x: left, y: top, width: width - left, height: 64});
+			await expect(page.getByRole('heading', {name: 'Songs'})).toBeInViewport({ratio: 1});
+			expect((await box(page.getByText('Preview'))).x).toBeGreaterThan(left + 200);
+
+			await page.evaluate(() => scrollTo(0, 500));
+			expect((await box(bar(page))).y).toBe(top);
+			expect((await box(page.getByRole('columnheader', {name: 'Note'}))).y).toBe(top + 64);
+			expect(await box(page.getByText('Preview').locator('xpath=ancestor-or-self::*[contains(@class, "stays")]'))).toMatchObject({y: top + 56});
+			expect(await covered(page, top + 64)).toEqual([]);
+		});
+	}
+
+	test('the titles stay below a bar that takes two lines', async ({page, open}) => {
+		await open('/places?page=long&fields=4');
+		const {height} = await box(bar(page));
+		expect(height).toBe(64 + 36 + 12);
+
+		await page.evaluate(() => scrollTo(0, 500));
+		expect((await box(page.getByRole('columnheader', {name: 'Note'}))).y).toBe(height);
+	});
+
+	test('Shift and Tab bring each field out of the bar', async ({page, open}) => {
+		await open('/places?page=long');
+		await page.getByLabel('Note 40').focus();
+
+		for (let row = 39; row > 0; row--) {
+			await page.keyboard.press('Shift+Tab');
+			const field = page.getByLabel(`Note ${row}`, {exact: true});
+			await expect(field).toBeFocused();
+			expect((await box(field)).y).toBeGreaterThanOrEqual(64);
+		}
+	});
+
+	test('on a short screen the bar scrolls away', async ({page, open}) => {
+		await page.setViewportSize({width: 1100, height: 240});
+		await open('/places?page=long');
+		await page.evaluate(() => scrollTo(0, 500));
+
+		await expect(bar(page)).not.toBeInViewport();
+		expect((await box(page.getByRole('columnheader', {name: 'Note'}))).y).toBe(0);
+	});
+});
+
+test.describe('a page on which only the list scrolls', () => {
+	const scrollable = (page: Page) => page.locator('main .scrollable');
+
+	for (const alert of ['', '&alert']) {
+		test(`it takes what is left, the end of the page is at its end${alert && ', also below something else'}`, async ({page, open}) => {
+			await open(`/places?page=list&rows=60${alert}`);
+			const title = page.getByRole('columnheader', {name: 'Note'});
+			const before = await box(title);
+
+			expect(await pageHides(page)).toBe(0);
+			expect(await bottom(scrollable(page))).toBe(700);
+			expect((await box(scrollable(page))).y + (await box(scrollable(page))).height).toBe(700);
+			// Its scrollbar is at the edge of the screen, and it is as wide as the bar.
+			expect((await box(scrollable(page))).x + (await box(scrollable(page))).width).toBe(1100);
+			expect((await box(page.getByRole('table'))).x + (await box(page.getByRole('table'))).width).toBe((await box(page.getByRole('button', {name: 'New', exact: true}))).x + (await box(page.getByRole('button', {name: 'New', exact: true}))).width);
+
+			await scroll(scrollable(page), 1e6);
+			expect(await box(title)).toEqual(before);
+			expect(await bottom(page.getByRole('table'))).toBeCloseTo(700 - 16, -.3);
+			expect(await covered(page)).toEqual([]);
+		});
+	}
+
+	test('with two rows nothing scrolls, and the columns are as wide as with sixty', async ({page, open}) => {
+		await open('/places?page=list&rows=60');
+		const {width} = await box(page.getByRole('table'));
+		await open('/places?page=list&rows=2');
+
+		expect(await pageHides(page)).toBe(0);
+		expect(await hidden(scrollable(page))).toBe(0);
+		expect((await box(page.getByRole('table'))).width).toBe(width);
+	});
+
+	test('something can stand below it', async ({page, open}) => {
+		await open('/places?page=list&rows=60&below');
+		expect(await pageHides(page)).toBe(0);
+		expect(await bottom(page.getByRole('button', {name: 'Next page'}))).toBe(700 - 16);
+		expect(await bottom(scrollable(page))).toBe(700 - 16 - 36 - 16);
+	});
+
+	test('on a low screen it keeps a least height, and the page scrolls too', async ({page, open}) => {
+		await page.setViewportSize({width: 1100, height: 160});
+		await open('/places?page=list&rows=60');
+		expect((await box(scrollable(page))).height).toBe(120);
+		expect(await pageHides(page)).toBeGreaterThan(0);
+	});
+});
+
+test.describe('columns with a list each', () => {
+	for (const [name, query, top] of [['alone', '', 16], ['below a bar', '&bar', 64]] as const) {
+		test(`${name}: as high as there is room`, async ({page, open}) => {
+			await open(`/places?page=columns${query}`);
+			expect(await pageHides(page)).toBe(0);
+			expect((await box(page.getByRole('heading', {name: 'All'}))).y).toBe(top);
+			expect(await bottom(list(page, 'Many'))).toBe(700 - 16);
+			expect(await hidden(list(page, 'Few'))).toBe(0);
+			expect(await hidden(list(page, 'Many'))).toBeGreaterThan(1000);
+			expect(await covered(page)).toEqual([]);
+		});
+	}
+});
+
+test.describe('windows with a list', () => {
+	async function openWindow(page: Page, open: (path: string) => Promise<void>, name: string, query = '') {
+		await open(`/places?page=windows${query}`);
+		await page.getByRole('button', {name}).click();
+		await page.waitForTimeout(500); // it opens a little smaller, and takes no clicks yet
+	}
+
+	const dialog = (page: Page) => page.getByRole('dialog');
+	const middle = async (target: Locator) => { const {y, height} = await box(target); return y + height / 2; };
+
+	test('a smaller window is as high as three rows', async ({page, open}) => {
+		await openWindow(page, open, 'A smaller window', '&rows=3');
+		expect(await hidden(list(page))).toBe(0);
+		expect(await bottom(dialog(page))).toBe(await bottom(page.getByRole('table')) + 16);
+	});
+
+	test('with sixty it ends on the screen, and only its list scrolls', async ({page, open}) => {
+		await openWindow(page, open, 'A smaller window', '&rows=60');
+		expect(await box(dialog(page))).toMatchObject({y: 20, height: 660});
+		expect(await hidden(page.locator('.scrim'))).toBe(0);
+		expect(await hidden(list(page))).toBeGreaterThan(1000);
+
+		const title = page.getByRole('columnheader', {name: 'Note'});
+		const before = await box(title);
+		await scroll(list(page), 1e6);
+		expect(await box(title)).toEqual(before);
+		expect(await covered(page)).toEqual([]);
+	});
+
+	for (const name of ['A smaller window', 'The whole screen']) {
+		test(`${name}: title, buttons and cross are on one line`, async ({page, open}) => {
+			await openWindow(page, open, name);
+			const cross = dialog(page).getByRole('button', {name: 'Close'});
+			const save = dialog(page).getByRole('button', {name: 'Save'});
+
+			expect(await middle(cross)).toBe(await middle(save));
+			expect((await box(save)).x + (await box(save)).width + 12).toBe((await box(cross)).x);
+			expect((await box(save)).y).toBe((await box(dialog(page))).y + 8);
+		});
+	}
+
+	test('one of the whole screen: only the list scrolls', async ({page, open}) => {
+		await openWindow(page, open, 'The whole screen');
+		expect(await hidden(page.locator('.scrim'))).toBe(0);
+		expect(await bottom(list(page))).toBe(700);
+		expect((await box(list(page))).y).toBe(56);
+	});
+
+	test('a button in the middle is in the middle of the screen', async ({page, open}) => {
+		await openWindow(page, open, 'With a button in the middle');
+		const {x, width} = await box(dialog(page).getByRole('button', {name: 'Save'}));
+		expect(x + width / 2).toBeCloseTo(1100 / 2, 0);
+	});
+
+	test('below few songs the buttons to add have all the room that is left', async ({page, open}) => {
+		await openWindow(page, open, 'A list that gives way');
+		expect(await hidden(page.locator('.scrim'))).toBe(0);
+		expect(await hidden(list(page, 'Songs'))).toBe(0);
+		expect(await bottom(list(page, 'Songs'))).toBeCloseTo(await bottom(page.getByRole('table')), 0);
+		expect(await bottom(list(page, 'Add'))).toBe(700);
+		expect(await covered(page)).toEqual([]);
+	});
+
+	test('below many songs they give way, down to what the app says, then the songs scroll', async ({page, open}) => {
+		await openWindow(page, open, 'A list that gives way', '&songs=40');
+		expect((await box(list(page, 'Add'))).height).toBe(200);
+		expect(await bottom(list(page, 'Add'))).toBe(700);
+		expect(await hidden(list(page, 'Songs'))).toBeGreaterThan(100);
+
+		// Closed it is one line, as high as that.
+		await page.getByRole('button', {name: 'Add songs'}).click();
+		expect((await box(list(page, 'Add'))).height).toBe(60);
+		expect(await hidden(list(page, 'Add'))).toBe(0);
+	});
+
+	test('a button stays under the mouse while the list above it grows', async ({page, open}) => {
+		await openWindow(page, open, 'A list that gives way', '&songs=5');
+		await scroll(list(page, 'Add'), 100);
+		const button = page.getByRole('button', {name: 'Add number 30', exact: true});
+		const {y} = await box(button);
+
+		for (let songs = 6; songs < 10; songs++) {
+			await button.click();
+			await expect(page.getByRole('cell', {name: `Song ${songs}`})).toBeVisible();
+			await page.waitForTimeout(50);
+			expect((await box(button)).y).toBeCloseTo(y, 0);
+		}
+	});
+});
+
+test('one line of an empty page, and what loads it, stand at the same height', async ({page, open}) => {
+	await open('/places?page=empty');
+	const top = 16 + 700 * .4;
+	expect((await box(page.getByRole('heading', {name: 'No songs'}))).y).toBeCloseTo(top, 0);
+
+	await open('/places?page=empty&loading');
+	const {x, y, width} = (await page.locator('main .loader').evaluate(element => {
+		const {x, y, width} = element.parentElement!.getBoundingClientRect();
+		const own = getComputedStyle(element);
+		return {x: x + parseFloat(own.marginLeft), y: y + 16 + parseFloat(own.marginTop), width: width - parseFloat(own.marginLeft) - parseFloat(own.marginRight)};
+	}));
+	expect(y).toBeCloseTo(top, 0);
+	expect(x).toBeGreaterThan(180);
+	expect(width).toBeGreaterThan(0);
+});
+
+test('a new version is told over all of it, a line that stays in the middle at the bottom', async ({page, open}) => {
+	await open('/places?page=windows&menu=header&banner&line');
+	await page.getByRole('button', {name: 'The whole screen'}).click();
+	await page.waitForTimeout(500);
+
+	const version = page.getByText('New version');
+	expect(await version.evaluate(element => { const {x, y, width, height} = element.getBoundingClientRect(); return element.contains(document.elementFromPoint(x + width / 2, y + height / 2)); })).toBe(true);
+
+	const {x, y, width, height} = await box(page.getByRole('alert').filter({hasText: 'The list is not live'}));
+	expect(x + width / 2).toBeCloseTo(550, 0);
+	expect(y + height).toBeCloseTo(700 - 20, 0);
+});

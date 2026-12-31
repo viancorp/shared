@@ -1,52 +1,144 @@
+<!-- A part of a page or a window that scrolls on its own. A `TopBar` in it stays at its top, and so do the titles of a `Table`. -->
 <script lang="ts" module>
 	import type {BoxProps, Length} from '../style.js';
 
-	export interface ScrollableProps extends BoxProps {
-		/** Any CSS length, `calc(100vh - 165px)` for example */
-		height: Length;
+	interface Shared extends BoxProps {
 		noScrollbars?: boolean;
 		/** What is wider can be moved sideways too, a `Table` with many columns for example. Otherwise it is cut off. */
 		sideways?: boolean;
+		/** Reaches to the sides of the page or window, and to its lower end if it is the last one there. What is in it stays in line with the rest. */
+		toEdge?: boolean;
 	}
+
+	interface Filling {
+		/** Takes the height that is left on a page, in a window of the whole screen or in a `Stack fits` */
+		fills: true;
+		height?: undefined;
+		atLeast?: undefined;
+	}
+
+	interface Sized {
+		/** Any CSS length */
+		height: Length;
+		fills?: false;
+		atLeast?: undefined;
+	}
+
+	interface Yielding {
+		height: 'auto';
+		fills?: false;
+		/**
+		 * For the last part of a `Stack fits`: as high as what is in it, but when there is no room it gives way before the others, down to so many pixels.
+		 * What one sees in it stays where it is on the screen.
+		 */
+		atLeast?: number;
+	}
+
+	export type ScrollableProps = Shared & (Filling | Sized | Yielding);
 </script>
 
 <script lang="ts">
+	import {onMount} from 'svelte';
+	import {type Bar, needsColumn, setPlace} from '../layout/place.js';
 	import {length, styles, takeSpacing} from '../style.js';
 
-	let {height, noScrollbars = false, sideways = false, class: className, style, children, ...props}: ScrollableProps = $props();
+	let {
+		height, fills = false, atLeast, noScrollbars = false, sideways = false, toEdge = false,
+		class: className, style, children, ...props
+	}: ScrollableProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
+
+	let bar = $state<Bar>();
+	setPlace({kind: 'list', setBar: next => bar = next});
+
+	let element: HTMLElement;
+
+	onMount(() => {
+		if (fills || toEdge || atLeast) needsColumn(element, `\`Scrollable ${fills ? 'fills' : toEdge ? 'toEdge' : 'atLeast'}\``);
+	});
+
+	let offsetHeight = $state(0);
+	let lastHeight = 0;
+
+	// Its upper end moves when it gives way. What is in it does not: a button there is often clicked twice.
+	$effect(() => {
+		if (atLeast) element.scrollTop += lastHeight - offsetHeight;
+		lastHeight = offsetHeight;
+	});
 </script>
 
-<div {...rest} class={['scrollable', {noScrollbars, sideways}, className]} style={styles(`height:${length(height)}`, spacing, style)}>
+<div
+	{...rest}
+	bind:this={element}
+	bind:offsetHeight
+	class={['scrollable', {fills, givesWay: atLeast, toEdge, noScrollbars, sideways, hasStickyBar: bar?.isSticky}, className]}
+	style={styles(height !== undefined && `height:${length(height)}`, !!atLeast && `--at-least:${atLeast}px`, bar && `--bar-height:${bar.height}px`, spacing, style)}
+>
 	{@render children?.()}
 </div>
 
 <style>
 	.scrollable {
-		padding-right: 10px;
+		--edge-top: 0px;
+		--edge-side: 0px;
+		--edge-end: var(--ui-space-xs);
+		--edge-bottom: 0px;
+		--bar-above: var(--ui-bar-below);
+		--bar-end: var(--edge-end);
+		--bar-top: 0px;
+		--room: none;
+		--room-height: auto;
+		--stay-top: 0px;
+		--ui-table-header-top: 0px;
+		padding-right: var(--edge-end);
 		overflow-x: hidden;
 		overflow-y: auto;
 		scrollbar-gutter: stable; /* what is in it keeps its width when the bar comes */
+	}
+
+	.hasStickyBar {
+		--stay-top: var(--bar-height);
+		--ui-table-header-top: var(--bar-height);
+		scroll-padding-top: var(--bar-height);
 	}
 
 	.sideways {
 		overflow-x: auto;
 	}
 
-	.scrollable::-webkit-scrollbar {
-		width: 8px;
-		height: 8px;
+	.fills {
+		box-sizing: border-box;
+		flex: 1 1 var(--fill);
+		min-height: var(--fill-least);
+		overscroll-behavior: contain;
 	}
 
-	.scrollable::-webkit-scrollbar-track {
-		border-radius: 20px;
-		background-color: var(--ui-scrollbar-track);
+	/* The rest of a column has the height it says. */
+	:global([data-column]) > .scrollable:not(.fills, .givesWay) {
+		flex: none;
 	}
 
-	.scrollable::-webkit-scrollbar-thumb {
-		border-radius: 20px;
-		background-color: var(--ui-scrollbar);
+	.givesWay {
+		flex: 0 1000 auto;
+		min-height: min(var(--at-least), 40vh);
+		overscroll-behavior: contain;
+	}
+
+	/* The padding of its place is its own then, but for the part that its scrollbar takes. */
+	.toEdge {
+		--edge-side: inherit;
+		--edge-bottom: inherit;
+		--edge-end: calc(var(--edge-side) - var(--ui-scrollbar-size));
+		box-sizing: border-box;
+		margin-right: calc(-1 * var(--edge-side));
+		margin-left: calc(-1 * var(--edge-side));
+		padding-left: var(--edge-side);
+	}
+
+	.toEdge:last-child {
+		margin-bottom: calc(-1 * var(--edge-bottom));
+		padding-bottom: var(--edge-bottom);
 	}
 
 	.noScrollbars {
@@ -55,5 +147,33 @@
 
 	.noScrollbars::-webkit-scrollbar {
 		display: none;
+	}
+
+	/* A phone has its own, over what scrolls. */
+	@media not all and (pointer: coarse) and (max-width: 600px) {
+		.scrollable:not(.noScrollbars)::-webkit-scrollbar {
+			width: var(--ui-scrollbar-size);
+			height: var(--ui-scrollbar-size);
+		}
+
+		.scrollable::-webkit-scrollbar-track {
+			border-radius: 20px;
+			background-color: var(--ui-scrollbar-track);
+		}
+
+		.scrollable::-webkit-scrollbar-thumb {
+			border-radius: 20px;
+			background-color: var(--ui-scrollbar);
+		}
+	}
+
+	@media (pointer: coarse) and (max-width: 600px) {
+		.scrollable {
+			--edge-end: 0px;
+		}
+
+		.toEdge {
+			--edge-end: var(--edge-side);
+		}
 	}
 </style>

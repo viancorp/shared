@@ -14,7 +14,9 @@ export default defineConfig({
 		timezoneId: 'Europe/Rome',
 	},
 	projects: [
-		{name: 'desktop', use: {viewport: {width: 1280, height: 900}}, testIgnore: '**/phone*.test.ts'},
+		{name: 'desktop', use: {viewport: {width: 1280, height: 900}}, testIgnore: ['**/phone*.test.ts', '**/places.test.ts']},
+		// With scrollbars that take room, as on Windows
+		{name: 'scrollbars', use: {launchOptions: {executablePath: process.env.CHROMIUM, ignoreDefaultArgs: ['--hide-scrollbars']}}, testMatch: '**/places.test.ts'},
 		{name: 'phone', use: {...devices['Pixel 7'], viewport: {width: 360, height: 740}}, testMatch: ['**/phone*.test.ts', '**/modals.test.ts', '**/floating.test.ts']},
 	],
 	webServer: {

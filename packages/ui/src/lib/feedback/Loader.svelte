@@ -7,13 +7,15 @@
 		/** A size, or pixels */
 		size?: Size | number;
 		color?: Color;
+		/** The only thing on a page: in the middle, as far down as a CenterTitle */
+		centered?: boolean;
 	}
 </script>
 
 <script lang="ts">
 	import {styles, takeSpacing, tone} from '../style.js';
 
-	let {size = 'md', color = 'accent', class: className, style, ...props}: LoaderProps = $props();
+	let {size = 'md', color = 'accent', centered = false, class: className, style, ...props}: LoaderProps = $props();
 
 	const sizes: Record<Size, number> = {xs: 18, sm: 22, md: 36, lg: 44, xl: 58};
 
@@ -25,7 +27,7 @@
 <svg
 	aria-hidden="true"
 	{...rest}
-	class={['loader', className]}
+	class={['loader', {centered}, className]}
 	width={pixels}
 	height={pixels}
 	viewBox="0 0 38 38"
@@ -41,6 +43,12 @@
 <style>
 	.loader {
 		animation: spin 1s linear infinite;
+	}
+
+	.centered {
+		display: block;
+		flex: none;
+		margin: var(--ui-empty-top) auto 0;
 	}
 
 	@keyframes spin {

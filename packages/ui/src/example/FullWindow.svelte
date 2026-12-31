@@ -1,6 +1,6 @@
 <!-- Asks before it closes, once something was typed. Its top stays while the table scrolls. -->
 <script lang="ts">
-	import {Alert, Button, DatePicker, Group, modals, Stack, Table, TextInput, type WindowProps, WindowTop} from '../lib/index.js';
+	import {Alert, Button, DatePicker, Group, modals, Stack, Table, TextInput, TopBar, type WindowProps} from '../lib/index.js';
 
 	let {close}: WindowProps<string> = $props();
 
@@ -9,8 +9,8 @@
 	modals.beforeClose(() => !name || modals.confirm('Leave without saving?'));
 </script>
 
-<WindowTop>
-	<Stack>
+<TopBar>
+	<Stack style="width: 100%">
 		<Alert color="blue" style="text-align: center" variant="filled">The cross stays above this</Alert>
 
 		<Group align="end">
@@ -19,7 +19,7 @@
 			<Button color="green" onclick={() => close(name)}>Save</Button>
 		</Group>
 	</Stack>
-</WindowTop>
+</TopBar>
 
 <Table mt="md">
 	<thead>

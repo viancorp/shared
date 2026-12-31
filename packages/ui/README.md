@@ -19,7 +19,7 @@ The token, with `read:packages`, is in `~/.npmrc` of whoever installs. A workflo
 <!-- src/routes/+layout.svelte -->
 <script lang="ts">
 	import '@viancorp/ui/theme.css';
-	import {Modals, Notifications, setTexts} from '@viancorp/ui';
+	import {AppFrame, Modals, Notifications, setTexts} from '@viancorp/ui';
 
 	let {children} = $props();
 
@@ -29,7 +29,11 @@ The token, with `read:packages`, is in `~/.npmrc` of whoever installs. A workflo
 <Modals/>
 <Notifications/>
 
-{@render children()}
+<AppFrame>
+	{#snippet side()}<MainMenu/>{/snippet}
+
+	{@render children()}
+</AppFrame>
 ```
 
 The words are English until the app gives its own. `Texts` lists them all, and what `setTexts` leaves out stays English. Names of days and months, and how decimals are
@@ -134,10 +138,65 @@ can't be chosen. Escape goes back to the days first, then closes the window.
 <Calendar onchange={date => period = nextPeriod(period, date)} range={period}/>
 ```
 
+## Layout
+
+An app says what a page has: a title, buttons, a list. The library knows where that goes. An app that needs a `calc()`, a negative margin, `position: sticky`, `z-index` or `100vh` for its layout misses a part
+that belongs here.
+
+**`AppFrame`** is the main menu and the page beside it, once, in the root layout. It takes `side`, `header` or `footer`, and `banner` for something over all of it, windows too. The app says how large its menu
+is, in its CSS after `theme.css`: `:root { --ui-side-bar: 230px; }`, `--ui-top-bar` or `--ui-bottom-bar`. The padding of the page is `--ui-page-padding`, 16 pixels. What is not a prop goes to `<main>`.
+
+A page needs nothing else: it scrolls as a whole. These are for what should stay in view:
+
+| On this page or in this window | write |
+|---|---|
+| A title or buttons stay at the top | `<TopBar>` as the first thing |
+| **Page**, only the list scrolls | `<TopBar>...</TopBar> <Scrollable fills toEdge>...</Scrollable>`, one after the other, right on the page |
+| **Window of the whole screen**, only the list scrolls | the same |
+| **Smaller window**, only the list scrolls | `<Stack fits> <TopBar>...</TopBar> <Scrollable fills>...</Scrollable> </Stack>`. The window is as high as its contents, and at most as high as the screen |
+| **Window at the bottom of a phone** | nothing: it is as high as its contents, and scrolls as a whole. What is written for a smaller window is right there too |
+| **Columns, each with its list** | a `<Stack fits>` in each `Grid.Col`, with everything of that column in it. A `TopBar` over all columns stands before the `Grid` |
+| **Two lists one above the other**, both in view | a `<Stack fits>`, in it a `Scrollable fills`, and as the last one a `Scrollable height="auto" atLeast={200}` |
+| A column that stays while the others scroll | `<Grid.Col stays>`, if it is not higher than the screen |
+| One line on an empty page | `<CenterTitle>` |
+| Nothing but a spinner | `<Loader centered/>` |
+
+```svelte
+<TopBar>
+	<Title order={3}>Songs</Title>
+
+	{#snippet end()}<Button color="green">New</Button>{/snippet}
+</TopBar>
+
+{#if isOff}<Alert mb="md">The printer is off</Alert>{/if}
+
+<Scrollable fills toEdge>
+	<Table>...</Table>
+</Scrollable>
+```
+
+**`TopBar`** has in it what stands at the left, and as `end` what stands at the right. It reaches to the edges of its page or window, and wraps when it has to. In a window it shares its line with the cross. It
+is as high as with a button from the start, so nothing moves when one comes. `centered` is for one thing in the middle of the screen. What is to be as wide as the bar says `style="width: 100%"`. On a screen
+where it would take more than a quarter of the height it scrolls away. On a phone 8 of the 16 pixels above it do.
+
+**`Scrollable`** is a part that scrolls on its own. It has a `height`, or it `fills`: then it takes what the others in its column leave. Such a column is a page, a window of the whole screen, or a `Stack fits`.
+It has to stand right in it, not in a `div`: while an app is written it throws an error that says so.
+
+- `toEdge` puts its scrollbar at the edge of the screen or window, and if it is the last thing there also its end. What is in it stays in line with the rest.
+- `height="auto" atLeast={200}`, for the last one in a `Stack fits`: as high as its contents. When there is no room it gives way before the others, down to so many pixels. What one sees in it stays under the mouse
+  meanwhile: a button that adds a line above can be clicked again and again. Without `atLeast` it does not give way.
+- On a page a list that fills gets no lower than `--ui-list-least`, 120 pixels. Then the page scrolls too.
+- It can have a `TopBar` of its own, and the titles of a `Table` stay at its top.
+
+**`Stack fits`** is as high as the room of its page or window, without the `TopBar` before it. Nothing else may stand above or below it, all of that goes into it: if not, the console warns while an app is written.
+
+A part with another ground than the page says so once, `style="--ui-ground: ..."`: a `TopBar` in it and the columns that stay in a `Table` have it, too.
+
+All of it in one app: http://127.0.0.1:3010/places, its code is in `src/example/places`.
+
 ## Tables
 
-`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below what `--ui-table-header-top` says: a bar of the page, or a `WindowTop`. Five attributes say what a row or
-a cell is:
+`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below a `TopBar` if there is one. Six attributes say what a row or a cell is:
 
 | | |
 |---|---|
@@ -145,6 +204,7 @@ a cell is:
 | `<tr data-opens>` | A click opens something. The row answers more clearly to the mouse, and also when a button in it has the focus of the keyboard. The click itself, and a button for the keyboard, are up to the app |
 | `<tr data-fields>` | Its values are changed where they stand, see below |
 | `<td data-stays>`, and its `<th>` | Stays at the left when the table is moved sideways, see below |
+| `<td data-stays="tick">`, and its `<th>` | The same for a first column with nothing but a box to tick. The next one with `data-stays` stays beside it |
 | `<td colspan={4} data-empty>` | "No orders", when there is nothing to show |
 
 A row or a cell has the `background-color` the app gives it, also under the mouse. A row in `<tfoot>` is the total.
@@ -162,8 +222,19 @@ entry, Escape takes it back. Any field can be in it, without a `label` but with 
 While the promise of `onchange` is not over, `RowText` shows the new text, then `value`. So the app can ask or refuse. Where columns are narrow, `--ui-row-field-space` is the room between a
 text and its frame.
 
-A table that is too wide goes into `<Scrollable height="calc(100vh - 165px)" sideways>`, with a `min-width` if its texts would be too narrow otherwise. Then it moves sideways below its titles, and
-the columns with `data-stays` stay. A second one says where: `style="left: 40px"`, the width of the first. On another ground than the page's, a window for example, give `--ui-table-background`.
+`data-fields` is not only for a `<tr>`. A row can be any element, with columns of the app's own.
+
+| In such a row | |
+|---|---|
+| `<button data-field>` | An app's own element stands like a field: its text in line with the others, its ground around it, as high as they are. The colours are the app's |
+| `<div data-field="group">` | The fields in it are one frame: a day and its hour, side by side or one below the other |
+| `--ui-row-field-rest` | The ground of fields while the mouse is elsewhere. On a cell it lights it up, under the mouse as well: `<td style="--ui-row-field-rest: var(--ui-yellow-4); color: ...">` |
+| `--ui-row-field-line` | Their frame meanwhile. With both on a row its fields always show |
+
+A field that is `disabled` stays a text under the mouse. A row whose fields always show leaves out the two variables when it is locked.
+
+A table that is too wide goes into a `Scrollable` that is `sideways`, with a `min-width` if its texts would be too narrow otherwise. Then it moves sideways below its titles, and the columns with
+`data-stays` stay.
 
 Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again give them a width: `style="table-layout: fixed"` and a `<colgroup>`. Then
 `<thead>` and `<tbody>` have to be written out, the browser adds them otherwise and Svelte does not find its rows.
@@ -212,10 +283,10 @@ seen. An app that wants other sizes sets them again under the same condition. To
 |---|---|
 | `Press` | Once, beside `Modals`. What is touched lights up at once, and lets go when the finger moves on. For every `<button>`, also the app's own |
 | `ListCard` | A card that opens something: all of it is one button. `actions` are `ActionIcon size="lg"` at its right end. A state is a `style="background-color: ..."` |
+| `ListCard` with a `start` | A low row, for a list of many: a code at its left end, its text, and the `actions` side by side. See below |
 | `SkeletonCards` | In place of `ListCard`s while they load, as high as a card with a name, a line and tags. `actions` for those that have some |
 | `DateSwitch` | The day of a page, with arrows and the calendar |
-| `PageBar` | The buttons of a page, first on it. They stay in view. It covers `--ui-page-padding`, which the app also gives its page |
-| `BottomMenu` | The main pages. The app sets its height, `--ui-bottom-bar`, and says which one is lit |
+| `BottomMenu` | The main pages, for the `footer` of `AppFrame`. The app says which one is lit |
 
 ```svelte
 <ListCard onclick={open}>
@@ -225,10 +296,25 @@ seen. An app that wants other sizes sets them again under the same condition. To
 </ListCard>
 ```
 
-What is in a `ListCard` can't be a button itself.
+What is in a `ListCard` can't be a button itself, but for what is in its `start`: a button there fills it.
+
+```svelte
+<ListCard onclick={open} onhold={openDays} style="--ui-card-color: {color}; {isLate ? '--ui-card-edge: orange' : ''}">
+	{#snippet start()}<EditableText onchange={setCode} value={code}>{code}</EditableText>{/snippet}
+
+	{name}
+
+	{#snippet actions()}<ActionIcon label="Remove" onclick={remove} size="lg"><CrossIcon/></ActionIcon>{/snippet}
+</ListCard>
+```
+
+Such a row has `--ui-card-color` behind its `start`, and a shade of it behind the rest. `--ui-card-edge` is a line down its left end. For names that stand below one another give what is in each `start` the same width.
+
+`onhold` is a finger that stays for half a second, on any `ListCard` and anywhere but on its `actions`. Letting go does nothing more, no text gets chosen, and the browser's own menu stays closed. Nobody sees that
+it is there: it should never be the only way.
 
 Windows need nothing from the app. One that is not the whole screen lies at the bottom, above the keyboard, whatever its `size` and `centered` say, and a finger pulls it down to close
-it. A whole screen has its name, or its button to save, in a `WindowTop`: that is one line with the cross.
+it. A whole screen has its name, or its button to save, in a `TopBar`: that is one line with the cross.
 
 ## Rows in view
 
@@ -305,8 +391,7 @@ A window is a component that takes `close`. TypeScript knows its props and its a
   behind the window can take the focus.
 - **The second click of a double click does nothing.** A window that has just opened takes no clicks for 0.4 seconds, and where a click closed one the next
   click at the same place, as soon, is dropped. The keyboard works at once.
-- The cross stays in view while a window scrolls. `WindowTop`, first in a window of the whole screen, does the same for what is in it, and the titles of a table stay below it. On a
-  screen where it would take more than a quarter of the height it scrolls away.
+- The cross stays in view while a window scrolls, and so does a `TopBar`, on the same line. See "Layout", also for a window in which only a list scrolls.
 - The cross takes no room: it lies over the top right corner of the contents, beside a heading. For a window that has something there, `withCloseButton: 'above'` gives the cross a row of
   its own.
 - A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
@@ -365,6 +450,14 @@ save().then(() => success('Saved')).catch(error);  // the reason goes to the con
 
 Without a `duration`: 3 seconds, an error 5, one with an action 6.
 
+What is in `<Notifications>` stays at the bottom of the screen, in the middle, for as long as the app has it there. On a phone the others stand above it.
+
+```svelte
+<Notifications>
+	{#if isLost}<Notification action={{label: 'Try again', onclick: load}} color="red" title="The list is not live"/>{/if}
+</Notifications>
+```
+
 ## An own look
 
 All colours, sizes and radii are variables in [theme.css](src/lib/theme.css), with what each is for. An app sets its own after importing it:
@@ -373,7 +466,7 @@ All colours, sizes and radii are variables in [theme.css](src/lib/theme.css), wi
 :root {
 	--ui-background: #10151c;
 	--ui-accent-fill: #087f5b;  /* and fill-hover, on, ink, line, solid, tint, tint-hover */
-	--ui-bottom-bar: 70px;      /* notifications stay above a bar of this height */
+	--ui-bottom-bar: 70px;      /* the menu of AppFrame. Notifications stay above it */
 }
 ```
 
@@ -387,6 +480,7 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 |---|---|
 | Safari 15.5, Chrome 102, Firefox 112 (`inert`) | A screen reader can read what is behind a window. Focus and Tab stay inside all the same. |
 | Safari 16 (`overscroll-behavior`) | The page behind a window can scroll along at its end |
+| Chrome 108, Firefox 101 (`dvh`) | On a phone a page is a little higher than what the browser's own bars leave |
 
 ## Coming from svelteui
 

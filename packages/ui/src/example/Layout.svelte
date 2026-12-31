@@ -9,6 +9,8 @@
 {/snippet}
 
 <Section title="Layout">
+	<Text>AppFrame, TopBar, Scrollable fills, Stack fits: <a href="/places?page=list" style="color: var(--ui-accent-ink)">an app of its own</a></Text>
+
 	<Example name="Group left, center, right, apart, grow">
 		{#each ['left', 'center', 'right', 'apart'] as const as position (position)}
 			<Group {position}><Button color="gray">{position}</Button><Button color="gray">{position}</Button></Group>

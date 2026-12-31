@@ -2,6 +2,43 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.5.0
+
+The layout of pages and windows. See "Layout" in the README.
+
+New:
+
+- `AppFrame`: the main menu at the left, the top or the bottom, and the page beside it.
+- `Scrollable fills` takes the height that is left on a page or in a window, in place of `height="calc(100vh - ...)"`. `toEdge`, and `atLeast` for a list that gives way.
+- `Stack fits`: as high as there is room, for columns and smaller windows.
+- `Grid.Col stays`.
+- `Loader centered`.
+- `ListCard` with a `start` is a low row with a colour. `onhold` for a finger that stays on any `ListCard`.
+- `data-field` for an app's own elements in a row with `data-fields`. `--ui-row-field-rest` and `--ui-row-field-line` for fields that are lit or always show.
+- `Notifications` takes a line that stays.
+- `data-stays="tick"` for a column with nothing but a box to tick.
+- `--ui-page-scrollbar`, and the distances of bars and windows as variables: see "Layout" in theme.css.
+
+Changed:
+
+| Before | Now |
+|---|---|
+| `<PageBar>...</PageBar>` | `<TopBar>{#snippet end()}...{/snippet}</TopBar>`, on a page in an `AppFrame` |
+| `<WindowTop>...</WindowTop>` | `<TopBar>...</TopBar>`, in any window. What was as wide as the window says `style="width: 100%"` |
+| `<main>` and the menu, with their CSS | `AppFrame`. `BottomMenu` goes into its `footer`, and is no longer `fixed` by itself |
+| `--ui-page-padding` 0 | 16 |
+| `--ui-table-header-top` for a bar of the page | nothing: a `TopBar` sets it |
+| `--ui-table-background` | `--ui-ground`, also for a `TopBar` |
+| `style="left: 40px"` on the second column with `data-stays` | `data-stays="tick"` on the first |
+
+- The contents of a window of the whole screen begin and end 16 pixels from its edge, as in all others, and not 20. It is a column: margins of what stands right in it no longer merge.
+- The first line of a `TopBar` in a window begins 8 pixels from the top on a PC, in line with the cross. It was 20, of which 10 scrolled away.
+- The cross of a long smaller window is 10 pixels from the edge of the screen while it scrolls, and not 30.
+- A cross with a row of its own has 4 pixels more.
+- `CenterTitle` stands 30 % down a phone in place of 40.
+- A `Scrollable` keeps no room for a scrollbar on a phone, which has its own.
+- A lit field in a row with `data-fields` stays lit under the mouse, and a `DatePicker` there is as wide as its column.
+
 ## 0.4.1
 
 Fixed on a phone:

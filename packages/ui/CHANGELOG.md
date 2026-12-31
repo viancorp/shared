@@ -2,6 +2,10 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.2.2
+
+Fixed: the lower part of letters such as g and p was cut off in fields on Windows.
+
 ## 0.2.1
 
 Fixed: `@sveltejs/kit` is no longer an optional peer, nothing here imports it. Because of it pnpm could install the same version twice in a workspace, and windows opened by one copy were

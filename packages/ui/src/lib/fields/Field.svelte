@@ -147,6 +147,8 @@
 		color: inherit;
 		font-family: inherit;
 		font-size: inherit;
+		/* What the font asks for: with less, Segoe UI on Windows loses the lower part of g and p. */
+		line-height: normal;
 		text-align: inherit;
 	}
 

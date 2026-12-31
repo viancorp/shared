@@ -13,7 +13,7 @@
 		/** May be left empty: that is `null`. Otherwise an emptied field gets its number back. */
 		nullable?: Nullable;
 		step?: number;
-		/** Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. */
+		/** Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. On a phone the arrows are buttons too. */
 		buttons?: 'arrows' | 'sides' | 'none';
 		/** How decimals are written. The language of the page if not given. */
 		locale?: string;
@@ -21,11 +21,12 @@
 </script>
 
 <script lang="ts" generics="Nullable extends boolean = false">
-	import {untrack} from 'svelte';
+	import {type Snippet, untrack} from 'svelte';
 	import ActionIcon from '../buttons/ActionIcon.svelte';
 	import Icon from '../icons/Icon.svelte';
 	import {pageLanguage} from '../language.js';
-	import type {Size} from '../style.js';
+	import {onPhone} from '../phone.js';
+	import {type Size, styles} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 	import {splitField} from './field.js';
 	import Field from './Field.svelte';
@@ -47,11 +48,16 @@
 
 	const texts = $derived(getTexts());
 	const locked = $derived(Boolean(props.disabled || props.readonly));
-	const hasArrows = $derived(buttons === 'arrows' && !locked);
+	/** Arrows are too small for a thumb. */
+	const place = $derived(buttons === 'arrows' && onPhone.current && !locked ? 'sides' : buttons);
+	const hasArrows = $derived(place === 'arrows' && !locked);
 	const limits = $derived({min, max, precision});
 	/** Is new only when the number is: a store in an app without runes gives the same one again with every change of its other fields. */
 	const given = $derived(value);
 	const shown = $derived(value == null ? '' : formatNumber(value, locale, precision));
+
+	const isLowest = $derived(value != null && min !== undefined && value <= min);
+	const isHighest = $derived(value != null && max !== undefined && value >= max);
 
 	const iconSizes: Record<Size, Size> = {xs: 'md', sm: 'lg', md: 'xl', lg: 'xl', xl: 'xl'};
 
@@ -106,73 +112,82 @@
 	}
 </script>
 
-{#snippet numberField()}
-	<Field {...field} error={fault ?? field.error} filled={buttons === 'sides'} rightSection={hasArrows ? arrows : rightSection}>
-		{#snippet control(attributes)}
-			<input
-				type="text"
-				role="spinbutton"
-				autocomplete="off"
-				inputmode={numberKeyboard(limits)}
-				{...rest}
-				{...attributes}
-				bind:this={input}
-				aria-valuemin={min}
-				aria-valuemax={max}
-				aria-valuenow={value ?? undefined}
-				aria-valuetext={shown}
-				onblur={event => {
-					finish();
-					onblur?.(event);
-				}}
-				oninput={event => {
-					typed = event.currentTarget.value;
-					fault = undefined;
-					oninput?.(event);
-				}}
-				onkeydown={event => {
-					keydown(event);
-					onkeydown?.(event);
-				}}
-				value={typed ?? shown}
-			/>
-		{/snippet}
-	</Field>
-{/snippet}
-
 {#snippet arrows()}
 	{#if rightSection}
 		<div class="own">{@render rightSection()}</div>
 	{/if}
 
 	<div class={['arrows', field.size ?? 'sm']}>
-		<button type="button" tabindex="-1" aria-hidden="true" disabled={value != null && max !== undefined && value >= max} onclick={() => stepBy(1)}></button>
-		<button type="button" tabindex="-1" aria-hidden="true" disabled={value != null && min !== undefined && value <= min} onclick={() => stepBy(-1)}></button>
+		<button type="button" tabindex="-1" aria-hidden="true" disabled={isHighest} onclick={() => stepBy(1)}></button>
+		<button type="button" tabindex="-1" aria-hidden="true" disabled={isLowest} onclick={() => stepBy(-1)}></button>
 	</div>
 {/snippet}
 
-{#snippet side(name: 'minus' | 'plus', label: string, direction: 1 | -1)}
+{#snippet sides(frame: Snippet)}
+	<div class="sides">
+		{@render side('minus', texts.decrease, -1, isLowest)}
+		<div class="middle">{@render frame()}</div>
+		{@render side('plus', texts.increase, 1, isHighest)}
+	</div>
+{/snippet}
+
+{#snippet side(name: 'minus' | 'plus', label: string, direction: 1 | -1, isAtLimit: boolean)}
 	<ActionIcon
 		color="dark"
-		disabled={locked}
+		disabled={locked || onPhone.current && isAtLimit}
 		{label}
 		onclick={() => stepBy(direction)}
 		size={iconSizes[field.size ?? 'sm']}
+		style={onPhone.current ? styles(
+			// As high as the field, and like one
+			'--size:var(--height)',
+			'border:1px solid var(--ui-field-border)',
+			isAtLimit && 'background-color:transparent;color:var(--ui-text-faint)',
+		) : undefined}
 		variant="filled"
 	>
 		<Icon {name}/>
 	</ActionIcon>
 {/snippet}
 
-{#if buttons === 'sides'}
-	<div class="sides">
-		{@render side('minus', texts.decrease, -1)}
-		{@render numberField()}
-		{@render side('plus', texts.increase, 1)}
-	</div>
-{:else}
-	{@render numberField()}
-{/if}
+<Field
+	{...field}
+	around={place === 'sides' ? sides : undefined}
+	error={fault ?? field.error}
+	filled={place === 'sides' && !onPhone.current}
+	rightSection={hasArrows ? arrows : rightSection}
+>
+	{#snippet control(attributes)}
+		<input
+			type="text"
+			role="spinbutton"
+			autocomplete="off"
+			inputmode={numberKeyboard(limits)}
+			{...rest}
+			{...attributes}
+			bind:this={input}
+			class={{isCounted: place === 'sides'}}
+			aria-valuemin={min}
+			aria-valuemax={max}
+			aria-valuenow={value ?? undefined}
+			aria-valuetext={shown}
+			onblur={event => {
+				finish();
+				onblur?.(event);
+			}}
+			oninput={event => {
+				typed = event.currentTarget.value;
+				fault = undefined;
+				oninput?.(event);
+			}}
+			onkeydown={event => {
+				keydown(event);
+				onkeydown?.(event);
+			}}
+			value={typed ?? shown}
+		/>
+	{/snippet}
+</Field>
 
 <style>
 	.sides {
@@ -251,6 +266,23 @@
 	@media (hover: hover) {
 		.arrows button:not(:disabled):hover {
 			background-color: var(--ui-surface);
+		}
+	}
+
+	@media (pointer: coarse) and (max-width: 600px) {
+		.sides {
+			gap: 6px;
+		}
+
+		/* The frame itself stands between the buttons, as wide as it wants to be. */
+		.middle {
+			display: contents;
+		}
+
+		.sides .isCounted.isCounted {
+			padding: 0;
+			font-variant-numeric: tabular-nums;
+			font-weight: 600;
 		}
 	}
 </style>

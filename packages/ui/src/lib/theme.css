@@ -37,7 +37,8 @@
 	--ui-scrollbar-track: rgb(255 255 255 / .06);
 
 	--ui-table-line: rgb(255 255 255 / .09);
-	--ui-skeleton: rgb(255 255 255 / .13); /* what stands for a text in SkeletonRows */
+	--ui-skeleton: rgb(255 255 255 / .13); /* what stands for a text in SkeletonRows and SkeletonCards */
+	--ui-press: rgb(255 255 255 / .14); /* over what a finger is on. See Press */
 	--ui-table-hover: rgb(255 255 255 / .05);
 	--ui-table-hover-opens: rgb(255 255 255 / .1); /* of a row that opens something */
 	--ui-table-font-size: 1em;
@@ -126,14 +127,25 @@
 	--ui-control-lg: 50px;
 	--ui-control-xl: 60px;
 
+	/* Width and height of an ActionIcon */
+	--ui-icon-xs: 18px;
+	--ui-icon-sm: 22px;
+	--ui-icon-md: 28px;
+	--ui-icon-lg: 34px;
+	--ui-icon-xl: 44px;
+
 	--ui-radius-xs: 2px;
 	--ui-radius-sm: 4px;
 	--ui-radius-md: 8px;
 	--ui-radius-lg: 16px;
 	--ui-radius-xl: 32px;
+	--ui-radius-nested: var(--ui-radius-sm); /* of a button within a frame */
 
 	/* Set this to the height of a bar at the bottom of the screen: notifications stay above it. */
 	--ui-bottom-bar: 0px;
+
+	/* Set this to the padding of the page: a PageBar reaches over it to the edges of the screen. */
+	--ui-page-padding: 0px;
 
 	/* Below a window. In a window they are above it anyway. */
 	--ui-z-overlay: 120;
@@ -296,6 +308,24 @@
 	--ui-orange-7: #f76707;
 	--ui-orange-8: #e8590c;
 	--ui-orange-9: #d9480f;
+}
+
+/*
+ * A phone, held in one hand and touched with the thumb: a touch screen no wider than this. A tablet and a PC with a touch screen keep the sizes above.
+ * These are all the sizes that change. The few rules that go with them stand in the components, under the same condition as here and in phone.ts.
+ */
+@media (pointer: coarse) and (max-width: 600px) {
+	:root {
+		--ui-control-sm: 40px;
+		--ui-control-md: 44px;
+		--ui-control-lg: 48px;
+
+		--ui-icon-lg: 40px;
+
+		--ui-radius-xs: 4px;
+		--ui-radius-sm: 8px;
+		--ui-radius-nested: 6px;
+	}
 }
 
 html {

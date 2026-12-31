@@ -12,11 +12,13 @@
 		filled?: boolean;
 		/** Draws the element itself, with the attributes that tie it to label and error */
 		control: Snippet<[Pick<HTMLAttributes<HTMLElement>, 'id' | 'aria-invalid' | 'aria-describedby'>]>;
+		/** Draws the frame it is given, with something at its sides */
+		around?: Snippet<[frame: Snippet]>;
 	}
 
 	let {
 		label, error, size = 'sm', rightSection, class: className, style, spacing, id, required, disabled,
-		filled = false, control,
+		filled = false, control, around,
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -26,11 +28,7 @@
 	const errorText = $derived(typeof error === 'string' ? error : '');
 </script>
 
-<div class={['field', size]} style={spacing}>
-	{#if label}
-		<label for={controlID}>{label}{#if required}<span class="required" aria-hidden="true">&nbsp;*</span>{/if}</label>
-	{/if}
-
+{#snippet frame()}
 	<div class={['frame', {filled, disabled, invalid: error}, className]} {style}>
 		{@render control({
 			id: controlID,
@@ -42,6 +40,18 @@
 			<div class="section">{@render rightSection()}</div>
 		{/if}
 	</div>
+{/snippet}
+
+<div class={['field', size]} style={spacing}>
+	{#if label}
+		<label for={controlID}>{label}{#if required}<span class="required" aria-hidden="true">&nbsp;*</span>{/if}</label>
+	{/if}
+
+	{#if around}
+		{@render around(frame)}
+	{:else}
+		{@render frame()}
+	{/if}
 
 	{#if errorText}
 		<div class="error" id={errorID}>{errorText}</div>

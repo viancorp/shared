@@ -42,6 +42,7 @@
 			disabled={item.disabled}
 			fullSize
 			onclick={() => choose(item.value)}
+			radius="var(--ui-radius-nested)"
 			{size}
 			variant={item.value === value ? 'filled' : 'subtle'}
 		>

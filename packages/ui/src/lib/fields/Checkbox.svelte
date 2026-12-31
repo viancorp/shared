@@ -52,7 +52,7 @@
 	}
 </script>
 
-<label class={['checkbox', size, className]} style={styles(`--fill:${tone(color, 'solid')}`, `--on:${tone(color, 'on')}`, spacing, style)}>
+<label class={['checkbox', size, {hasLabel: label}, className]} style={styles(`--fill:${tone(color, 'solid')}`, `--on:${tone(color, 'on')}`, spacing, style)}>
 	<span class="box">
 		<input {...rest} bind:this={input} type="checkbox" onchange={change}/>
 		<span class="mark">
@@ -221,6 +221,26 @@
 			height: 100%;
 			min-height: 44px;
 			transform: translate(-50%, -50%);
+		}
+	}
+
+	/* On a phone the whole field is to be seen, not only the box. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.hasLabel {
+			box-sizing: border-box;
+			width: auto;
+			min-height: var(--ui-control-sm);
+			padding: 0 12px;
+			border-radius: var(--ui-radius-sm);
+			background-color: var(--ui-surface);
+		}
+
+		.hasLabel .label {
+			padding-left: 10px;
+		}
+
+		input {
+			border-radius: var(--ui-radius-xs);
 		}
 	}
 </style>

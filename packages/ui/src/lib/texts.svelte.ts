@@ -31,6 +31,9 @@ const english = {
 	moveDown: 'Move down',
 	previousPage: 'Previous page',
 	nextPage: 'Next page',
+	/** The arrows of a `DateSwitch` */
+	previousDay: 'Previous day',
+	nextDay: 'Next day',
 	previousMonth: 'Previous month',
 	nextMonth: 'Next month',
 	previousYear: 'Previous year',

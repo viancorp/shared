@@ -7,6 +7,7 @@
 	import Feedback from '../example/Feedback.svelte';
 	import Fields from '../example/Fields.svelte';
 	import Layout from '../example/Layout.svelte';
+	import Phone from '../example/Phone.svelte';
 	import Texts from '../example/Texts.svelte';
 	import Windows from '../example/Windows.svelte';
 	import {Container, Group, Stack, Switch, Title} from '../lib/index.js';
@@ -31,6 +32,7 @@
 		<Windows/>
 		<Feedback/>
 		<Data/>
+		<Phone/>
 		<Charts/>
 		<Texts/>
 		<Layout/>

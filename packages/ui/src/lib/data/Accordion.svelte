@@ -104,6 +104,17 @@
 		line-height: 1.5;
 	}
 
+	/* On a phone it is seen from the start that there is something to open. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.filled {
+			background-color: var(--ui-surface);
+		}
+
+		.filled summary {
+			padding-left: 16px;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.chevron {
 			transition: none;

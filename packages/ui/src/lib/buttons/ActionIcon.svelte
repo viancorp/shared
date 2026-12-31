@@ -15,11 +15,9 @@
 </script>
 
 <script lang="ts">
-	import {styles, takeSpacing, variantColors} from '../style.js';
+	import {isSize, styles, takeSpacing, variantColors} from '../style.js';
 
 	let {label, variant = 'hover', color = 'gray', size = 'md', class: className, style, children, ...props}: ActionIconProps = $props();
-
-	const sizes: Record<Size, number> = {xs: 18, sm: 22, md: 28, lg: 34, xl: 44};
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
@@ -29,7 +27,7 @@
 	aria-label={label}
 	{...rest}
 	class={['icon', variant, className]}
-	style={styles(variantColors(color), `--size:${typeof size === 'number' ? size : sizes[size]}px`, spacing, style)}
+	style={styles(variantColors(color), `--size:${isSize(size) ? `var(--ui-icon-${size})` : `${size}px`}`, spacing, style)}
 >
 	{@render children?.()}
 </button>
@@ -113,6 +111,13 @@
 			height: 100%;
 			min-height: 44px;
 			transform: translate(-50%, -50%);
+		}
+	}
+
+	/* `Press` answers there. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.icon:active {
+			transform: none;
 		}
 	}
 </style>

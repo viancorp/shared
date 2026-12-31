@@ -227,6 +227,9 @@
 	@media (pointer: coarse) {
 		.compact::after {
 			content: '';
+		}
+
+		.button::after {
 			position: absolute;
 			top: 50%;
 			left: 50%;
@@ -235,6 +238,17 @@
 			height: 100%;
 			min-height: 44px;
 			transform: translate(-50%, -50%);
+		}
+	}
+
+	/* `Press` answers there. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.button::after {
+			content: '';
+		}
+
+		.button:active {
+			transform: none;
 		}
 	}
 </style>

@@ -129,6 +129,7 @@
 	--ui-control-md: 42px;
 	--ui-control-lg: 50px;
 	--ui-control-xl: 60px;
+	--ui-control-compact: 26px; /* of a small compact button */
 
 	/* Width and height of an ActionIcon */
 	--ui-icon-xs: 18px;
@@ -322,6 +323,7 @@
 		--ui-control-sm: 40px;
 		--ui-control-md: 44px;
 		--ui-control-lg: 48px;
+		--ui-control-compact: 32px;
 
 		--ui-icon-lg: 40px;
 

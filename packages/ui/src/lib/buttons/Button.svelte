@@ -141,7 +141,7 @@
 	}
 
 	.compact.sm {
-		height: 26px;
+		height: var(--ui-control-compact);
 		padding: 0 8px;
 	}
 

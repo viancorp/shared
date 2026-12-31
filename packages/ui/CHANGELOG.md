@@ -17,7 +17,7 @@ For phones: a touch screen no wider than 600 pixels. On any other screen, a till
 
 Changed on a phone:
 
-- Buttons and fields are 40, 44 and 48 pixels high in place of 36, 42 and 50, `ActionIcon size="lg"` 40, corners rounder. All of it in one block at the end of theme.css.
+- Buttons and fields are 40, 44 and 48 pixels high in place of 36, 42 and 50, `ActionIcon size="lg"` 40, compact buttons 32 (`--ui-control-compact`), corners rounder. All of it in one block at the end of theme.css.
 - The arrows of a `NumberInput` are a button at each side, off at `min` and `max`.
 - A `Checkbox` with a label stands on a field of its own, and is as wide as its place.
 - An `Accordion variant="filled"` has its background from the start.

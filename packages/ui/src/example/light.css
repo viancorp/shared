@@ -28,6 +28,7 @@
 	--ui-radio-dot: var(--ui-accent-solid);
 	--ui-table-line: rgb(0 0 0 / .1);
 	--ui-skeleton: rgb(0 0 0 / .1);
+	--ui-press: rgb(0 0 0 / .1);
 	--ui-table-hover: rgb(0 0 0 / .04);
 	--ui-table-hover-opens: rgb(0 0 0 / .08);
 	--ui-day-marked: var(--ui-yellow-2);

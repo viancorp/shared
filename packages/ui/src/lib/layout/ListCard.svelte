@@ -1,4 +1,7 @@
-<!-- A card of a list that opens something, all of it one button. What else can be done with it stands at its right end. -->
+<!--
+	A card of a list that opens something, all of it one button. What else can be done with it stands at its right end. With a `start` it is a low row, one
+	line high. Two variables colour it: `--ui-card-color`, full behind the `start` and a shade of it behind the rest, and `--ui-card-edge`, a line down its left end.
+-->
 <script lang="ts" module>
 	import type {Snippet} from 'svelte';
 	import type {HTMLButtonAttributes} from 'svelte/elements';
@@ -6,21 +9,30 @@
 
 	export interface ListCardProps extends HTMLButtonAttributes, Omit<SpacingProps, 'p'> {
 		p?: Length;
-		/** `ActionIcon`s, below one another. A tap beside them does nothing. */
+		/** At the left end, as high as the card: a code, for example. A button in it fills it. The card is a low row then. */
+		start?: Snippet;
+		/** `ActionIcon`s, below one another, or side by side in a low row. A tap beside them does nothing. */
 		actions?: Snippet;
+		/** A finger that stays on it for half a second, anywhere but on the `actions`. Letting go does nothing more. */
+		onhold?: () => void;
 	}
 </script>
 
 <script lang="ts">
+	import {hold} from '../press/hold.js';
 	import {length, styles, takeSpacing} from '../style.js';
 
-	let {p = 'sm', actions, class: className, style, children, ...props}: ListCardProps = $props();
+	let {start, p = start ? '3px 10px' : 'sm', actions, onhold, class: className, style, children, ...props}: ListCardProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<div class={['card', className]} style={styles(`--padding:${length(p)}`, spacing, style)}>
-	<button type="button" {...rest} class={['main', {hasActions: actions}]} data-press="around">
+<div class={['card', {isLow: start}, className]} style={styles(`--padding:${length(p)}`, spacing, style)}>
+	{#if start}
+		<div class="start" {@attach onhold && hold(onhold)}>{@render start()}</div>
+	{/if}
+
+	<button type="button" {...rest} class={['main', {hasActions: actions}]} data-press="around" {@attach onhold && hold(onhold)}>
 		{@render children?.()}
 	</button>
 
@@ -39,6 +51,64 @@
 		color: var(--ui-text);
 	}
 
+	.isLow {
+		--height: 48px;
+		isolation: isolate;
+		min-height: var(--height);
+		border-radius: var(--ui-radius-nested);
+	}
+
+	/* A shade of its colour */
+	.isLow::before,
+	.isLow::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+
+	.isLow::before {
+		z-index: -1;
+		background-color: var(--ui-card-color, transparent);
+		opacity: .34;
+		transition: background-color .2s;
+	}
+
+	/* The line lies over the start. */
+	.isLow::after {
+		border-left: 5px solid var(--ui-card-edge, transparent);
+	}
+
+	/* At least as wide as high */
+	.start {
+		display: flex;
+		flex: none;
+		align-items: stretch;
+		justify-content: center;
+		min-width: var(--height);
+		border-top-left-radius: inherit;
+		border-bottom-left-radius: inherit;
+		background-color: var(--ui-card-color, transparent);
+		transition: background-color .2s;
+		-webkit-touch-callout: none;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	/* The class twice, to win over the control */
+	.start.start > :global(*) {
+		box-sizing: content-box; /* a width it has is that of its text */
+		display: flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		padding: 0 11px;
+	}
+
 	.main {
 		-webkit-appearance: none;
 		appearance: none;
@@ -55,6 +125,7 @@
 		font: inherit;
 		text-align: left;
 		touch-action: manipulation;
+		-webkit-touch-callout: none;
 		-webkit-user-select: none;
 		user-select: none;
 	}
@@ -80,6 +151,12 @@
 		justify-content: center;
 		gap: 8px;
 		padding: 6px 6px 6px 0;
+	}
+
+	.isLow .actions {
+		flex-direction: row;
+		gap: 4px;
+		padding: 0 4px;
 	}
 
 	@media (hover: hover) {

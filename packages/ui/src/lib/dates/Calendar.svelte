@@ -23,6 +23,8 @@
 		value?: Date | null;
 		/** First and last day of a period. It may still have no end. */
 		range?: [Date | null, Date | null];
+		/** What is chosen. A month is its first day. */
+		unit?: 'day' | 'month';
 		onchange?: (date: Date) => void;
 		/** Puts the cursor on the chosen day */
 		autofocus?: boolean;
@@ -38,13 +40,13 @@
 	import {styles, takeSpacing} from '../style.js';
 	import Title from '../text/Title.svelte';
 	import {getTexts} from '../texts.svelte.js';
-	import {addDays, addMonths, type CalendarView, dayNumber, pageTiles, views} from './calendar.js';
+	import {addDays, addMonths, type CalendarView, dayNumber, pageTiles, startOfMonth, views} from './calendar.js';
 	import type {CellState} from './CalendarCell.svelte';
 	import DayGrid from './DayGrid.svelte';
 	import TileGrid from './TileGrid.svelte';
 
 	let {
-		value = $bindable(), range = [null, null], onchange, min, max, marked, underlined, locale = pageLanguage(), autofocus = false,
+		value = $bindable(), range = [null, null], unit = 'day', onchange, min, max, marked, underlined, locale = pageLanguage(), autofocus = false,
 		class: className, style, ...props
 	}: CalendarProps = $props();
 
@@ -61,9 +63,9 @@
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 
-	/** The days, and on top of them the months or years that were opened. Only choosing there changes what is below. */
+	/** The days, or the months if one is to be chosen, and on top of them what was opened. Only choosing there changes what is below. */
 	// svelte-ignore state_referenced_locally
-	let open = $state.raw<OpenView[]>([startView('days', value ?? range[0] ?? new Date())]);
+	let open = $state.raw<OpenView[]>([startView(unit === 'day' ? 'days' : 'months', value ?? range[0] ?? new Date())]);
 
 	const {view, start, cursor} = $derived(open[open.length - 1]);
 	const {number, add, columns, pageStart, pageMonths} = $derived(views[view]);
@@ -137,19 +139,19 @@
 		void focusCursor();
 	}
 
-	function backToDays() {
+	function goBack() {
 		open = open.slice(0, 1);
 		void focusCursor();
 	}
 
 	function choose(date: Date) {
-		if (view === 'days') {
-			value = date;
-			onchange?.(date);
+		if (open.length === 1) {
+			value = unit === 'day' ? date : startOfMonth(date);
+			onchange?.(value);
 			return;
 		}
 
-		// A month or a year only leads to its days.
+		// What was opened only leads to its days or months.
 		open = open.slice(0, -1);
 		moveTo(date);
 		void focusCursor();
@@ -227,13 +229,16 @@
 		{#if view === 'days'}
 			<DayGrid {autofocus} cell={getCell} {locale} {marked} month={cursor} {underlined}/>
 		{:else}
-			<TileGrid
-				cell={getCell}
-				dates={pageTiles(view, firstDay, start)}
-				label={(view === 'months' ? monthAndYear : yearName).format}
-				onback={backToDays}
-				text={(view === 'months' ? monthName : yearName).format}
-			/>
+			{#key view}
+				<TileGrid
+					{autofocus}
+					cell={getCell}
+					dates={pageTiles(view, firstDay, start)}
+					label={(view === 'months' ? monthAndYear : yearName).format}
+					onback={open.length > 1 ? goBack : undefined}
+					text={(view === 'months' ? monthName : yearName).format}
+				/>
+			{/key}
 		{/if}
 	</div>
 </div>

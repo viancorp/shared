@@ -12,7 +12,9 @@
 		onchange?: (date: Nullable extends true ? Date | null : Date) => void;
 		/** May be emptied: in the calendar, or with a right click */
 		nullable?: Nullable;
-		/** How the day is written. 31/12/26 or what the language makes of it, if not given. */
+		/** With `month` a month is chosen, and the value is its first day. */
+		unit?: 'day' | 'month';
+		/** How it is written. 31/12/26 or what the language makes of it, if not given, and a month as "December 2026". */
 		format?: (date: Date) => string;
 		/** `title` shows the day as a heading */
 		mode?: 'input' | 'title';
@@ -31,14 +33,15 @@
 	import {calendarWindowOptions} from './pick-period.js';
 
 	let {
-		value = $bindable(), onchange, min, max, marked, underlined, locale = pageLanguage(), nullable, format, mode = 'input',
+		value = $bindable(), onchange, min, max, marked, underlined, locale = pageLanguage(), nullable, unit = 'day', format, mode = 'input',
 		disabled, style, ...props
 	}: DatePickerProps<Nullable> = $props();
 
-	const {field, rest} = $derived(splitField({...props, disabled, style: styles('width:var(--date-width, 5.5em)', style)}));
+	const {field, rest} = $derived(splitField({...props, disabled, style: styles(`width:var(--date-width, ${unit === 'day' ? 5.5 : 9}em)`, style)}));
 
 	const shortDate = $derived(new Intl.DateTimeFormat(locale, {day: '2-digit', month: '2-digit', year: '2-digit'}));
-	const text = $derived(value ? (format ?? shortDate.format)(value) : '');
+	const monthName = $derived(new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric'}));
+	const text = $derived(value ? (format ?? (unit === 'day' ? shortDate : monthName).format)(value) : '');
 
 	let calendar: Modal<Date | null> | undefined;
 
@@ -52,8 +55,8 @@
 	async function pick() {
 		calendar = openQuestion(
 			CalendarWindow,
-			{value, min, max, marked, underlined, locale, nullable: Boolean(nullable)},
-			{...calendarWindowOptions, title: getTexts().chooseDay},
+			{value, unit, min, max, marked, underlined, locale, nullable: Boolean(nullable)},
+			{...calendarWindowOptions, title: unit === 'day' ? getTexts().chooseDay : getTexts().chooseMonth},
 		);
 
 		const picked = await calendar.onClose;
@@ -78,13 +81,13 @@
 </script>
 
 {#if mode === 'title'}
-	<button type="button" aria-haspopup="dialog" {...rest} {...handlers} class={['title', field.size]} style={styles(field.spacing, style)}>
+	<button type="button" aria-haspopup="dialog" {...rest} {...handlers} class={['title', field.size, {isMonth: unit === 'month'}]} style={styles(field.spacing, style)}>
 		{text}
 	</button>
 {:else}
 	<Field {...field}>
 		{#snippet control(attributes)}
-			<button type="button" aria-haspopup="dialog" {...rest} {...attributes} {...handlers} class="date">{text}</button>
+			<button type="button" aria-haspopup="dialog" {...rest} {...attributes} {...handlers} class={['date', {isMonth: unit === 'month'}]}>{text}</button>
 		{/snippet}
 	</Field>
 {/if}
@@ -94,6 +97,11 @@
 		cursor: pointer;
 		text-align: left;
 		white-space: nowrap;
+	}
+
+	/* Languages that write it small, as Italian does */
+	.isMonth::first-letter {
+		text-transform: uppercase;
 	}
 
 	.title {

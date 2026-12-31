@@ -336,4 +336,14 @@
 			left: -6px;
 		}
 	}
+
+	/* It is larger there, and close to the edge. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.cross::after {
+			top: -2px;
+			right: -2px;
+			bottom: -2px;
+			left: -2px;
+		}
+	}
 </style>

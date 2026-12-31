@@ -13,6 +13,8 @@
 		max?: Date | null;
 		/** Days that stand out, but can be chosen */
 		marked?: (date: Date) => boolean;
+		/** Days with a line below, for a second reason to stand out */
+		underlined?: (date: Date) => boolean;
 		/** Language of the names. The page's own if not given. */
 		locale?: string;
 	}
@@ -42,7 +44,7 @@
 	import TileGrid from './TileGrid.svelte';
 
 	let {
-		value = $bindable(), range = [null, null], onchange, min, max, marked, locale = pageLanguage(), autofocus = false,
+		value = $bindable(), range = [null, null], onchange, min, max, marked, underlined, locale = pageLanguage(), autofocus = false,
 		class: className, style, ...props
 	}: CalendarProps = $props();
 
@@ -222,7 +224,7 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div bind:this={grid} onkeydown={keydown}>
 		{#if view === 'days'}
-			<DayGrid {autofocus} cell={getCell} {locale} {marked} month={cursor}/>
+			<DayGrid {autofocus} cell={getCell} {locale} {marked} month={cursor} {underlined}/>
 		{:else}
 			<TileGrid
 				cell={getCell}

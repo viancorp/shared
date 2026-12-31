@@ -18,6 +18,7 @@ export {Timeline} from './data/timeline.js';
 export type {TimelineItemProps} from './data/TimelineItem.svelte';
 export type {TimelineProps} from './data/TimelineRoot.svelte';
 
+export {nextPeriod} from './dates/calendar.js';
 export {default as Calendar, type CalendarLimits, type CalendarProps} from './dates/Calendar.svelte';
 export {default as DatePicker, type DatePickerProps} from './dates/DatePicker.svelte';
 export {pickPeriod} from './dates/pick-period.js';

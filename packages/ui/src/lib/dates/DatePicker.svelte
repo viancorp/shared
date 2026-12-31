@@ -31,7 +31,7 @@
 	import {calendarWindowOptions} from './pick-period.js';
 
 	let {
-		value = $bindable(), onchange, min, max, marked, locale = pageLanguage(), nullable, format, mode = 'input',
+		value = $bindable(), onchange, min, max, marked, underlined, locale = pageLanguage(), nullable, format, mode = 'input',
 		disabled, style, ...props
 	}: DatePickerProps<Nullable> = $props();
 
@@ -52,7 +52,7 @@
 	async function pick() {
 		calendar = openQuestion(
 			CalendarWindow,
-			{value, min, max, marked, locale, nullable: Boolean(nullable)},
+			{value, min, max, marked, underlined, locale, nullable: Boolean(nullable)},
 			{...calendarWindowOptions, title: getTexts().chooseDay},
 		);
 

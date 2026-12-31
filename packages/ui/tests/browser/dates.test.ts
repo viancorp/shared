@@ -92,7 +92,7 @@ test('a day that may be empty is emptied in the calendar or with a right click',
 	await expect(day).toHaveText('');
 });
 
-test('pickPeriod takes two days, the second not before the first', async ({page, open}) => {
+test('pickPeriod takes two days, an earlier second one is the new first', async ({page, open}) => {
 	await page.clock.setFixedTime(new Date('2026-12-15T10:00:00'));
 	await open('/');
 
@@ -100,11 +100,12 @@ test('pickPeriod takes two days, the second not before the first', async ({page,
 	const calendar = page.getByRole('dialog');
 
 	await calendar.getByRole('button', {name: 'December 10, 2026'}).click();
-	await expect(calendar.getByRole('button', {name: 'December 9, 2026'})).toBeDisabled();
-	await expect(calendar.getByRole('button', {name: 'Previous month'})).toHaveCount(0);
+	await calendar.getByRole('button', {name: 'December 9, 2026'}).click();
+	await expect(calendar.getByRole('button', {name: 'December 9, 2026'})).toHaveAttribute('aria-pressed', 'true');
+	await expect(calendar.getByRole('button', {name: 'December 10, 2026'})).toHaveAttribute('aria-pressed', 'false');
 
 	await calendar.getByRole('button', {name: 'December 12, 2026'}).click();
-	await expect(page.getByText('Thu Dec 10 2026 to Sat Dec 12 2026')).toBeVisible();
+	await expect(page.getByText('Wed Dec 09 2026 to Sat Dec 12 2026')).toBeVisible();
 });
 
 test('names come from the language, days outside the limits can not be chosen', async ({page, open}) => {

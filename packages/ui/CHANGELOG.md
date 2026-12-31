@@ -2,6 +2,16 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.3.1
+
+Changed: while `pickPeriod` waits for the last day, an earlier day can be chosen. It becomes the new first day.
+
+New:
+
+- `nextPeriod`, the same for a `Calendar` with a `range`.
+- `underlined` in all calendars: days with a line below, beside `marked`. `--ui-day-underlined` is its colour.
+- A `marked` day keeps its colour within a period.
+
 ## 0.3.0
 
 Changed: the look of `Table`. Its titles stand on a band, lines separate the rows in place of stripes. Rows are as high as before.

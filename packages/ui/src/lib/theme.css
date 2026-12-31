@@ -43,6 +43,7 @@
 	--ui-table-header: sticky; /* or static, to let it scroll away */
 	--ui-table-header-top: 0px; /* where it stays. In a window with a WindowTop that is below it */
 	--ui-day-marked: rgb(255 212 59 / .4);
+	--ui-day-underlined: var(--ui-yellow-5);
 
 	--ui-chart-1: var(--ui-blue-4); /* columns and bars, then the part on top of them */
 	--ui-chart-2: var(--ui-blue-8);

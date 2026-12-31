@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {addDays, addMonths, addYears, dayNumber, monthNumber, monthWeeks, pageTiles, startOfMonth, views} from '../../src/lib/dates/calendar.js';
+import {addDays, addMonths, addYears, dayNumber, monthNumber, monthWeeks, nextPeriod, pageTiles, startOfMonth, views} from '../../src/lib/dates/calendar.js';
 
 describe('dayNumber', () => {
 	it('is the same for all times of a day, and grows with the days', () => {
@@ -71,6 +71,21 @@ describe('the pages of months and years', () => {
 			expect(pageStart(next, start)).toEqual(next);
 			expect(pageStart(addDays(next, -1), start)).toEqual(pageStart(start, start));
 		}
+	});
+});
+
+describe('nextPeriod', () => {
+	const [ninth, tenth, twelfth] = [9, 10, 12].map(day => new Date(2026, 11, day));
+
+	it('takes the first day, then the last, also the same day twice', () => {
+		expect(nextPeriod([null, null], tenth)).toEqual([tenth, null]);
+		expect(nextPeriod([tenth, null], twelfth)).toEqual([tenth, twelfth]);
+		expect(nextPeriod([new Date(2026, 11, 10, 9), null], tenth)).toEqual([new Date(2026, 11, 10, 9), tenth]);
+	});
+
+	it('starts anew with an earlier day, and once both are chosen', () => {
+		expect(nextPeriod([tenth, null], ninth)).toEqual([ninth, null]);
+		expect(nextPeriod([ninth, twelfth], tenth)).toEqual([tenth, null]);
 	});
 });
 

@@ -79,3 +79,11 @@ export function pageTiles(view: 'months' | 'years', pageStart: Date, start: Date
 
 	return Array.from({length: TILES}, (_, tile) => add(start, first + tile));
 }
+
+/**
+ * A period after a click on `date`: the first click is the first day, the second the last. An earlier day becomes the new first one,
+ * and the last is still to come. With both chosen a click starts anew.
+ */
+export function nextPeriod([from, to]: readonly [Date | null, Date | null], date: Date): [Date, Date | null] {
+	return from && !to && dayNumber(date) >= dayNumber(from) ? [from, date] : [date, null];
+}

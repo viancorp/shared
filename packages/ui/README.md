@@ -125,6 +125,15 @@ In a table `RowPlace` is that number with its arrows, in a cell of each row, and
 In every calendar the month and the year of the title open twelve months or years. Choosing one leads to its days, `onchange` speaks only for a day. Months and years outside `min` and `max`
 can't be chosen. Escape goes back to the days first, then closes the window.
 
+`marked` days have a yellow ground, `underlined` ones a line below. Both say something about a day, neither keeps it from being chosen.
+
+`pickPeriod` takes the first day, then the last. An earlier day becomes the new first one, the same day twice is a period of one day. A calendar that stays on the page does the same with
+`nextPeriod`:
+
+```svelte
+<Calendar onchange={date => period = nextPeriod(period, date)} range={period}/>
+```
+
 ## Tables
 
 `Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below what `--ui-table-header-top` says: a bar of the page, or a `WindowTop`. Three attributes say what a row or
@@ -202,7 +211,7 @@ if (await modals.confirm('Delete?', {message, danger: true, yesText, noText, sig
 const name = await modals.prompt('Name', {message, label, initialValue, confirmText, cancelText});
 const count = await modals.prompt('How many', {isNumber: true, min: 1});          // closes only with a number
 const size = await modals.select('Size', ['S', 'M'], {message, label, initialValue, confirmText, cancelText});
-const period = await pickPeriod({min, max, marked});                              // [Date, Date]
+const period = await pickPeriod({min, max, marked, underlined});                              // [Date, Date]
 
 modals.close(id, answer);                                                         // without asking
 modals.closeAll();                                                                // all, from the top, without asking

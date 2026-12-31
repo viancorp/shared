@@ -21,13 +21,14 @@
 		/** Not of the month that is shown */
 		isOutside?: boolean;
 		isMarked?: boolean;
+		isUnderlined?: boolean;
 		/** If Tab leads to it */
 		autofocus?: boolean;
 	}
 </script>
 
 <script lang="ts">
-	let {isCursor, isSelected, isInRange, isFirst, isLast, isCurrent, isOutside, isMarked, autofocus, children, ...rest}: Props = $props();
+	let {isCursor, isSelected, isInRange, isFirst, isLast, isCurrent, isOutside, isMarked, isUnderlined, autofocus, children, ...rest}: Props = $props();
 </script>
 
 <!-- Opened by someone who wants to pick a day. -->
@@ -38,7 +39,7 @@
 	aria-current={isCurrent ? 'date' : undefined}
 	aria-pressed={isSelected}
 	autofocus={autofocus && isCursor}
-	class={{isOutside, isMarked, isInRange, isFirst, isLast, isCurrent, isSelected}}
+	class={{isOutside, isMarked, isUnderlined, isInRange, isFirst, isLast, isCurrent, isSelected}}
 	tabindex={isCursor ? 0 : -1}
 >
 	{@render children?.()}
@@ -98,6 +99,26 @@
 	.isInRange {
 		border-radius: 0;
 		background-color: var(--ui-accent-tint);
+	}
+
+	/* Also within a period */
+	.isMarked.isInRange:not(.isSelected) {
+		background-image: linear-gradient(var(--ui-day-marked), var(--ui-day-marked));
+	}
+
+	.isUnderlined {
+		position: relative;
+	}
+
+	.isUnderlined::after {
+		content: '';
+		position: absolute;
+		bottom: 7px;
+		left: calc(50% - 10px);
+		width: 20px;
+		height: 3px;
+		border-radius: 2px;
+		background-color: var(--ui-day-underlined);
 	}
 
 	.isFirst {

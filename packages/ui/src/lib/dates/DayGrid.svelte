@@ -8,11 +8,12 @@
 		month: Date;
 		cell: (date: Date) => CellState;
 		marked?: (date: Date) => boolean;
+		underlined?: (date: Date) => boolean;
 		locale?: string;
 		autofocus: boolean;
 	}
 
-	let {month, cell, marked, locale, autofocus}: Props = $props();
+	let {month, cell, marked, underlined, locale, autofocus}: Props = $props();
 
 	const weeks = $derived(monthWeeks(month));
 
@@ -39,6 +40,7 @@
 							{autofocus}
 							aria-label={fullName.format(day)}
 							isMarked={marked?.(day)}
+							isUnderlined={underlined?.(day)}
 							isOutside={day.getMonth() !== month.getMonth()}
 						>
 							{day.getDate()}

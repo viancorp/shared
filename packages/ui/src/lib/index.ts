@@ -43,6 +43,7 @@ export {default as NumberInput, type NumberInputProps} from './fields/NumberInpu
 export type {NumberLimits} from './fields/number.js';
 export {default as PasswordInput, type PasswordInputProps} from './fields/PasswordInput.svelte';
 export {default as RadioGroup, type RadioGroupProps} from './fields/RadioGroup.svelte';
+export {default as RowText, type RowTextProps} from './fields/RowText.svelte';
 export {default as SegmentedControl, type SegmentedControlProps} from './fields/SegmentedControl.svelte';
 export {default as Switch, type SwitchProps} from './fields/Switch.svelte';
 export {default as Textarea, type TextareaProps} from './fields/Textarea.svelte';

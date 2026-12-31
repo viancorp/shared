@@ -1,3 +1,5 @@
+import {prefersReducedMotion} from 'svelte/motion';
+
 type Key = string | number;
 export type Step = -1 | 1;
 
@@ -24,6 +26,8 @@ export class RowOrder {
 	/** The last row that was moved */
 	private moved = $state.raw<Moved>();
 	private isOnItsWay = false;
+	/** Where the rows of a table were before the move. The rows of an `OrderedList` slide by themselves. */
+	private tops = new Map<HTMLTableRowElement, number>();
 	private lastClick: {event: MouseEvent, step: Step} | undefined;
 
 	readonly keys: readonly Key[] = $derived.by(() => this.options.getKeys());
@@ -62,6 +66,7 @@ export class RowOrder {
 		if (from < 0 || index === from) return;
 
 		this.isOnItsWay = true;
+		this.tops = new Map([...row.button.closest('tbody')?.rows ?? []].map(other => [other, other.getBoundingClientRect().top]));
 		this.options.onmove(from, index);
 	}
 
@@ -81,11 +86,22 @@ export class RowOrder {
 
 		this.isOnItsWay = false;
 
+		const distances = [...this.tops].map(([row, top]) => [row, top - row.getBoundingClientRect().top] as const);
 		const {button} = this.moved;
 		// At the end of the list its arrow does nothing any more.
 		const usable = button.disabled ? button.closest('[data-place]')?.querySelector('button') : button;
 
 		usable?.focus({preventScroll: true});
 		button.closest('li, tr')?.scrollIntoView({block: 'nearest'});
+		slide(distances);
+	}
+}
+
+/** Each row from where it was to where it is. */
+function slide(distances: (readonly [HTMLTableRowElement, number])[]): void {
+	if (prefersReducedMotion.current) return;
+
+	for (const [row, distance] of distances) {
+		if (distance) row.animate([{transform: `translateY(${distance}px)`}, {transform: 'none'}], {duration: 150, easing: 'ease-out'});
 	}
 }

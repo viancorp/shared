@@ -3,8 +3,8 @@
 	What is quick to load never shows them.
 -->
 <script lang="ts" module>
-	/** What a column has in its cells. '' is for one that is often empty. */
-	export type SkeletonColumn = 'text' | 'number' | 'box' | '';
+	/** What a column has in its cells. A picture is as wide as the column. '' is for one that is often empty. */
+	export type SkeletonColumn = 'text' | 'number' | 'box' | 'picture' | '';
 
 	export interface SkeletonRowsProps {
 		columns: SkeletonColumn[];
@@ -28,7 +28,7 @@
 			<td data-number={column === 'number' || undefined}>
 				<div class="content" style:height="{height}px">
 					{#if column}
-						<div class={['shape', column]} style:width={column === 'box' ? undefined : `${WIDTHS[(row * 3 + i * 2) % WIDTHS.length]}%`}></div>
+						<div class={['shape', column]} style:width={column === 'box' || column === 'picture' ? undefined : `${WIDTHS[(row * 3 + i * 2) % WIDTHS.length]}%`}></div>
 					{/if}
 				</div>
 			</td>
@@ -61,6 +61,12 @@
 	.box {
 		width: 24px;
 		height: 24px;
+		border-radius: var(--ui-radius-sm);
+	}
+
+	.picture {
+		width: 100%;
+		height: 100%;
 		border-radius: var(--ui-radius-sm);
 	}
 

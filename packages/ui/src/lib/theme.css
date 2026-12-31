@@ -40,6 +40,9 @@
 	--ui-skeleton: rgb(255 255 255 / .13); /* what stands for a text in SkeletonRows */
 	--ui-table-hover: rgb(255 255 255 / .05);
 	--ui-table-hover-opens: rgb(255 255 255 / .1); /* of a row that opens something */
+	--ui-row-field: rgb(255 255 255 / .05); /* fields in a row with data-fields, while the mouse is on it */
+	--ui-row-field-height: 32px;
+	--ui-row-field-space: 5px; /* between their text and their frame */
 	--ui-table-font-size: 1em;
 	--ui-table-header: sticky; /* or static, to let it scroll away */
 	--ui-table-header-top: 0px; /* where it stays. In a window with a WindowTop that is below it */

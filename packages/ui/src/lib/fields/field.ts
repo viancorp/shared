@@ -26,6 +26,19 @@ export interface FrameProps extends Omit<FieldProps, keyof SpacingProps>, Contro
 	spacing: string;
 }
 
+/** In a row with `data-fields` Enter ends an entry, and Escape takes it back. A window around it stays open then. */
+export function endEntry(event: KeyboardEvent & {currentTarget: HTMLElement}, isTyped: boolean, forget: () => void): void {
+	if (event.key !== 'Enter' && event.key !== 'Escape' || !event.currentTarget.closest('[data-fields]')) return;
+
+	if (event.key === 'Escape') {
+		if (isTyped) event.stopPropagation();
+		forget();
+	}
+
+	event.preventDefault();
+	event.currentTarget.blur();
+}
+
 /** Splits a component's props into those of its frame and those of the real element. */
 export function splitField<T extends FieldProps & ControlProps>(props: T): {field: FrameProps, rest: Omit<T, keyof FieldProps>} {
 	const {spacing, rest: all} = takeSpacing(props);

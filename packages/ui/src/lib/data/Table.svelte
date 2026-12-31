@@ -89,6 +89,12 @@
 		cursor: pointer;
 	}
 
+	/* As high as a row with buttons, also with the frames of its fields */
+	.table :global(tr[data-fields] > td) {
+		padding-top: 7px;
+		padding-bottom: 7px;
+	}
+
 	/* The row that was moved last, see RowOrder. It stays in view below the titles. */
 	.table :global(tr[data-moved='true']) {
 		scroll-margin: calc(var(--ui-table-header-top) + 60px) 0 20px;

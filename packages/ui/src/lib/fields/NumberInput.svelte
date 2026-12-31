@@ -15,6 +15,8 @@
 		step?: number;
 		/** Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. */
 		buttons?: 'arrows' | 'sides' | 'none';
+		/** What it shows while nobody types in it, "28,00 €" for example */
+		format?: (value: number) => string;
 		/** How decimals are written. The language of the page if not given. */
 		locale?: string;
 	}
@@ -27,19 +29,20 @@
 	import {pageLanguage} from '../language.js';
 	import type {Size} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
-	import {splitField} from './field.js';
+	import {endEntry, splitField} from './field.js';
 	import Field from './Field.svelte';
 	import {fitNumber, formatNumber, numberKeyboard, readNumber} from './number.js';
 
 	let {
-		value = $bindable(), onchange, nullable, min, max, step = 1, precision, buttons = 'arrows', locale = pageLanguage(),
-		rightSection, onblur, oninput, onkeydown, ...props
+		value = $bindable(), onchange, nullable, min, max, step = 1, precision, buttons = 'arrows', format, locale = pageLanguage(),
+		rightSection, onblur, onfocus, oninput, onkeydown, ...props
 	}: NumberInputProps<Nullable> = $props();
 
 	let input: HTMLInputElement;
 
 	/** What is in the field while someone types, and after it was refused. Nobody else hears of it. */
 	let typed = $state<string>();
+	let hasFocus = $state(false);
 	/** Why it was refused */
 	let fault = $state<string>();
 
@@ -52,6 +55,7 @@
 	/** Is new only when the number is: a store in an app without runes gives the same one again with every change of its other fields. */
 	const given = $derived(value);
 	const shown = $derived(value == null ? '' : formatNumber(value, locale, precision));
+	const formatted = $derived(value != null && format && !hasFocus ? format(value) : shown);
 
 	const iconSizes: Record<Size, Size> = {xs: 'md', sm: 'lg', md: 'xl', lg: 'xl', xl: 'xl'};
 
@@ -78,6 +82,13 @@
 		onchange?.(next as Nullable extends true ? number | null : number);
 	}
 
+	/** It becomes a plain number under the cursor, and the next one takes its place. */
+	function focus() {
+		hasFocus = true;
+		// Only after the click has put the cursor somewhere
+		if (format) setTimeout(() => hasFocus && input.select());
+	}
+
 	function finish() {
 		// Not touched, or typed back to what it was
 		if (typed === undefined || typed === shown) return forget();
@@ -96,8 +107,9 @@
 		set(fitNumber(from + direction * step, limits));
 	}
 
-	function keydown(event: KeyboardEvent) {
+	function keydown(event: KeyboardEvent & {currentTarget: HTMLElement}) {
 		if (event.key === 'Enter') finish();
+		endEntry(event, typed !== undefined, forget);
 
 		if (buttons === 'none' || event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
 
@@ -120,10 +132,15 @@
 				aria-valuemin={min}
 				aria-valuemax={max}
 				aria-valuenow={value ?? undefined}
-				aria-valuetext={shown}
+				aria-valuetext={formatted}
 				onblur={event => {
 					finish();
+					hasFocus = false;
 					onblur?.(event);
+				}}
+				onfocus={event => {
+					focus();
+					onfocus?.(event);
 				}}
 				oninput={event => {
 					typed = event.currentTarget.value;
@@ -134,7 +151,7 @@
 					keydown(event);
 					onkeydown?.(event);
 				}}
-				value={typed ?? shown}
+				value={typed ?? formatted}
 			/>
 		{/snippet}
 	</Field>

@@ -2,6 +2,16 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.4.0
+
+New:
+
+- `data-fields` for a row of a `Table`: its fields are texts until the mouse is on it. `--ui-row-field`, `--ui-row-field-height` and `--ui-row-field-space` go with it.
+- `RowText`, a text in such a row.
+- `NumberInput format`, how a number is shown while nobody types.
+- The rows of a table with a `RowPlace` slide to their new places, as those of an `OrderedList`.
+- `'picture'` in the `columns` of `SkeletonRows`.
+
 ## 0.3.1
 
 Fixed: a `Calendar` with a `range` that the app changed went on showing the day clicked last as chosen.

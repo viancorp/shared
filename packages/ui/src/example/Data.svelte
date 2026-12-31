@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
-		Accordion, ActionIcon, Checkbox, Code, EditableText, Group, Image, OrderedList, PageSelector, RowOrder, RowPlace, Scrollable, SkeletonRows, Switch, Table,
-		Text, Timeline, Title,
+		Accordion, ActionIcon, Checkbox, Code, EditableText, Group, Image, NativeSelect, NumberInput, OrderedList, PageSelector, RowOrder, RowPlace,
+		RowText, Scrollable, SkeletonRows, Switch, Table, Text, Timeline, Title,
 	} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import PlusIcon from './PlusIcon.svelte';
@@ -28,6 +28,20 @@
 		{name: 'Grace Hopper', bike: 'Levo', toPay: 0, color: 'var(--ui-green-tint)'},
 		{name: 'Edith Clarke, who has a name that does not fit on one line of a narrow table', bike: 'Como', toPay: 55, color: undefined},
 	];
+
+	let bikes = $state<{code: string, model: string, size: string, price: number | null, note: string}[]>([
+		{code: '101', model: 'Levo', size: 'M', price: 78, note: ''},
+		{code: '102', model: 'Tarmac with a name that takes more than one line', size: 'L', price: 1210.5, note: 'Scratch on the frame, seen in August'},
+		{code: '103', model: 'Como', size: 'M', price: null, note: ''},
+	]);
+
+	const euros = new Intl.NumberFormat('en', {style: 'currency', currency: 'EUR'});
+
+	/** As a server that says no to "Tero" */
+	async function saveModel(bike: typeof bikes[number], model: string) {
+		await new Promise(resolve => setTimeout(resolve, 300));
+		if (model !== 'Tero') bike.model = model;
+	}
 
 	const songOrder = new RowOrder({getKeys: () => songs, onmove: moveSong});
 </script>
@@ -70,6 +84,27 @@
 			<tfoot>
 				<tr><th colspan={2}>Total</th><th data-number>1105 €</th><th></th></tr>
 			</tfoot>
+		</Table>
+	</Example>
+
+	<Example name="Table: fields in its rows">
+		<Table style="table-layout: fixed; max-width: 700px">
+			<colgroup><col style="width: 70px"/><col/><col style="width: 80px"/><col style="width: 110px"/><col style="width: 160px"/><col style="width: 44px"/></colgroup>
+			<thead><tr><th>Code</th><th>Model</th><th>Size</th><th data-number>Price</th><th>Note</th><th></th></tr></thead>
+			<tbody>
+				{#each bikes as bike (bike.code)}
+					<tr data-fields>
+						<td><RowText aria-label="Code" disabled onchange={() => undefined} value={bike.code}/></td>
+						<td><RowText aria-label="Model" onchange={model => saveModel(bike, model)} value={bike.model}/></td>
+						<td><NativeSelect aria-label="Size" bind:value={bike.size} items={['S', 'M', 'L']}/></td>
+						<td data-number>
+							<NumberInput aria-label="Price" bind:value={bike.price} buttons="none" format={euros.format} min={0} nullable placeholder="None" precision={2}/>
+						</td>
+						<td><RowText aria-label="Note" onchange={note => { bike.note = note; }} oneLine value={bike.note}/></td>
+						<td><ActionIcon label="Open"><PlusIcon/></ActionIcon></td>
+					</tr>
+				{/each}
+			</tbody>
 		</Table>
 	</Example>
 

@@ -281,6 +281,84 @@ test('RowPlace leaves the rows of a table low', async ({page, open}) => {
 	expect((await row.boundingBox())!.height).toBeLessThanOrEqual(44);
 });
 
+test('fields in a row are texts until they are used, and no row gets higher', async ({page, open}) => {
+	await open('/');
+	const table = page.getByRole('group', {name: 'Table: fields in its rows'});
+	const row = table.locator('tbody tr').first();
+	const model = row.getByLabel('Model'), price = row.getByLabel('Price');
+	const getFrame = (field: Locator) => field.evaluate(element => {
+		const {backgroundColor, borderColor} = getComputedStyle(element.parentElement!);
+
+		return [backgroundColor, borderColor].map(color => color !== 'rgba(0, 0, 0, 0)');
+	});
+	const getHeights = () => table.locator('tbody tr').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
+
+	const heights = await getHeights();
+	expect(heights[0]).toBe(46);
+	expect(heights[1]).toBeGreaterThan(46);
+
+	expect(await getFrame(model)).toEqual([false, false]);
+	await price.hover();
+	await expect.poll(() => getFrame(model)).toEqual([true, false]);
+	await expect.poll(() => getFrame(price)).toEqual([true, true]);
+	expect(await getFrame(row.getByLabel('Code'))).toEqual([false, false]);
+
+	// The texts begin and end where the titles do.
+	const [title, text] = await Promise.all([table.getByRole('columnheader', {name: 'Model'}), model].map(async place => (await place.boundingBox())!.x + await place.evaluate(element => parseFloat(getComputedStyle(element).paddingLeft))));
+	expect(Math.abs(title - text)).toBeLessThan(1);
+
+	await expect(price).toHaveValue('€78.00');
+	/** Clicks, and waits until the number under the cursor is chosen: what is typed next takes its place. */
+	const enter = async () => {
+		await price.click();
+		await expect.poll(() => price.evaluate((input: HTMLInputElement) => input.selectionEnd! - input.selectionStart!)).toBe(5);
+	};
+
+	await enter();
+	await expect(price).toHaveValue('78.00');
+	await page.keyboard.type('79.999');
+	await page.keyboard.press('Enter');
+	await expect(row.getByText('At most 2 decimals')).toBeVisible();
+	expect(await getHeights()).toEqual(heights);
+
+	await price.click();
+	await page.keyboard.press('Escape');
+	await expect(price).toHaveValue('€78.00');
+	await enter();
+	await page.keyboard.type('80.5');
+	await page.keyboard.press('Enter');
+	await expect(price).toHaveValue('€80.50');
+	await expect(price).not.toBeFocused();
+	await enter();
+	await page.keyboard.press('Delete');
+	await page.keyboard.press('Enter');
+	await expect(price).toHaveValue('');
+});
+
+test('RowText keeps what was typed until it is stored, and gives back what was there', async ({page, open}) => {
+	await open('/');
+	const row = page.getByRole('group', {name: 'Table: fields in its rows'}).locator('tbody tr').first();
+	const model = row.getByLabel('Model');
+
+	await model.fill(' Kenevo ');
+	await model.press('Enter');
+	await expect(model).toHaveValue(' Kenevo ');
+	await expect(model).toHaveValue('Kenevo');
+
+	await model.fill('Tero');
+	await model.press('Enter');
+	await expect(model).toHaveValue('Tero');
+	await expect(model).toHaveValue('Kenevo');
+
+	await model.fill('Something');
+	await model.press('Escape');
+	await expect(model).toHaveValue('Kenevo');
+	await expect(model).not.toBeFocused();
+
+	const note = page.getByRole('group', {name: 'Table: fields in its rows'}).locator('tbody tr').nth(1).getByLabel('Note');
+	await expect(note).toHaveAttribute('title', 'Scratch on the frame, seen in August');
+});
+
 test('SkeletonRows are as high as the rows after them, and nobody hears them', async ({page, open}) => {
 	await open('/');
 	const table = page.getByRole('group', {name: 'Table: loading'});

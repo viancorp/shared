@@ -195,4 +195,82 @@
 		line-height: 1;
 		overflow-wrap: anywhere;
 	}
+
+	/* In a row with `data-fields` a field is a text, in line with the title of its column, until the mouse is on the row. Its frame is around that text. */
+
+	:global([data-fields]) .field {
+		--height: var(--ui-row-field-height);
+	}
+
+	:global([data-fields]) .frame {
+		width: auto;
+		margin: 0 calc(-1px - var(--ui-row-field-space));
+		border-radius: 6px;
+		color: inherit;
+		font-weight: inherit;
+	}
+
+	:global([data-fields]) .frame:not(.invalid, :focus-within) {
+		border-color: transparent;
+		background-color: transparent;
+	}
+
+	:global([data-fields]) .disabled {
+		opacity: 1;
+	}
+
+	:global([data-fields]) .invalid {
+		color: var(--ui-error);
+	}
+
+	:global([data-fields]) .frame > :global(:is(input, select, textarea, button)) {
+		padding: 0 var(--ui-row-field-space);
+		font-weight: inherit;
+		text-overflow: ellipsis;
+	}
+
+	:global([data-fields]) .disabled > :global(*) {
+		cursor: default;
+	}
+
+	/* Over what comes below: no row gets higher because of it. */
+	:global([data-fields]) .error {
+		position: absolute;
+		z-index: 1;
+		margin: 0 calc(-1px - var(--ui-row-field-space));
+		padding: 5px;
+		border-radius: 6px;
+		background-color: var(--ui-field);
+		white-space: nowrap;
+	}
+
+	/* Below the end of the number, where there is room for it also in the last column */
+	:global([data-fields] [data-number]) .field {
+		position: relative;
+	}
+
+	:global([data-fields] [data-number]) .error {
+		right: 0;
+	}
+
+	@media (hover: hover) {
+		:global([data-fields]:hover) .frame:not(.disabled, .invalid, :focus-within) {
+			background-color: var(--ui-row-field);
+		}
+
+		:global([data-fields]) .frame:not(.disabled, .invalid, :focus-within):hover {
+			border-color: var(--ui-text-faint);
+		}
+
+		/* That there is a choice shows on the field that is about to be used. */
+		:global([data-fields]) .frame:is(.disabled, :not(:hover, :focus-within)) :global(.arrows) {
+			display: none;
+		}
+	}
+
+	@media (hover: none) {
+		:global([data-fields]) .frame:not(.disabled, .invalid, :focus-within) {
+			background-color: var(--ui-row-field);
+		}
+	}
 </style>

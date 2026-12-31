@@ -59,7 +59,7 @@ written, follow the language of the page (`<html lang="it">`).
 
 | | |
 |---|---|
-| A text, once the user has finished | `TextInput`, `PasswordInput`, `Textarea` |
+| A text, once the user has finished | `TextInput`, `PasswordInput`, `Textarea`, `RowText` |
 | `true` or `false` | `Checkbox` (`mark` for an icon in place of the tick), `Switch` |
 | The value of one of the `items`, a text or a number | `NativeSelect`, `RadioGroup`, `SegmentedControl`; `ChipGroup` all chosen ones |
 | A number | `NumberInput` (`null` when emptied, with `nullable`), `PageSelector` (the first page is 0) |
@@ -68,7 +68,7 @@ written, follow the language of the page (`<html lang="it">`).
 
 `Autocomplete` has `bind:value` and `onselect` instead, see below.
 
-All but `EditableText` also have `bind:value` (`bind:checked`, `bind:page`). All other events (`oninput`, `onblur`, `onkeydown` ...) are the browser's own.
+All but `EditableText` and `RowText` also have `bind:value` (`bind:checked`, `bind:page`). All other events (`oninput`, `onblur`, `onkeydown` ...) are the browser's own.
 
 **Refusing a change**: with `value={x} onchange={...}` a field shows the user's choice until `x` changes. If the app may say no, bind to a function. Then the field always shows `x`:
 `<NativeSelect bind:value={() => status, askFirst} .../>`.
@@ -136,16 +136,30 @@ can't be chosen. Escape goes back to the days first, then closes the window.
 
 ## Tables
 
-`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below what `--ui-table-header-top` says: a bar of the page, or a `WindowTop`. Three attributes say what a row or
+`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below what `--ui-table-header-top` says: a bar of the page, or a `WindowTop`. Four attributes say what a row or
 a cell is:
 
 | | |
 |---|---|
 | `<td data-number>`, and its `<th>` | Numbers: at the right, on one line |
 | `<tr data-opens>` | A click opens something. The row answers more clearly to the mouse, and also when a button in it has the focus of the keyboard. The click itself, and a button for the keyboard, are up to the app |
+| `<tr data-fields>` | Its values are changed where they stand, see below |
 | `<td colspan={4} data-empty>` | "No orders", when there is nothing to show |
 
 A row or a cell has the `background-color` the app gives it, also under the mouse. A row in `<tfoot>` is the total.
+
+`<tr data-fields>` is a row whose values are changed where they stand. Its fields look like texts, in line with the titles, and show their frames when the mouse is on the row. Enter ends an
+entry, Escape takes it back. Any field can be in it, without a `label` but with an `aria-label`. `RowText` is a text on as many lines as it takes, and for numbers there is `format`:
+
+```svelte
+<tr data-fields>
+	<td><RowText aria-label="Name" onchange={name => save({name})} value={bike.name}/></td>
+	<td data-number><NumberInput aria-label="Price" buttons="none" format={prettyPrice} onchange={price => save({price})} value={bike.price}/></td>
+</tr>
+```
+
+While the promise of `onchange` is not over, `RowText` shows the new text, then `value`. So the app can ask or refuse. Where columns are narrow, `--ui-row-field-space` is the room between a
+text and its frame.
 
 Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again give them a width: `style="table-layout: fixed"` and a `<colgroup>`. Then
 `<thead>` and `<tbody>` have to be written out, the browser adds them otherwise and Svelte does not find its rows.

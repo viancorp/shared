@@ -1,5 +1,5 @@
 import type {Locator, Page} from '@playwright/test';
-import {expect, test} from './page.js';
+import {expect, takeLog, test} from './page.js';
 
 /** A finger that goes down, moves and lifts. `tap()` does all of it at once. */
 async function finger(page: Page) {
@@ -16,9 +16,23 @@ async function finger(page: Page) {
 
 			return place;
 		},
+		start: (x: number, y: number) => send('touchStart', x, y),
 		move: (x: number, y: number) => send('touchMove', x, y),
 		up: () => send('touchEnd'),
 	};
+}
+
+/** Pulls the window on top down by its handle. Slowly: by how far it goes, not by its speed. */
+async function pullDown(page: Page, pixels: number, {lift = true} = {}) {
+	const touch = await finger(page);
+	const {x, y, width} = (await page.getByRole('dialog').last().boundingBox())!;
+
+	await touch.start(x + width / 2, y + 10);
+	for (let step = 1; step <= 5; step++) await touch.move(x + width / 2, y + 10 + pixels * step / 5);
+	await page.waitForTimeout(150);
+
+	if (lift) await touch.up();
+	return touch;
 }
 
 const height = async (target: Locator) => (await target.boundingBox())!.height;
@@ -171,6 +185,102 @@ test.describe('on a phone', () => {
 	});
 });
 
+test.describe('windows on a phone', () => {
+	test.beforeEach(({open}) => open('/behaviour'));
+
+	const sheet = (page: Page) => page.getByRole('dialog').last();
+	const top = async (page: Page) => (await sheet(page).boundingBox())!.y;
+
+	async function openSheet(page: Page, button: string) {
+		await page.getByRole('button', {name: button, exact: true}).tap();
+		// It has arrived, and takes taps.
+		await page.waitForTimeout(500);
+	}
+
+	test('lie at the bottom, as wide as the screen, with answers of half its width', async ({page}) => {
+		await openSheet(page, 'Confirm');
+
+		const {x, y, width, height: high} = (await sheet(page).boundingBox())!;
+		expect([x, width, y + high]).toEqual([0, 360, 740]);
+
+		const [no, yes] = [await sheet(page).getByRole('button', {name: 'No'}).boundingBox(), await sheet(page).getByRole('button', {name: 'Yes'}).boundingBox()];
+		expect(no).toMatchObject({width: 159, height: 48});
+		expect(yes).toMatchObject({width: 159, height: 48, y: no!.y});
+	});
+
+	test('follow a finger down, and come back or go', async ({page}) => {
+		await openSheet(page, 'Confirm');
+		const place = await top(page);
+
+		const touch = await pullDown(page, 50, {lift: false});
+		expect(await top(page)).toBeCloseTo(place + 50, 0);
+		await touch.up();
+		await expect.poll(() => top(page)).toBe(place);
+
+		await pullDown(page, 100);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
+	test('one that asks before it closes comes back for the question', async ({page}) => {
+		await openSheet(page, 'Something to lose');
+		const place = await top(page);
+
+		await pullDown(page, 120);
+		const question = page.getByRole('dialog', {name: 'Leave without saving?'});
+		await page.waitForTimeout(500);
+		expect((await page.getByRole('dialog', {name: 'Unsaved'}).boundingBox())!.y).toBe(place);
+
+		await question.getByRole('button', {name: 'No'}).tap();
+		await expect(question).toHaveCount(0);
+		await expect(page.getByRole('dialog', {name: 'Unsaved'})).toBeVisible();
+	});
+
+	test('a long one scrolls below the cross, and only goes when it is at its start', async ({page, open}) => {
+		await open('/floating');
+		await openSheet(page, 'Long window');
+		const place = await top(page);
+		expect(place).toBe(40);
+
+		await sheet(page).evaluate(element => element.scrollTop = 300);
+		const cross = await sheet(page).getByRole('button', {name: 'Close'}).boundingBox();
+		expect(cross).toMatchObject({width: 40, height: 40, y: place + 16});
+
+		await pullDown(page, 200);
+		await page.waitForTimeout(400);
+		await expect(page.getByRole('dialog')).toHaveCount(1);
+		expect(await top(page)).toBe(place);
+	});
+
+	test('stay above the keyboard', async ({page}) => {
+		await page.evaluate(() => Object.defineProperty(visualViewport, 'height', {get: () => innerHeight - 300}));
+		await openSheet(page, 'Ask a number');
+
+		const {y, height: high} = (await sheet(page).boundingBox())!;
+		expect(y + high).toBe(440);
+	});
+
+	test('all choices are in view, one below the other', async ({page}) => {
+		await openSheet(page, 'Ask a floor');
+
+		const choices = sheet(page).getByRole('radio');
+		await expect(choices).toHaveText(['2', '1', '0']);
+		await choices.first().tap();
+		await expect(choices.first()).toBeChecked();
+		await sheet(page).getByRole('button', {name: 'Confirm'}).tap();
+
+		expect(await takeLog(page)).toEqual(['2']);
+	});
+
+	test('the top of a whole screen shares a line with the cross', async ({page}) => {
+		await openSheet(page, 'Full');
+
+		const field = (await sheet(page).getByLabel('Name', {exact: true}).boundingBox())!;
+		const cross = (await sheet(page).getByRole('button', {name: 'Close'}).boundingBox())!;
+		expect(field.x + field.width).toBeLessThanOrEqual(cross.x);
+		expect(cross).toMatchObject({x: 316, y: 6, width: 40, height: 40});
+	});
+});
+
 test.describe('on a wide touch screen, a till for example', () => {
 	test.use({viewport: {width: 1024, height: 740}});
 	test.beforeEach(({open}) => open('/'));
@@ -189,5 +299,14 @@ test.describe('on a wide touch screen, a till for example', () => {
 		await touch.down(example(page, /^ListCard/).locator('.card').first());
 		await expect(page.locator('[data-pressed]')).toHaveCount(0);
 		await touch.up();
+	});
+
+	test('a window is in the middle', async ({page}) => {
+		await page.getByRole('button', {name: 'confirm', exact: true}).tap();
+		await page.waitForTimeout(500);
+
+		const {x, y, height: high} = (await page.getByRole('dialog').boundingBox())!;
+		expect(x).toBeGreaterThan(200);
+		expect(Math.abs(y + high / 2 - 370)).toBeLessThanOrEqual(1);
 	});
 });

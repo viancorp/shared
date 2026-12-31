@@ -61,4 +61,15 @@
 		gap: 20px;
 		margin-top: 8px;
 	}
+
+	/* Half of the width each */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.answers {
+			gap: 10px;
+		}
+
+		.answers > :global(*) {
+			flex: 1;
+		}
+	}
 </style>

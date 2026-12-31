@@ -4,8 +4,12 @@
 	import {prefersReducedMotion} from 'svelte/motion';
 	import {fade, scale} from 'svelte/transition';
 	import Icon from '../icons/Icon.svelte';
+	import {onPhone} from '../phone.js';
 	import {getTexts} from '../texts.svelte.js';
-	import {dismiss, forgetContents, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
+	import {dim, sheet} from './appear.js';
+	import {getHiddenByKeyboard} from './keyboard.js';
+	import {dismiss, forgetContents, isOpen, type ModalSize, type OpenModal, WINDOW_ID} from './modals.js';
+	import {pullDown} from './pull-down.js';
 	import {SECOND_CLICK_MS} from './second-click.js';
 	import {setStickyTop} from './sticky-top.js';
 
@@ -38,6 +42,37 @@
 	/** For contents of 360, 440, 560, 720 and 900 pixels, and the padding beside them */
 	const widths: Partial<Record<ModalSize, string>> = {xs: '400px', sm: '480px', md: '600px', lg: '760px', xl: '940px', full: 'none', auto: 'fit-content'};
 
+	/** On a phone a window that is not the whole screen lies at the bottom, where the thumb is. */
+	const isSheet = $derived(onPhone.current && size !== 'full');
+	const hidden = $derived(isSheet ? getHiddenByKeyboard() : undefined);
+
+	/** Pixels that a finger has pulled the sheet down */
+	let pulled = $state(0);
+	let isPulling = $state(false);
+	let height = $state(0);
+
+	const darkness = $derived(pulled ? 1 - pulled / height : 1);
+
+	const pull = pullDown({
+		onpull: pixels => {
+			isPulling = true;
+			pulled = pixels;
+		},
+		onrelease: isAway => {
+			isPulling = false;
+			if (isAway) void dismiss(id);
+
+			// It has something to ask first, or was not meant to go.
+			if (isOpen(id)) pulled = 0;
+		},
+	});
+
+	const showScrim = (element: Element) => isSheet ? dim(darkness) : fade(element, {duration: 150});
+
+	const showWindow = (element: Element) => isSheet
+		? sheet({isStill: !!prefersReducedMotion.current, pulled})
+		: scale(element, {duration: 150, start: prefersReducedMotion.current ? 1 : .95});
+
 	let pressedBeside = false;
 
 	/** The contents threw an error and are gone. The page and the other windows live on. */
@@ -52,7 +87,7 @@
 <!-- The keyboard has Escape. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-	class={['scrim', {centered, isFull: size === 'full', isSettled}]}
+	class={['scrim', {centered, isFull: size === 'full', isSheet, isSettled}]}
 	inert={!isOnTop}
 	onclick={event => {
 		if (pressedBeside && event.target === event.currentTarget) void dismiss(id);
@@ -63,18 +98,24 @@
 	}}
 	onpointerdown={event => pressedBeside = isSettled && event.target === event.currentTarget}
 	style:--ui-table-header-top="{stickyTop}px"
+	style:--dim={isSheet ? darkness : undefined}
+	style:bottom={hidden && `${hidden.bottom}px`}
 	style:scroll-padding-top="{stickyTop}px"
-	transition:fade|global={{duration: 150}}
+	style:top={hidden && `${hidden.top}px`}
+	transition:showScrim|global
 >
 	<div
+		{@attach isSheet && pull}
+		bind:offsetHeight={height}
 		{id}
 		aria-label={title}
 		aria-modal="true"
-		class={['window', {isFull: size === 'full', hasCrossAbove: withCloseButton === 'above'}]}
+		class={['window', {isFull: size === 'full', isSheet, isPulling, hasCrossAbove: withCloseButton === 'above'}]}
 		role="dialog"
-		style:max-width={typeof size === 'number' ? `${size}px` : widths[size]}
+		style:max-width={isSheet ? undefined : typeof size === 'number' ? `${size}px` : widths[size]}
+		style:transform={pulled ? `translateY(${pulled}px)` : undefined}
 		tabindex="-1"
-		transition:scale|global={{duration: 150, start: prefersReducedMotion.current ? 1 : .95}}
+		transition:showWindow|global
 	>
 		{#if withCloseButton || isCrashed}
 			<div class="corner">
@@ -121,11 +162,12 @@
 
 	.window {
 		--window-padding: 16px;
+		--window-side: 20px;
 		position: relative;
 		isolation: isolate;
 		align-self: flex-start;
 		width: 100%;
-		padding: var(--window-padding) 20px 16px;
+		padding: var(--window-padding) var(--window-side) 16px;
 		border-radius: var(--ui-radius-md);
 		outline: none;
 		background-color: var(--ui-background);
@@ -147,6 +189,59 @@
 	/* The cross ends at 42 pixels, and 10 of these scroll away above a `WindowTop`. */
 	.window.hasCrossAbove {
 		--window-padding: 52px;
+	}
+
+	/* A sheet: the window scrolls, not what is around it. */
+	.scrim.isSheet {
+		align-items: flex-end;
+		padding: 0;
+		overflow: hidden;
+		background: none;
+	}
+
+	.scrim.isSheet::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		background-color: var(--ui-scrim);
+		opacity: var(--dim, 1);
+	}
+
+	.scrim .window.isSheet {
+		--window-padding: 26px;
+		--window-side: 16px;
+		--calendar-width: 100%;
+		align-self: flex-end;
+		max-height: calc(100% - 40px);
+		padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+		border-radius: 20px 20px 0 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		transition: transform .22s cubic-bezier(.2, .8, .2, 1);
+	}
+
+	.scrim .window.isSheet.hasCrossAbove {
+		--window-padding: 60px;
+	}
+
+	.scrim .window.isPulling {
+		transition: none;
+	}
+
+	/* Something to pull it by */
+	.window.isSheet::before {
+		content: '';
+		position: absolute;
+		top: 8px;
+		left: 50%;
+		width: 36px;
+		height: 4px;
+		margin-left: -18px;
+		border-radius: 2px;
+		background-color: var(--ui-border);
 	}
 
 	.window,
@@ -205,6 +300,29 @@
 
 	.isFull .crashed {
 		padding-top: 40vh;
+	}
+
+	@media (pointer: coarse) and (max-width: 600px) {
+		.window.isFull {
+			--window-side: 16px;
+		}
+
+		.cross {
+			top: calc(6px + env(safe-area-inset-top, 0px) - var(--window-padding));
+			right: -12px;
+			width: 40px;
+			height: 40px;
+		}
+
+		/* The sheet scrolls itself, and what sticks in it counts from below its padding. */
+		.isSheet .corner {
+			top: 0;
+		}
+
+		.isSheet .cross {
+			top: calc(16px - var(--window-padding));
+			right: -8px;
+		}
 	}
 
 	/* Fingers need 44px. The look stays. */

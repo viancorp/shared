@@ -243,12 +243,12 @@ test.describe('stacking', () => {
 		const box = (await field.boundingBox())!;
 		await page.mouse.move(box.x + 60, box.y + 10);
 		await page.mouse.down();
-		await page.mouse.move(2, 600);
+		await page.mouse.move(2, 5);
 		await page.mouse.up();
 		await expect(page.getByRole('dialog')).toHaveCount(1);
 
 		await page.waitForTimeout(500);
-		await page.mouse.click(2, 600);
+		await page.mouse.click(2, 5);
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
 
@@ -320,12 +320,13 @@ test('a prompt for a number does not close with anything else', async ({page, op
 	expect(await takeLog(page)).toEqual(['1.5', 'null']);
 });
 
-test('a choice starts with the value it was given, also if that is 0', async ({page, open}) => {
+test('a choice starts with the value it was given, also if that is 0', async ({page, open}, {project}) => {
 	await open('/behaviour');
 	await page.getByRole('button', {name: 'Ask a floor'}).click();
 
 	const question = page.getByRole('dialog', {name: 'Floor'});
-	await expect(question.getByRole('combobox')).toHaveValue('0');
+	if (project.name === 'phone') await expect(question.getByRole('radio', {checked: true})).toHaveText('0');
+	else await expect(question.getByRole('combobox')).toHaveValue('0');
 
 	await question.getByRole('button', {name: 'Confirm'}).click();
 	await expect(question).toHaveCount(0);

@@ -91,7 +91,8 @@ test.describe('Menu', () => {
 		await page.waitForTimeout(450);
 		await button.click();
 		await expect(page.getByRole('menu')).toBeVisible();
-		await page.locator('.scrim').evaluate(scrim => scrim.scrollTop = 0);
+		// On a phone the window scrolls itself.
+		await page.locator('.scrim, .window').evaluateAll(elements => elements.forEach(element => element.scrollTop = 0));
 		await expect(page.getByRole('menu')).toHaveCount(0);
 	});
 

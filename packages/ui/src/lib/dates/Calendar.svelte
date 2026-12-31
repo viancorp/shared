@@ -243,7 +243,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		width: 322px;
+		width: var(--calendar-width, 322px);
 		max-width: 100%;
 		color: var(--ui-text);
 		font-family: var(--ui-font);

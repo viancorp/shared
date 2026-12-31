@@ -6,6 +6,7 @@
 	} from '../../lib/index.js';
 	import BrokenWindow from './BrokenWindow.svelte';
 	import NoteWindow from './NoteWindow.svelte';
+	import UnsavedWindow from './UnsavedWindow.svelte';
 
 	let log = $state<string[]>([]);
 
@@ -149,6 +150,7 @@
 	<RadioGroup bind:value={() => 'a', next => note(`radio ${next}`)} items={[{value: 'a', label: 'Radio A'}, {value: 'b', label: 'Radio B'}]} label="Fixed" id="fixed"/>
 	<ChipGroup items={[{value: 1, label: 'Chip 1'}, {value: 2, label: 'Chip 2'}, {value: 2, label: 'Chip 2 again'}]} onchange={value => note(`chips ${JSON.stringify(value)}`)}/>
 	<Button onclick={() => modals.prompt('Number', {isNumber: true, max: 10, nullable: true, precision: 1}).then(note)}>Ask a number</Button>
+	<Button onclick={() => modals.open(UnsavedWindow, {}, {title: 'Unsaved'}).onClose.then(() => note('left'))}>Something to lose</Button>
 	<Button onclick={() => modals.select('Floor', [2, 1, 0], {initialValue: 0}).then(note)}>Ask a floor</Button>
 	<Button
 		onclick={async () => {

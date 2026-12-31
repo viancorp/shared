@@ -117,6 +117,10 @@ function find(id: string | undefined): OpenModal | undefined {
 	return get(stack).find(modal => modal.id === id);
 }
 
+export function isOpen(id: string): boolean {
+	return !!find(id);
+}
+
 export function getTopModal(): OpenModal | undefined {
 	const modals = get(stack);
 

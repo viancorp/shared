@@ -21,6 +21,9 @@ Changed on a phone:
 - The arrows of a `NumberInput` are a button at each side, off at `min` and `max`.
 - A `Checkbox` with a label stands on a field of its own, and is as wide as its place.
 - An `Accordion variant="filled"` has its background from the start.
+- A window that is not the whole screen lies at the bottom, as wide as the screen, above the keyboard. It comes from below, and a finger pulls it down to close it; that asks `beforeClose` like the cross.
+- The two answers of a question are half its width and 48 high. `modals.select`, and with it `EditableText items`, shows all choices one below the other.
+- `WindowTop` is one line with the cross, and what scrolls below it shows through a little. The padding at the sides of a window is 16.
 - Buttons no longer move by a pixel. Put `<Press/>` in the root layout, which answers to the finger.
 
 New for phones:

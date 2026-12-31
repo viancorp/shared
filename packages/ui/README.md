@@ -227,6 +227,9 @@ seen. An app that wants other sizes sets them again under the same condition. To
 
 What is in a `ListCard` can't be a button itself.
 
+Windows need nothing from the app. One that is not the whole screen lies at the bottom, above the keyboard, whatever its `size` and `centered` say, and a finger pulls it down to close
+it. A whole screen has its name, or its button to save, in a `WindowTop`: that is one line with the cross.
+
 ## Rows in view
 
 `inView` says when an element comes into view and when it leaves, for rows that need live data only while someone looks at them:

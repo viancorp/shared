@@ -43,6 +43,16 @@
 		transform: translateY(1px);
 	}
 
+	@media (pointer: coarse) and (max-width: 600px) {
+		button {
+			min-height: 48px;
+		}
+
+		button:active {
+			transform: none;
+		}
+	}
+
 	@media (hover: hover) {
 		button:hover {
 			filter: brightness(1.1);

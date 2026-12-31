@@ -198,6 +198,18 @@ test.describe('on a phone', () => {
 		expect([copy.y, copy.x + copy.width + 4]).toEqual([remove.y, remove.x]);
 	});
 
+	test('a start that is only a text opens its row', async ({page}) => {
+		const row = example(page, /^ListCard, a low row/).locator('.card', {hasText: 'Milestones'});
+		await expect(row.getByRole('button')).toHaveCount(2);
+		await row.scrollIntoViewIfNeeded();
+
+		const {x, y, height: high} = (await row.boundingBox())!;
+		await page.touchscreen.tap(x + 3, y + high / 2);
+		await expect(last(page)).toHaveText('Last: opened Milestones');
+		await row.getByRole('button', {name: 'Copy'}).tap();
+		await expect(last(page)).toHaveText('Last: copied Milestones');
+	});
+
 	test('a finger held on a row does what it is for, and letting go nothing more', async ({page}) => {
 		const row = example(page, /^ListCard, a low row/).locator('.card').first();
 		const touch = await finger(page);

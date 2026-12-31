@@ -311,6 +311,7 @@ What is in a `ListCard` can't be a button itself, but for what is in its `start`
 ```
 
 Such a row has `--ui-card-color` behind its `start`, and a shade of it behind the rest. `--ui-card-edge` is a line down its left end. For names that stand below one another give what is in each `start` the same width.
+With `startOpens` a tap on it opens the card as well, for a code that is only a text.
 
 `onhold` is a finger that stays for half a second, on any `ListCard` and anywhere but on its `actions`. Letting go does nothing more, no text gets chosen, and the browser's own menu stays closed. Nobody sees that
 it is there: it should never be the only way.

@@ -119,4 +119,12 @@ test.describe('windows', () => {
 		expect((await box(inWindow(page, 'Save'))).y).toBe((await box(sheet)).y + 16);
 		expect((await box(inWindow(page, 'Close'))).y).toBe((await box(sheet)).y + 16);
 	});
+
+	test('the handle of a window at the bottom lies over its bar', async ({page, open}) => {
+		await openWindow(page, open, 'A smaller window', '&rows=3');
+
+		const window = page.getByRole('dialog');
+		const bar = Number(await window.locator('.bar').evaluate(element => getComputedStyle(element).zIndex));
+		expect(Number(await window.evaluate(element => getComputedStyle(element, '::before').zIndex))).toBeGreaterThan(bar);
+	});
 });

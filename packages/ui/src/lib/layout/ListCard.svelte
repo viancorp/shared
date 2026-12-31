@@ -11,6 +11,8 @@
 		p?: Length;
 		/** At the left end, as high as the card: a code, for example. A button in it fills it. The card is a low row then. */
 		start?: Snippet;
+		/** The `start` is a part of the button: only a text, no button of its own. */
+		startOpens?: boolean;
 		/** `ActionIcon`s, below one another, or side by side in a low row. A tap beside them does nothing. */
 		actions?: Snippet;
 		/** A finger that stays on it for half a second, anywhere but on the `actions`. Letting go does nothing more. */
@@ -22,12 +24,12 @@
 	import {hold} from '../press/hold.js';
 	import {length, styles, takeSpacing} from '../style.js';
 
-	let {start, p = start ? '3px 10px' : 'sm', actions, onhold, class: className, style, children, ...props}: ListCardProps = $props();
+	let {start, startOpens = false, p = start ? '3px 10px' : 'sm', actions, onhold, class: className, style, children, ...props}: ListCardProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<div class={['card', {isLow: start}, className]} style={styles(`--padding:${length(p)}`, spacing, style)}>
+<div class={['card', {isLow: start, startOpens}, className]} style={styles(`--padding:${length(p)}`, spacing, style)}>
 	{#if start}
 		<div class="start" {@attach onhold && hold(onhold)}>{@render start()}</div>
 	{/if}
@@ -127,6 +129,19 @@
 		-webkit-touch-callout: none;
 		-webkit-user-select: none;
 		user-select: none;
+	}
+
+	.startOpens .main::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+	}
+
+	.startOpens .actions {
+		position: relative;
 	}
 
 	.hasActions {

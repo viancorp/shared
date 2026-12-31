@@ -272,10 +272,11 @@
 		transition: none;
 	}
 
-	/* Something to pull it by */
+	/* Something to pull it by. A TopBar would cover it. */
 	.window.isSheet::before {
 		content: '';
 		position: absolute;
+		z-index: calc(var(--ui-z-top) + 1);
 		top: 8px;
 		left: 50%;
 		width: 36px;

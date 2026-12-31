@@ -8,6 +8,7 @@ New:
 
 - `TopBar fills`: a field to search with takes the line beside the buttons.
 - `SkeletonCards low`, in place of `ListCard`s with a `start`.
+- `ListCard startOpens`: its `start` is a part of the button.
 
 Changed:
 
@@ -16,6 +17,7 @@ Changed:
 Fixed on a phone:
 
 - Notifications stand above the keyboard. They were behind it.
+- A window at the bottom shows its handle also with a `TopBar`.
 
 ## 0.5.0
 

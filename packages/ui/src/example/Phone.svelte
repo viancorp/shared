@@ -64,6 +64,12 @@
 				</ListCard>
 			{/each}
 
+			<ListCard onclick={() => last = 'opened Milestones'} startOpens>
+				{#snippet start()}<Text weight="bold">1004</Text>{/snippet}
+				<Text>Milestones</Text>
+				{#snippet actions()}<ActionIcon label="Copy Milestones" onclick={() => last = 'copied Milestones'} size="lg"><PlusIcon/></ActionIcon>{/snippet}
+			</ListCard>
+
 			<Switch bind:checked={areRowsLoading} label="Loading rows"/>
 			{#if areRowsLoading}<SkeletonCards actions={2} cards={3} low/>{/if}
 		</Stack>

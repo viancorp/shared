@@ -67,12 +67,12 @@ written, follow the language of the page (`<html lang="it">`).
 | `true` or `false` | `Checkbox` (`mark` for an icon in place of the tick), `Switch` |
 | The value of one of the `items`, a text or a number | `NativeSelect`, `RadioGroup`, `SegmentedControl`; `ChipGroup` all chosen ones |
 | A number | `NumberInput` (`null` when emptied, with `nullable`), `PageSelector` (the first page is 0) |
-| A `Date` | `Calendar`, `DatePicker` (`null` when emptied, with `nullable`) |
+| A `Date` | `Calendar`, `DatePicker` (`null` when emptied, with `nullable`), `DateSwitch`. With `unit="month"` the first day of a month, as from `MonthGrid` |
 | A text, or a number with `isNumber` | `EditableText` |
 
 `Autocomplete` has `bind:value` and `onselect` instead, see below.
 
-All but `EditableText` and `RowText` also have `bind:value` (`bind:checked`, `bind:page`). All other events (`oninput`, `onblur`, `onkeydown` ...) are the browser's own.
+All but `EditableText` and `RowText` also have `bind:value` (`bind:checked`, `bind:page`, `bind:month`). All other events (`oninput`, `onblur`, `onkeydown` ...) are the browser's own.
 
 **Refusing a change**: with `value={x} onchange={...}` a field shows the user's choice until `x` changes. If the app may say no, bind to a function. Then the field always shows `x`:
 `<NativeSelect bind:value={() => status, askFirst} .../>`.
@@ -146,6 +146,17 @@ that belongs here.
 **`AppFrame`** is the main menu and the page beside it, once, in the root layout. It takes `side`, `header` or `footer`, and `banner` for something over all of it, windows too. The app says how large its menu
 is, in its CSS after `theme.css`: `:root { --ui-side-bar: 230px; }`, `--ui-top-bar` or `--ui-bottom-bar`. The padding of the page is `--ui-page-padding`, 16 pixels. What is not a prop goes to `<main>`.
 
+`SideMenu` goes into `side`, `BottomMenu` into `footer`. Both take the same `items`: `{value, label, count}`. A `count` says how much waits on a page, and moves nothing when it comes.
+
+```svelte
+<SideMenu {items} itemsAtEnd={[{value: 'out', label: 'Sign out'}]} onselect={open} value={page}>
+	{#snippet header()}<Title order={3}>Songs</Title>{/snippet}
+	{#snippet icon({value})}<Icon icon={icons[value]}/>{/snippet}
+</SideMenu>
+```
+
+An app for both, the PC and the phone, asks `onPhone.current` which of the two it needs. What is beside one another on a PC and below one another on a phone does the same.
+
 A page needs nothing else: it scrolls as a whole. These are for what should stay in view:
 
 | On this page or in this window | write |
@@ -158,6 +169,7 @@ A page needs nothing else: it scrolls as a whole. These are for what should stay
 | **Columns, each with its list** | a `<Stack fits>` in each `Grid.Col`, with everything of that column in it. A `TopBar` over all columns stands before the `Grid` |
 | **Two lists one above the other**, both in view | a `<Stack fits>`, in it a `Scrollable fills`, and as the last one a `Scrollable height="auto" atLeast={200}` |
 | A column that stays while the others scroll | `<Grid.Col stays>`, if it is not higher than the screen |
+| Something to save, or to do with what was chosen | `{#if hasChanged}<ActionBar>...</ActionBar>{/if}`, anywhere on the page |
 | One line on an empty page | `<CenterTitle>` |
 | Nothing but a spinner | `<Loader centered/>` |
 
@@ -179,6 +191,19 @@ A page needs nothing else: it scrolls as a whole. These are for what should stay
 is as high as with a button from the start, so nothing moves when one comes. `centered` is for one thing in the middle of the screen. What is to be as wide as the bar says `style="width: 100%"`. On a screen
 where it would take more than a quarter of the height it scrolls away. On a phone 8 of the 16 pixels above it do.
 
+**`ActionBar`** comes up at the bottom, above the `BottomMenu`, for as long as the app has it there. It lies over the page and moves nothing on it. The page can be scrolled further by as much, and messages stand above
+it. `title` is one line with its cross: with an `onclose` there is one, and Escape closes too. In a window there is the `TopBar` for that. A page of a PC may get a scrollbar with it: `--ui-page-scrollbar: stable` keeps the room for one.
+
+```svelte
+{#if chosen.length}
+	<ActionBar onclose={() => chosen = []}>
+		{#snippet title()}<Title order={4}>{chosen.length} days</Title>{/snippet}
+
+		<Button fullSize onclick={ask} size="lg">Ask for them</Button>
+	</ActionBar>
+{/if}
+```
+
 **`Scrollable`** is a part that scrolls on its own. It has a `height`, or it `fills`: then it takes what the others in its column leave. Such a column is a page, a window of the whole screen, or a `Stack fits`.
 It has to stand right in it, not in a `div`: while an app is written it throws an error that says so.
 
@@ -196,7 +221,7 @@ All of it in one app: http://127.0.0.1:3010/places, its code is in `src/example/
 
 ## Tables
 
-`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below a `TopBar` if there is one. Six attributes say what a row or a cell is:
+`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below a `TopBar` if there is one. Seven attributes say what a row or a cell is:
 
 | | |
 |---|---|
@@ -205,6 +230,7 @@ All of it in one app: http://127.0.0.1:3010/places, its code is in `src/example/
 | `<tr data-fields>` | Its values are changed where they stand, see below |
 | `<td data-stays>`, and its `<th>` | Stays at the left when the table is moved sideways, see below |
 | `<td data-stays="tick">`, and its `<th>` | The same for a first column with nothing but a box to tick. The next one with `data-stays` stays beside it |
+| `<tfoot data-stays>` | Totals that stay in view while the rows pass, at the end of the list or the page. In a page with an `ActionBar` that lies over them |
 | `<td colspan={4} data-empty>` | "No orders", when there is nothing to show |
 
 A row or a cell has the `background-color` the app gives it, also under the mouse. A row in `<tfoot>` is the total.
@@ -252,6 +278,73 @@ rows with controls. Nothing shows in the first moments, and the rows fade toward
 </tbody>
 ```
 
+## A month
+
+`MonthGrid` is a month over the whole width, with room in each day for what the app has there: who is off, bookings, a closing day. It always has six weeks, so nothing moves from month to month or while it loads.
+`Calendar` is the small one, to choose a day.
+
+```svelte
+<DateSwitch bind:value={month} unit="month"/>
+
+<MonthGrid
+	bind:month
+	getState={date => ({hatched: isClosed(date), faded: date < today, note: isClosed(date) ? 'Closed' : undefined})}
+	lines={3}
+	loading={!bookings}
+>
+	{#snippet day(date)}
+		{#each bookingsOn(date) as {id, name, isOpen} (id)}
+			<MonthGrid.Item label={name} note={isOpen ? 'not confirmed' : undefined} variant={isOpen ? 'outline' : 'filled'}/>
+		{/each}
+	{/snippet}
+</MonthGrid>
+```
+
+| | |
+|---|---|
+| `month` | Any day of it. `bind:month`, together with a `DateSwitch` |
+| `lines` | So many items fit in a day, which makes the days as high as that. With one more they are lower, and what does not fit then is cut off: let the last one say "+3" where there can be many. `fills` takes the height that is left, see "Layout" |
+| `getState` | `hatched` for closed, `warning` for a sign and an orange frame, `chosen`, `faded` for what is over. `note` says why, to the mouse and to screen readers |
+| `onselect(date, element)` | A click on a day, but not on an item that does something itself. `adds` shows a plus under the mouse: the click adds something |
+| `loading` | The days are there, and what is in them is on its way. Nobody can move anything meanwhile |
+| `today` | If the clock of the device is not the one that counts: a shop in another time zone |
+
+`MonthGrid.Item` is one line. `label` is all of its name, `short` what a phone shows in place of it, `note` more about it. `onremove` is a cross under the mouse and the Delete key; a finger needs another way, for
+example an `onclick` with a `Menu` beside the item. Outside of a grid an item is a sample, for a line that says what the colours mean. `var(--ui-hatch)` is the ground of a closed day, for the same.
+
+**Several days** are chosen by the app: `onselect` tells of each click, and `chosen` shows them. An `ActionBar` is there for what comes next.
+
+### Moving things to another day
+
+With an `onmove` each item that has a `key` can be taken to another day. The `key` is its own among those of one day.
+
+```svelte
+<MonthGrid
+	bind:month
+	checkMove={(key, to) => {
+		if (isOff(key, to)) return false;                                   // this day does not take it
+		return othersOn(to).map(({name}) => `Same day: ${name}`);          // it does, but this speaks against it
+	}}
+	onmove={(key, to, from) => save(key, to, from)}
+>
+	{#snippet day(date)}
+		{#each offOn(date) as {user, name} (user)}<MonthGrid.Item key={user} label={name}/>{/each}
+	{/snippet}
+</MonthGrid>
+```
+
+- **With a mouse** at once, **with a finger** after it was held for a moment: one that moves sooner scrolls the page. A finger takes the nearest item of the day it is on. **With the keyboard** Tab leads to the items; Space
+  lifts one (so does Enter, if it has no `onclick`), the arrows, Page up and down choose the day, Enter drops it, Escape gives up.
+- `checkMove` is asked for every day of the month. Days that take it light up, the others step back. A text, or several, turn the day orange, and the text travels along with the name. It is asked again when the data changes.
+  Without a `checkMove` every day takes it.
+- Held at an arrow of a `DateSwitch` with `unit="month"` the month turns, wherever that stands on the page. At the end of the screen the page scrolls.
+- Let go anywhere else, or after Escape, it slides back, and the month it came from is open again.
+- `onmove` is called when it is let go. With a promise the item waits in its new day until the app has it there, and others can be moved meanwhile. If the promise fails or gives `false`, the item goes back. **What to
+  say about it is up to the app**: a message with "Undo" for one that worked, an error for one that did not.
+- If the item disappears from its day meanwhile, because someone else took it away, it is let go.
+
+A click on a day can open a list beside it: see "Menus".
+
 ## Menus
 
 `Menu` is a button that opens a list of things to do. `Dropdown` is the same for anything else, filters for example: a choice in it does not close it. `control` draws the button,
@@ -265,6 +358,24 @@ which takes the attributes it is given. That also names the panel.
 	<Menu.Item onclick={exportAlbum}>Only this album</Menu.Item>
 </Menu>
 ```
+
+Without a button of its own a menu stands beside any element, for as long as it is given one as `at`: a day of a `MonthGrid`, a name in it. The `title` says what it is about.
+
+```svelte
+<script lang="ts">
+	let adding = $state.raw<{element: HTMLElement, date: Date}>();
+</script>
+
+<MonthGrid adds bind:month onselect={(date, element) => adding = {element, date}}/>
+
+<Menu at={adding?.element} onclose={() => adding = undefined} title={`Add someone\n${adding ? prettyDay(adding.date) : ''}`}>
+	{#each people as person (person.id)}
+		<Menu.Item onclick={() => add(person, adding!.date)}>{person.name}</Menu.Item>
+	{/each}
+</Menu>
+```
+
+`onclose` comes after the `onclick` of an entry, so that one still knows what was open. A click beside such a menu closes it and does nothing else. `Dropdown` can do the same.
 
 They close with Escape, which leaves a window around them open, with a click beside them, and when the button scrolls out of view. No entry has the focus when a menu opens, so
 the Enter of a scanner chooses nothing. Menus, suggestions and tooltips stay on the screen, and a list or window that scrolls does not cut them off.
@@ -285,8 +396,10 @@ seen. An app that wants other sizes sets them again under the same condition. To
 | `ListCard` | A card that opens something: all of it is one button. `actions` are `ActionIcon size="lg"` at its right end. A state is a `style="background-color: ..."` |
 | `ListCard` with a `start` | A low row, for a list of many: a code at its left end, its text, and the `actions` side by side. See below |
 | `SkeletonCards` | In place of `ListCard`s while they load, as high as a card with a name, a line and tags. `actions` for those that have some |
-| `DateSwitch` | The day of a page, with arrows and the calendar |
-| `BottomMenu` | The main pages, for the `footer` of `AppFrame`. The app says which one is lit |
+| `DateSwitch` | The day of a page, with arrows and the calendar. With `unit="month"` its month |
+| `BottomMenu` | The main pages, for the `footer` of `AppFrame`. The app says which one is lit, and with a `count` how much waits there |
+| `ActionBar` | What there is to save or to do, above the menu. See "Layout" |
+| `onPhone` | `onPhone.current` says whether this is one |
 
 ```svelte
 <ListCard onclick={open}>

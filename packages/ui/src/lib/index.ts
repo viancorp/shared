@@ -24,6 +24,9 @@ export {nextPeriod} from './dates/calendar.js';
 export {default as Calendar, type CalendarLimits, type CalendarProps} from './dates/Calendar.svelte';
 export {default as DatePicker, type DatePickerProps} from './dates/DatePicker.svelte';
 export {default as DateSwitch, type DateSwitchProps} from './dates/DateSwitch.svelte';
+export {MonthGrid} from './dates/month-grid.js';
+export type {MonthDayState, MonthGridProps} from './dates/MonthGrid.svelte';
+export type {MonthItemProps} from './dates/MonthItem.svelte';
 export {pickPeriod} from './dates/pick-period.js';
 
 export {default as Alert, type AlertProps} from './feedback/Alert.svelte';
@@ -63,6 +66,7 @@ export {inView} from './in-view.js';
 export {type Hotkey, type HotkeyOptions, hotkeys} from './keys/hotkeys.js';
 export {onScan, type ScanOptions} from './keys/scan.js';
 
+export {default as ActionBar, type ActionBarProps} from './layout/ActionBar.svelte';
 export {default as AppFrame, type AppFrameProps} from './layout/AppFrame.svelte';
 export {default as BottomMenu, type BottomMenuItem, type BottomMenuProps} from './layout/BottomMenu.svelte';
 export {default as Box} from './layout/Box.svelte';
@@ -77,6 +81,7 @@ export type {GridProps} from './layout/GridRoot.svelte';
 export {default as Group, type GroupProps} from './layout/Group.svelte';
 export {default as ListCard, type ListCardProps} from './layout/ListCard.svelte';
 export {default as Paper, type PaperProps} from './layout/Paper.svelte';
+export {default as SideMenu, type SideMenuProps} from './layout/SideMenu.svelte';
 export {default as SimpleGrid, type SimpleGridProps} from './layout/SimpleGrid.svelte';
 export {default as Space, type SpaceProps} from './layout/Space.svelte';
 export {default as Stack, type StackProps} from './layout/Stack.svelte';
@@ -92,6 +97,7 @@ export {default as Notification, type NotificationProps} from './notifications/N
 export {type NotificationAction, type NotificationOptions, notifications} from './notifications/notifications.js';
 export {default as Notifications} from './notifications/Notifications.svelte';
 
+export {onPhone} from './phone.js';
 export {default as Press} from './press/Press.svelte';
 
 export {reset} from './reset.js';

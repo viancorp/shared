@@ -2,6 +2,28 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.6.0
+
+A month to work with, and what goes with it. See "A month" in the README.
+
+New:
+
+- `MonthGrid`: a month over the whole width, with a snippet for what is in a day. `MonthGrid.Item` is one line in it, and can be moved to another day with a mouse, a finger or the keys.
+- `DateSwitch`, `DatePicker` and `Calendar` with `unit="month"`.
+- `Menu` and `Dropdown` beside any element, with `at`.
+- `ActionBar`: comes up at the bottom of a page when there is something to save or to do.
+- `SideMenu`: the main pages for the `side` of `AppFrame`. A `count` for its items and those of `BottomMenu`.
+- `<tfoot data-stays>`: totals of a `Table` that stay in view.
+- `--ui-hatch`, the ground of what is closed.
+- `onPhone`, for an app that is one for PC and phone.
+
+Changed:
+
+- A `DateSwitch` is 340 pixels wide at most, but for a phone. It filled its place.
+- What gets the cursor on a page comes out above the menu at its bottom, and not below it.
+- An entry of a `Menu` is heard before the menu closes, and not after.
+- A `Scrollable toEdge` with something below it no longer says to what is in it that it reaches the end of the page.
+
 ## 0.5.0
 
 The layout of pages and windows. See "Layout" in the README.

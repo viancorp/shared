@@ -258,3 +258,50 @@ test('a new version is told over all of it, a line that stays in the middle at t
 	expect(x + width / 2).toBeCloseTo(550, 0);
 	expect(y + height).toBeCloseTo(700 - 20, 0);
 });
+
+test.describe('totals that stay', () => {
+	const total = (page: Page, name: string) => page.locator('tfoot th', {hasText: name});
+
+	for (const [name, query] of [['a list that fills the page', ''], ['a page that scrolls', '&sheet']] as const) {
+		test(`${name}: at the end of it, where they also are after the last row`, async ({page, open}) => {
+			await open(`/places?page=hours&columns=5${query}`);
+			const [first, last] = [total(page, 'Approved'), total(page, 'Total')];
+			const before = [await box(first), await box(last)];
+			expect(before[1].y + before[1].height).toBe(700 - 16);
+			expect(before[0].y + before[0].height).toBe(before[1].y);
+
+			for (const to of [200, 1e6]) {
+				await page.locator('main .scrollable').or(page.locator('html')).last().evaluate((element, to) => element.scrollTop = to, to);
+				expect(Math.round((await box(last)).y)).toBe(Math.round(before[1].y));
+			}
+		});
+	}
+
+	test('moved sideways, titles, first column and totals stay', async ({page, open}) => {
+		await open('/places?page=hours&columns=20');
+		const total = page.locator('tfoot th').first();
+		const before = [await box(total), await box(page.locator('thead th').first())];
+		await page.locator('main .scrollable').evaluate(element => element.scrollTo(700, 300));
+
+		expect([await box(total), await box(page.locator('thead th').first())]).toEqual(before);
+		// They lie over the cells that pass, also in the padding beside them.
+		for (const {x, y} of before) expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-stays]') !== null, [x - 8, y + 15])).toBe(true);
+		for (const at of before) {
+			expect(await page.evaluate(({x, y}) => document.elementFromPoint(x + 5, y + 5)?.closest('tbody'), at)).toBeNull();
+		}
+	});
+});
+
+test('the menu at the side: a count moves no label, the last item is at the end, and a low screen scrolls', async ({page, open}) => {
+	await open('/places?page=month&menu=side');
+	const menu = page.getByRole('navigation');
+	const left = (name: string) => menu.getByRole('button', {name}).locator('.label').evaluate(label => { const {x, width} = label.getBoundingClientRect(); return x + width / 2; });
+
+	for (const name of ['Days off 3', 'Hours']) expect(Math.abs(await left(name) - 90)).toBeLessThan(1);
+	await expect(menu.getByRole('button', {name: 'Days off 3'})).toHaveAttribute('aria-current', 'page');
+	expect(await bottom(menu.getByRole('button', {name: 'Sign out'}))).toBe(700 - 16);
+
+	await page.setViewportSize({width: 1100, height: 200});
+	await menu.getByRole('button', {name: 'Sign out'}).click();
+	await expect(page.getByRole('heading', {name: 'No songs'})).toBeVisible();
+});

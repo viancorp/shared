@@ -1,26 +1,5 @@
 import type {Locator, Page} from '@playwright/test';
-import {expect, takeLog, test} from './page.js';
-
-/** A finger that goes down, moves and lifts. `tap()` does all of it at once. */
-async function finger(page: Page) {
-	const session = await page.context().newCDPSession(page);
-	const send = (type: string, x?: number, y?: number) =>
-		session.send('Input.dispatchTouchEvent', {type, touchPoints: x === undefined ? [] : [{x, y}]} as Parameters<typeof session.send<'Input.dispatchTouchEvent'>>[1]);
-
-	return {
-		async down(target: Locator) {
-			await target.scrollIntoViewIfNeeded();
-			const {x, y, width, height} = (await target.boundingBox())!;
-			const place = [x + width / 2, y + height / 2] as const;
-			await send('touchStart', ...place);
-
-			return place;
-		},
-		start: (x: number, y: number) => send('touchStart', x, y),
-		move: (x: number, y: number) => send('touchMove', x, y),
-		up: () => send('touchEnd'),
-	};
-}
+import {expect, finger, takeLog, test} from './page.js';
 
 /** Pulls the window on top down by its handle. Slowly: by how far it goes, not by its speed. */
 async function pullDown(page: Page, pixels: number, {lift = true} = {}) {

@@ -1,4 +1,4 @@
-import {expect, type Page, test as base} from '@playwright/test';
+import {expect, type Locator, type Page, test as base} from '@playwright/test';
 
 interface Fixtures {
 	/** What went wrong in the browser. A test takes out what it breaks on purpose. */
@@ -31,6 +31,28 @@ export async function takeLog(page: Page): Promise<string[]> {
 	await page.getByText('Clear', {exact: true}).evaluate((button: HTMLElement) => button.click());
 
 	return lines;
+}
+
+/** A finger that goes down, moves and lifts. `tap()` does all of it at once. */
+export async function finger(page: Page) {
+	const session = await page.context().newCDPSession(page);
+	const send = (type: string, x?: number, y?: number) =>
+		session.send('Input.dispatchTouchEvent', {type, touchPoints: x === undefined ? [] : [{x, y}]} as Parameters<typeof session.send<'Input.dispatchTouchEvent'>>[1]);
+
+	return {
+		async down(target: Locator) {
+			await target.scrollIntoViewIfNeeded();
+			const {x, y, width, height} = (await target.boundingBox())!;
+			const place = [x + width / 2, y + height / 2] as const;
+			await send('touchStart', ...place);
+
+			return place;
+		},
+		start: (x: number, y: number) => send('touchStart', x, y),
+		move: (x: number, y: number) => send('touchMove', x, y),
+		up: () => send('touchEnd'),
+		cancel: () => send('touchCancel'),
+	};
 }
 
 export {expect};

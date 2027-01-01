@@ -2,6 +2,12 @@
 
 Breaking changes are released as major versions, before 1.0.0 as minor versions.
 
+## 1.0.0
+
+- First stable release.
+- Shorten the component docs.
+- Add `open` to `AccordionProps`, `src` and `alt` to `ImageProps`.
+
 ## 0.7.2
 
 - Add headers to all tables in the docs.

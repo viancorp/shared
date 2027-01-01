@@ -274,6 +274,14 @@ test('values may be numbers, and the same one twice', async ({page}) => {
 	expect(await takeLog(page)).toEqual(['chips [1]', 'chips [1,2]', 'chips [1]']);
 });
 
+test('a field is as wide as it is told, and a day not as wide as it is written', async ({page, open}) => {
+	await open('/');
+	const widthOf = async (label: string) => (await page.getByLabel(label).locator('..').boundingBox())!.width;
+
+	expect(await widthOf('Empty, 160 wide')).toBe(160);
+	expect(await widthOf('May be empty')).toBe(128);
+});
+
 test('RadioGroup goes back to its value if the choice is refused', async ({page}) => {
 	const group = page.getByRole('radiogroup', {name: 'Fixed'});
 	await expect(group).toHaveAttribute('id', 'fixed');

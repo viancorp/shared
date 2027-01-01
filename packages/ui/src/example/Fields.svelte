@@ -59,7 +59,7 @@ of text"/>
 		<SimpleGrid cols={2}>
 			<NativeSelect bind:value={category} items={[{value: 'road', label: 'Road'}, {value: 'mountain', label: 'Mountain'}, {value: 'old', label: 'Not any more', disabled: true}]} label="Category"/>
 			<NativeSelect items={['road', 'mountain']} label="A value that is not in the list" value="tandem"/>
-			<NativeSelect items={['road', 'mountain']} label="Empty" placeholder="Choose"/>
+			<NativeSelect items={['road', 'mountain']} label="Empty, 160 wide" placeholder="Choose" width={160}/>
 			<NativeSelect items={['road', 'mountain']} disabled label="Disabled" value="road"/>
 			<NativeSelect items={['road', 'mountain']} label="With something in place of the arrows" value="road">
 				{#snippet rightSection()}12{/snippet}

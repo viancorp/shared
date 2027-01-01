@@ -18,7 +18,7 @@ export {default as RowPlace, type RowPlaceProps} from './data/RowPlace.svelte';
 export {default as Scrollable, type ScrollableProps} from './data/Scrollable.svelte';
 export {default as SkeletonCards, type SkeletonCardsProps} from './data/SkeletonCards.svelte';
 export {default as SkeletonRows, type SkeletonColumn, type SkeletonRowsProps} from './data/SkeletonRows.svelte';
-export {default as Table, type TableProps} from './data/Table.svelte';
+export {default as Table, type TableColumn, type TableProps} from './data/Table.svelte';
 export {Timeline} from './data/timeline.js';
 export type {TimelineItemProps} from './data/TimelineItem.svelte';
 export type {TimelineProps} from './data/TimelineRoot.svelte';

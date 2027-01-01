@@ -1,22 +1,36 @@
 <script lang="ts" module>
 	import type {HTMLTableAttributes} from 'svelte/elements';
-	import type {SpacingProps} from '../style.js';
+	import type {Length, SpacingProps} from '../style.js';
+
+	/** How wide a column is: pixels, a share ("30%"), any CSS length, `auto` for what the others leave, or that but never less than `atLeast` */
+	export type TableColumn = Length | {atLeast: Length};
 
 	export interface TableProps extends HTMLTableAttributes, SpacingProps {
 		/** Rows close together, and a rule between the columns: a sheet with many cells, a line for each day for example */
 		dense?: boolean;
+		/** All columns, from the first on. They stay as they are whatever is in them, and a table they make too wide goes into a `Scrollable sideways`. */
+		columns?: TableColumn[];
 	}
 </script>
 
 <script lang="ts">
-	import {styles, takeSpacing} from '../style.js';
+	import {length, styles, takeSpacing} from '../style.js';
 
-	let {dense = false, class: className, style, children, ...props}: TableProps = $props();
+	let {dense = false, columns, class: className, style, children, ...props}: TableProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
+
+	const isLeast = (column: TableColumn) => typeof column === 'object';
+	const widthOf = (column: TableColumn) => length(typeof column === 'object' ? column.atLeast : column);
+	/** All columns at their least: below that the table is wider than its place. */
+	const least = $derived(columns?.some(isLeast) && `min-width:calc(${columns.filter(column => column !== 'auto').map(widthOf).join(' + ')})`);
 </script>
 
-<table {...rest} class={['table', {dense}, className]} style={styles(spacing, style)}>
+<table {...rest} class={['table', {dense, fixed: columns}, className]} style={styles(least, spacing, style)}>
+	{#if columns}
+		<colgroup>{#each columns as column, i (i)}<col style:width={isLeast(column) ? undefined : widthOf(column)}/>{/each}</colgroup>
+	{/if}
+
 	{@render children?.()}
 </table>
 
@@ -28,6 +42,10 @@
 		border-spacing: 0;
 		font-family: var(--ui-font);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.fixed {
+		table-layout: fixed;
 	}
 
 	.table :global(td),

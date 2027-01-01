@@ -33,12 +33,14 @@ New, for lists and tables:
 - `List` and `List.Item`: lines with a rule between them, for a card or a window.
 - `ListCard` with a `start` is a low row with a colour, and with `startOpens` the `start` is a part of its button. `onhold` for a finger that stays on any `ListCard`. `SkeletonCards low` in place of the low ones.
 - `Table dense`: a sheet with many cells. `<tfoot data-stays>`: totals that stay in view.
+- `Table columns={[110, 'auto', {atLeast: 120}]}`: the widths of its columns, in place of `table-layout`, a `<colgroup>` and a `min-width`.
 - `data-stays="tick"` for a column with nothing but a box to tick.
 - `data-field` for an app's own elements in a row with `data-fields`. `--ui-row-field-rest`, `--ui-row-field-line` and `--ui-row-field-arrows` for fields
   that are lit, `data-fields="shown"` for those that always show.
 
 New, for the rest:
 
+- `width` for all fields.
 - `NumberInput buttons="large"`: the one number a page is about.
 - `Menu` and `Dropdown` beside any element, with `at`.
 - `--ui-title` and `--ui-title-weight`, for all titles of an app.

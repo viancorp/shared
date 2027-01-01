@@ -89,8 +89,7 @@
 
 	<Example name="Table: fields in its rows">
 		<div style="overflow-x: auto">
-			<Table style="table-layout: fixed; width: 700px">
-				<colgroup><col style="width: 70px"/><col/><col style="width: 80px"/><col style="width: 110px"/><col style="width: 160px"/><col style="width: 44px"/></colgroup>
+			<Table columns={[70, 'auto', 80, 110, 160, 44]} style="width: 700px">
 				<thead><tr><th>Code</th><th>Model</th><th>Size</th><th data-number>Price</th><th>Note</th><th></th></tr></thead>
 				<tbody>
 					{#each bikes as bike (bike.code)}
@@ -153,8 +152,7 @@
 	<Example name="Table: loading">
 		<Switch bind:checked={isLoading} label="Loading"/>
 
-		<Table style="table-layout: fixed">
-			<colgroup><col style="width: 40%"/><col/><col style="width: 60px"/><col/></colgroup>
+		<Table columns={['40%', 'auto', 60, 'auto']}>
 			<thead><tr><th>Bike</th><th>Size</th><th>In</th><th data-number>Price</th></tr></thead>
 			<tbody>
 				{#if isLoading}
@@ -241,8 +239,7 @@
 	<Example name="List, loading"><List loading={3}/></Example>
 
 	<Example name="Table: dense, with fields">
-		<Table dense style="table-layout: fixed">
-			<colgroup><col/><col/><col/></colgroup>
+		<Table columns={['auto', 'auto', 'auto']} dense>
 			<thead><tr><th>Day</th><th>Ada</th><th>Grace</th></tr></thead>
 			<tbody>
 				{#each [1, 2, 3] as day (day)}

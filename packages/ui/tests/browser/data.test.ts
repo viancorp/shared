@@ -274,6 +274,24 @@ test.describe('Table', () => {
 	});
 });
 
+test('columns of a table have the widths they are given, and never less than they need', async ({page, open}) => {
+	const widths = () => page.locator('thead th').evaluateAll(titles => titles.map(title => Math.round(title.getBoundingClientRect().width)));
+	const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+	const tableWidth = () => page.locator('table').evaluate(table => Math.round(table.getBoundingClientRect().width));
+
+	// With room: the others share what the first one leaves.
+	await open('/places?page=hours&columns=3');
+	const [day, ...people] = await widths();
+	expect(day).toBe(110);
+	expect(people[0]).toBeGreaterThan(200);
+	expect(Math.max(...people) - Math.min(...people)).toBeLessThanOrEqual(1);
+	expect(Math.abs(sum([day, ...people]) - await tableWidth())).toBeLessThanOrEqual(2);
+
+	await open('/places?page=hours&columns=20');
+	expect(await widths()).toEqual([110, ...Array(20).fill(120)]);
+	expect(await tableWidth()).toBe(110 + 20 * 120);
+});
+
 test('RowPlace leaves the rows of a table low', async ({page, open}) => {
 	await open('/');
 

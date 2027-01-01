@@ -8,7 +8,9 @@
 		FieldProps {
 		/** Always what is shown, also if it is not in `items`. To be able to refuse a choice: `bind:value={() => value, ask}`. */
 		value?: Value | null;
+		/** The value that was chosen */
 		onchange?: (value: Value) => void;
+		/** What there is to choose from */
 		items: readonly Choice<Value>[];
 		/** Shown while there is no value */
 		placeholder?: string;

@@ -21,7 +21,7 @@
 		getState?: (date: Date) => MonthDayState | undefined;
 		/** A click on a day, not on something in it. The element is there for a `Menu` beside the day. */
 		onselect?: (date: Date, element: HTMLElement) => void;
-		/** Such a click adds something: a plus shows under the mouse. */
+		/** A click on a day adds something: a plus shows under the mouse. */
 		adds?: boolean;
 		/** The days are there, what is in them is on its way. */
 		loading?: boolean;

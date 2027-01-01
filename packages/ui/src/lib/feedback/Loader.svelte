@@ -6,6 +6,7 @@
 	export interface LoaderProps extends Omit<SVGAttributes<SVGSVGElement>, 'color' | 'children' | 'width'>, SpacingProps {
 		/** A size, or pixels */
 		size?: Size | number;
+		/** Of the ring */
 		color?: Color;
 		/** The only thing on a page: in the middle, as far down as a CenterTitle */
 		centered?: boolean;

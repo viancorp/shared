@@ -8,6 +8,7 @@
 		label: string;
 		/** `hover` has a background only under the mouse */
 		variant?: 'hover' | 'filled' | 'light' | 'subtle';
+		/** Of the icon, or of its background with `filled` */
 		color?: Color;
 		/** A size, or pixels */
 		size?: Size | number;

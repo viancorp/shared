@@ -3,6 +3,7 @@
 	import type {FieldProps} from './field.js';
 
 	export interface TextareaProps extends Omit<HTMLTextareaAttributes, 'value' | 'onchange' | keyof FieldProps>, FieldProps {
+		/** The text */
 		value?: string | null;
 		/** The new text, once, when the cursor leaves the field. For every letter there is `oninput`. */
 		onchange?: (value: string) => void;

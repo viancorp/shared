@@ -4,10 +4,15 @@
 	import type {Choice} from './choice.js';
 
 	export interface SegmentedControlProps<Value extends string | number = string> extends Omit<BoxProps, 'onchange' | 'children'> {
+		/** The chosen one */
 		value?: Value | null;
+		/** What there is to choose from */
 		items: readonly Choice<Value>[];
+		/** The value that was chosen */
 		onchange?: (value: Value) => void;
+		/** Of its buttons */
 		size?: Size;
+		/** One below the other */
 		vertical?: boolean;
 		/** Shows the choice, but it can't be changed */
 		disabled?: boolean;

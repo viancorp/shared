@@ -2,9 +2,11 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface StackProps extends BoxProps {
-		/** With `fits` it is the one of a page, where nobody says it. */
+		/** Between what is in it. With `fits` it is the one of a page, where nobody says it. */
 		spacing?: Length;
+		/** How they stand from left to right, as `align-items`: `center`, for example */
 		align?: string;
+		/** Where they stand when there is more height than they need, as `justify-content` */
 		justify?: string;
 		/**
 		 * As high as there is room on the page or in the window of the whole screen, in a smaller window at most that. A `Scrollable fills` in it takes what

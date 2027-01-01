@@ -6,7 +6,9 @@
 		page: number;
 		/** Above it, as above the fields beside it */
 		label?: string;
+		/** How many there are. With 0 it says 1/1. */
 		totalPages: number;
+		/** The new page, counted from 0 */
 		onchange?: (page: number) => void;
 	}
 </script>

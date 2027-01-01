@@ -19,9 +19,11 @@
 		nullable?: Nullable;
 		/** Asks for a code: a scanner may type it. See `onScan`. */
 		isCode?: boolean;
+		/** The new value, once it was confirmed: a number with `isNumber`, `null` only with `nullable` */
 		onchange: (value: Answer<IsNumber, Nullable>) => void;
 		/** With `dblclick` a single click does nothing: for a list full of them. Enter asks all the same. */
 		on?: 'click' | 'dblclick';
+		/** Only the text, without a question */
 		disabled?: boolean;
 	}
 </script>

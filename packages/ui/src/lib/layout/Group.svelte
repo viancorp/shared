@@ -2,11 +2,15 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface GroupProps extends BoxProps {
+		/** Where they stand in the line. `apart` puts the first at the left end and the last at the right. */
 		position?: 'left' | 'center' | 'right' | 'apart';
+		/** How they stand to one another in height, as `align-items`: `flex-end`, for example */
 		align?: string;
+		/** Between them */
 		spacing?: Length;
 		/** Children share the whole width equally */
 		grow?: boolean;
+		/** All on one line, also when there is too little room */
 		noWrap?: boolean;
 	}
 </script>

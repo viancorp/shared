@@ -1,7 +1,9 @@
 interface ChoiceWithLabel<Value> {
+	/** What `value` and `onchange` have */
 	value: Value;
 	/** The value itself if not given */
 	label?: string;
+	/** It can be seen, but not chosen */
 	disabled?: boolean;
 }
 

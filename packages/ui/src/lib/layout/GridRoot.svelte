@@ -2,6 +2,7 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface GridProps extends BoxProps {
+		/** Into how many columns the width is divided */
 		cols?: number;
 		/** Between columns and rows. The grid is wider than its parent by this much, so that the outer columns line up with it: `m={0}` stops that. */
 		spacing?: Length;

@@ -3,6 +3,7 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	interface Shared extends BoxProps {
+		/** Hides the scrollbars. It scrolls all the same. */
 		noScrollbars?: boolean;
 		/** What is wider can be moved sideways too, a `Table` with many columns for example. Otherwise it is cut off. */
 		sideways?: boolean;
@@ -21,7 +22,7 @@
 	}
 
 	interface Sized {
-		/** Any CSS length */
+		/** How high it is. `auto` is as high as what is in it, for the last part of a `Stack fits`. */
 		height: Length;
 		fills?: false;
 		atLeast?: undefined;

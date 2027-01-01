@@ -4,6 +4,7 @@
 	import type {Color, SpacingProps} from '../style.js';
 
 	export interface BarListItem {
+		/** Its name, and what tells it from the others */
 		label: string;
 		/** `null` where there is none */
 		value: number | null;
@@ -18,6 +19,7 @@
 	export interface BarListProps extends Omit<HTMLTableAttributes, 'onselect' | 'width'>, SpacingProps {
 		/** What it shows, for screen readers */
 		label: string;
+		/** A bar for each, in this order */
 		items: readonly BarListItem[];
 		/** Titles of the numbers: of the value, and of the one before if there is any */
 		headings: readonly string[];

@@ -7,11 +7,13 @@
 		Omit<HTMLInputAttributes, 'value' | 'onchange' | 'min' | 'max' | 'step' | 'type' | 'size' | keyof FieldProps>,
 		FieldProps,
 		NumberLimits {
+		/** The number, `null` for none */
 		value?: number | null;
 		/** The new number, once, when the user has finished: Enter, leaving the field, or a step. Not if it is the same as before. */
 		onchange?: (value: Nullable extends true ? number | null : number) => void;
 		/** May be left empty: that is `null`. Otherwise an emptied field gets its number back. */
 		nullable?: Nullable;
+		/** How far an arrow goes */
 		step?: number;
 		/**
 		 * Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. On a phone the arrows are buttons too.

@@ -3,6 +3,7 @@
 	import type {HTMLTextareaAttributes} from 'svelte/elements';
 
 	export interface RowTextProps extends Pick<HTMLTextareaAttributes, 'aria-label' | 'disabled' | 'placeholder' | 'title'> {
+		/** The text */
 		value: string;
 		/**
 		 * The new text without spaces around it, once, when the user has finished. It stays until the promise ends. Then `value` is shown again:

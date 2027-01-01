@@ -3,10 +3,17 @@
 	import type {Length, SpacingProps} from '../style.js';
 
 	export interface ImageProps extends Omit<HTMLImgAttributes, 'width' | 'height' | 'onclick'>, SpacingProps {
+		/** Its address */
+		src?: HTMLImgAttributes['src'];
+		/** What is to be seen on it. Empty for one that says nothing. */
+		alt?: HTMLImgAttributes['alt'];
+		/** A size, pixels, or any CSS length */
 		width?: Length;
+		/** The same */
 		height?: Length;
 		/** Its width to its height, `3 / 2`: it is as high before it is there, and cut to that */
 		ratio?: number | string;
+		/** Of its corners */
 		radius?: Length;
 		/** Opens something: then it is a button, and its `alt` says what it does. */
 		onclick?: HTMLImgAttributes['onclick'];

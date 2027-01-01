@@ -2,8 +2,9 @@ import {getTexts} from '../texts.svelte.js';
 
 /** Which numbers a field or a prompt takes. */
 export interface NumberLimits {
-	/** Below 0 phones show the keyboard with letters: the one with numbers has no minus on an iPhone. */
+	/** The smallest number it takes. Below 0 phones show the keyboard with letters: the one with numbers has no minus on an iPhone. */
 	min?: number;
+	/** The largest number it takes */
 	max?: number;
 	/** Digits after the point. Only whole numbers if not given. */
 	precision?: number;

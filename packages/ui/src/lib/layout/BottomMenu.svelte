@@ -5,18 +5,22 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface BottomMenuItem {
+		/** What `value` and `onselect` have */
 		value: string;
+		/** Its name */
 		label: string;
 		/** What waits there, in a small sign. None for 0. */
 		count?: number;
 	}
 
 	export interface BottomMenuProps<Item extends BottomMenuItem = BottomMenuItem> extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onselect'>, SpacingProps {
+		/** The pages, from left to right */
 		items: readonly Item[];
 		/** The one that is lit. Also on the pages below it, a search for example. */
 		value?: Item['value'] | null;
 		/** Also for the one that is lit: from a page below it, it leads back. */
 		onselect: (value: Item['value']) => void;
+		/** Draws the icon of an item, above its name */
 		icon: Snippet<[item: Item]>;
 	}
 </script>

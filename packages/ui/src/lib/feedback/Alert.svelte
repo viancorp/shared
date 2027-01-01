@@ -4,10 +4,15 @@
 	import type {BoxProps, Color} from '../style.js';
 
 	export interface AlertProps extends Omit<BoxProps, 'title'> {
+		/** A first line, in bold */
 		title?: string;
+		/** A shade of the colour, or all of it */
 		variant?: 'light' | 'filled';
+		/** Of its ground and its text */
 		color?: Color;
+		/** At its left end */
 		icon?: Snippet;
+		/** Of its text */
 		align?: 'left' | 'center' | 'right';
 		/** At the right end: a compact `Button`. It makes the alert no higher. */
 		end?: Snippet;

@@ -10,8 +10,11 @@
 	export interface ChipGroupProps<Value extends string | number = string> extends ChoicesProps {
 		/** The chosen ones */
 		value?: Value[] | null;
+		/** What there is to choose from */
 		items: readonly Choice<Value>[];
+		/** All that are chosen now */
 		onchange?: (value: Value[]) => void;
+		/** Of those that are chosen */
 		color?: Color;
 	}
 </script>

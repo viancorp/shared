@@ -16,6 +16,7 @@
 		footer?: Snippet;
 		/** At the top edge over everything, windows too, for as long as there is something in it: a new version of the app, for example */
 		banner?: Snippet;
+		/** The page */
 		children: Snippet;
 	}
 </script>

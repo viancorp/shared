@@ -6,7 +6,9 @@
 	export interface SwitchProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'role' | 'children' | 'width'>, SpacingProps {
 		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
 		checked?: boolean | null;
+		/** Whether it is on now */
 		onchange?: (checked: boolean) => void;
+		/** Beside it. A click on it counts too. */
 		label?: string;
 	}
 </script>

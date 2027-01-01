@@ -5,6 +5,7 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface OrderedListProps<Item> extends Omit<HTMLOlAttributes, 'children'>, SpacingProps {
+		/** In the order they have now */
 		items: readonly Item[];
 		/** Tells the rows apart. It does not change with the order. */
 		getKey: (item: Item) => string | number;

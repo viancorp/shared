@@ -2,11 +2,14 @@ import {writable} from 'svelte/store';
 
 /** One button in the notification, to undo for example. It closes it too. */
 export interface NotificationAction {
+	/** What the button says */
 	label: string;
+	/** What it does */
 	onclick: () => void;
 }
 
 export interface NotificationOptions {
+	/** One button, to undo for example */
 	action?: NotificationAction;
 	/** Milliseconds, or `Infinity` until someone closes it. If not given: 3 seconds, an error 5, one with an action 6. A warning stays. */
 	duration?: number;

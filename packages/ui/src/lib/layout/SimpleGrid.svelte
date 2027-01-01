@@ -2,9 +2,11 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface SimpleGridProps extends BoxProps {
+		/** How many columns, all equally wide */
 		cols?: number;
 		/** In place of `cols`: as many columns as fit, none of them narrower than that */
 		atLeast?: Length;
+		/** Between columns and rows */
 		spacing?: Length;
 	}
 </script>

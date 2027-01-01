@@ -2,6 +2,11 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.7.1
+
+- Add a readme for each component, with an example and all its parameters. They are in `docs`, also in the package, and the README links them.
+- Add a description of every parameter to its type, which editors show.
+
 ## 0.7.0
 
 Each component gone through line by line, and what the apps still drew by hand.

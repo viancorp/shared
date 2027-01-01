@@ -7,13 +7,17 @@
 	export interface CheckboxProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'color' | 'children' | 'width'>, SpacingProps {
 		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
 		checked?: boolean | null;
+		/** Whether it is on now */
 		onchange?: (checked: boolean) => void;
 		/** Neither on nor off: some of the things it stands for are */
 		indeterminate?: boolean;
+		/** Beside the box. A click on it counts too. */
 		label?: string;
 		/** An icon in place of the tick */
 		mark?: Snippet;
+		/** Of the box and its label */
 		size?: Size;
+		/** Of the box when it is on */
 		color?: Color;
 	}
 </script>

@@ -11,13 +11,19 @@
 		color?: Color;
 		/** A size, or the height in pixels */
 		size?: Size | number;
+		/** Of its corners */
 		radius?: Length;
+		/** Lower, and with less room at its sides */
 		compact?: boolean;
+		/** In capitals */
 		uppercase?: boolean;
+		/** As wide as its place */
 		fullSize?: boolean;
 		/** A ring in place of its text: it stays as large as it is. It can't be pressed then, and does not send a form. */
 		loading?: boolean;
+		/** Before the text */
 		leftIcon?: Snippet;
+		/** After the text */
 		rightIcon?: Snippet;
 	}
 </script>

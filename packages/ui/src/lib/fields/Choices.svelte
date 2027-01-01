@@ -4,10 +4,13 @@
 
 	/** What RadioGroup and ChipGroup have in common */
 	export interface ChoicesProps extends Omit<BoxProps, 'onchange' | 'children' | 'color'> {
+		/** Above them */
 		label?: string;
+		/** Of each of them */
 		size?: Size;
 		/** Between the choices */
 		spacing?: Length;
+		/** None of them can be chosen. A single one says so in `items`. */
 		disabled?: boolean;
 	}
 </script>

@@ -7,6 +7,7 @@
 		value: number;
 		/** What it says: `3 of 10` */
 		label: string;
+		/** Of the part that is done */
 		color?: Color;
 	}
 </script>

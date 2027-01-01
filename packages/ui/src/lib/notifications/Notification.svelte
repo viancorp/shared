@@ -7,9 +7,13 @@
 	import type {NotificationAction} from './notifications.js';
 
 	export interface NotificationProps extends Omit<BoxProps, 'title' | 'onclose'> {
+		/** The message. More about it is what is in it. */
 		title: string;
+		/** Of its edge */
 		color?: Color;
+		/** A spinner in place of the edge */
 		loading?: boolean;
+		/** One button, to undo for example */
 		action?: NotificationAction;
 		/** Shows a cross */
 		onclose?: () => void;

@@ -15,9 +15,11 @@
 	}
 
 	export interface ColumnChartSeries {
+		/** In the legend, and in the box with the numbers */
 		name: string;
 		/** One for each point, `null` where there is none */
 		values: readonly (number | null)[];
+		/** `column` if not given. An `area` lies behind the columns, to compare them with. A `line` is for what goes up and down, such as a stock. */
 		kind?: 'column' | 'area' | 'line';
 		/** From the variables `--ui-chart-...`, if not given */
 		color?: Color;
@@ -26,7 +28,9 @@
 	export interface ColumnChartProps extends Omit<BoxProps, 'onselect'> {
 		/** What it shows, for screen readers */
 		label: string;
+		/** One for each column, from left to right */
 		points: readonly ColumnChartPoint[];
+		/** What is shown: one on top of the other, the first at the bottom */
 		series: readonly ColumnChartSeries[];
 		/** How a number is written */
 		format?: (value: number) => string;

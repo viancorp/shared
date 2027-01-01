@@ -7,6 +7,7 @@
 		Omit<HTMLButtonAttributes, 'value' | 'onchange' | keyof FieldProps>,
 		Omit<FieldProps, 'rightSection'>,
 		CalendarLimits {
+		/** The chosen day */
 		value?: Date | null;
 		/** The new day, at midnight. Not if the value is that already. The same day counts if the value has a time: it is midnight now. */
 		onchange?: (date: Nullable extends true ? Date | null : Date) => void;

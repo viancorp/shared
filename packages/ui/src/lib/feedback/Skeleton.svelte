@@ -4,10 +4,13 @@
 	export interface SkeletonProps extends BoxProps {
 		/** Covers the content. When it is false only the content is there. */
 		visible?: boolean;
+		/** A size, pixels, or any CSS length */
 		width?: Length;
+		/** The same. As high as what is in it if not given. */
 		height?: Length;
 		/** Its width to its height, `3 / 2`, in place of a `height` */
 		ratio?: number | string;
+		/** Of its corners */
 		radius?: Length;
 	}
 </script>

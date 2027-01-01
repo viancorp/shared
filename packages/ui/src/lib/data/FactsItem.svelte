@@ -2,6 +2,7 @@
 	import type {HTMLAttributes} from 'svelte/elements';
 
 	export interface FactsItemProps extends HTMLAttributes<HTMLDivElement> {
+		/** What it is. Its value is what is in it. */
 		label: string;
 	}
 </script>

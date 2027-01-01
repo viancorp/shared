@@ -6,6 +6,7 @@
 		hatched?: boolean;
 		/** Something needs a look: a sign and an orange frame */
 		warning?: boolean;
+		/** Chosen by the user: an accent frame */
 		chosen?: boolean;
 		/** Over, for example */
 		faded?: boolean;

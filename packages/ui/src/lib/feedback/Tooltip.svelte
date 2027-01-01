@@ -10,12 +10,15 @@
 	export interface TooltipProps extends Omit<BoxProps, 'color'> {
 		/** A text, or a snippet to draw more */
 		label: string | number | Snippet;
+		/** The side it stands at. Where it has no room it takes the other one. */
 		position?: Side;
 		/** Opened and closed by the app, not by the mouse */
 		open?: boolean;
+		/** Shows nothing */
 		disabled?: boolean;
 		/** Pixels between the two */
 		gutter?: number;
+		/** Of its ground */
 		color?: Color;
 		/** Lets it be clicked, if there is something to click */
 		allowPointerEvents?: boolean;

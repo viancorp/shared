@@ -4,9 +4,11 @@
 	import type {ChoicesProps} from './Choices.svelte';
 
 	export interface RadioGroupProps<Value extends string | number = string> extends ChoicesProps {
-		/** To be able to refuse a choice: `bind:value={() => value, ask}` */
+		/** The chosen one. To be able to refuse a choice: `bind:value={() => value, ask}`. */
 		value?: Value | null;
+		/** What there is to choose from */
 		items: readonly Choice<Value>[];
+		/** The value that was chosen */
 		onchange?: (value: Value) => void;
 	}
 </script>

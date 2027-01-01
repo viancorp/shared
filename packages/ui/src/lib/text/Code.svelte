@@ -3,6 +3,7 @@
 	import type {Color, SpacingProps} from '../style.js';
 
 	export interface CodeProps extends HTMLAttributes<HTMLElement>, SpacingProps {
+		/** Of its ground and its text */
 		color?: Color;
 	}
 </script>

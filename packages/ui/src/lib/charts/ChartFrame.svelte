@@ -4,6 +4,7 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface ChartTable {
+		/** Titles of the columns */
 		columns: readonly string[];
 		/** The first cell names the row. */
 		rows: readonly (readonly string[])[];
@@ -12,7 +13,9 @@
 	}
 
 	export interface ChartFrameProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>, SpacingProps {
+		/** The question that the chart answers */
 		title: string;
+		/** The same numbers, written as texts */
 		table: ChartTable;
 	}
 </script>

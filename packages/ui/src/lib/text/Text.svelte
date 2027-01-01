@@ -4,10 +4,15 @@
 	export interface TextProps extends BoxProps {
 		/** Tag to draw it as */
 		element?: string;
+		/** Of its letters */
 		size?: Length;
+		/** How bold it is */
 		weight?: 'normal' | 'medium' | 'semibold' | 'bold' | number;
+		/** `strong` stands out, `dimmed` steps back */
 		color?: 'dimmed' | 'strong' | Color;
+		/** In its width */
 		align?: 'left' | 'center' | 'right';
+		/** On one line, also when there is too little room */
 		noWrap?: boolean;
 		/** All digits equally wide: for what is counted, or stands below one another */
 		digits?: boolean;

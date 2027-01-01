@@ -4,6 +4,7 @@
 	import type {TextProps} from '../text/Text.svelte';
 
 	export interface FigureProps extends Omit<BoxProps, 'color' | 'children'>, Pick<TextProps, 'align' | 'color'> {
+		/** What the number is */
 		label: string;
 		/** Keeps its room while it is not known */
 		value?: string | number | null;

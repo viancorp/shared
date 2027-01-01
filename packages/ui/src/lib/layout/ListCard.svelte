@@ -8,6 +8,7 @@
 	import type {Length, SpacingProps} from '../style.js';
 
 	export interface ListCardProps extends HTMLButtonAttributes, Omit<SpacingProps, 'p'> {
+		/** The room around its text */
 		p?: Length;
 		/** At the left end, as high as the card: a code, for example. A button in it fills it. The card is a low row then. */
 		start?: Snippet;

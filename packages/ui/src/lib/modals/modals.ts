@@ -18,6 +18,7 @@ export type ModalSize = Size | 'full' | 'auto' | number;
 export interface ModalOptions {
 	/** Name of the window for screen readers. It is not shown. */
 	title?: string;
+	/** How wide it is: `auto` as its contents, `full` the whole screen, a number in pixels */
 	size?: ModalSize;
 	/** In the middle of the screen. Otherwise at the top. */
 	centered?: boolean;
@@ -53,31 +54,40 @@ type OpenArguments<Props, Options> = {} extends OwnProps<Props>
 	: [props: OwnProps<Props>, options?: Options];
 
 export interface AlertOptions {
+	/** Below the title */
 	message?: string;
 	/** Of the title and the button. Green if not given. */
 	color?: Color;
+	/** On its button */
 	okText?: string;
 }
 
 export interface ConfirmOptions {
+	/** Below the title */
 	message?: string;
 	/** A red button, for what can't be undone */
 	danger?: boolean;
+	/** On the button that says yes */
 	yesText?: string;
+	/** On the button that says no */
 	noText?: string;
 	/** Takes the question away when there is nothing to ask any more. That is a no. */
 	signal?: AbortSignal;
 }
 
 interface QuestionOptions {
+	/** Below the title */
 	message?: string;
 	/** Of the field */
 	label?: string;
+	/** On the button that takes the answer */
 	confirmText?: string;
+	/** On the button that cancels */
 	cancelText?: string;
 }
 
 export interface PromptOptions extends QuestionOptions {
+	/** What is in the field at the start */
 	initialValue?: string | number | null;
 	/** Asks for a code: a scanner may type it. See `onScan`. */
 	isCode?: boolean;

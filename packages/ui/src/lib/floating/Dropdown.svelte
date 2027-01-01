@@ -16,6 +16,8 @@
 	interface WithButton {
 		/** The button, with the attributes it is given: `<Button {...attributes}>Filters</Button>` */
 		control: Snippet<[DropdownControl]>;
+		/** What is in the panel */
+		children?: Snippet;
 		at?: undefined;
 		title?: undefined;
 		onclose?: undefined;
@@ -23,11 +25,13 @@
 
 	interface AtElement {
 		control?: undefined;
+		/** What is in the panel */
+		children?: Snippet;
 		/** What it stands beside while it is open: what was clicked, usually. It is closed while there is none. */
 		at: HTMLElement | null | undefined;
-		/** Says at its top what it is about, a line break is one */
+		/** With `at`: says at its top what it is about. A line break is one. */
 		title: string;
-		/** It wants to close: the app takes `at` away. */
+		/** With `at`: it wants to close, and the app takes `at` away. */
 		onclose: () => void;
 	}
 

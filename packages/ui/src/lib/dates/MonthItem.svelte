@@ -7,6 +7,7 @@
 	import type {Color, SpacingProps} from '../style.js';
 
 	export interface MonthItemProps extends Omit<HTMLAttributes<HTMLElement>, 'onclick' | 'children' | 'color' | 'title'>, SpacingProps {
+		/** Its name */
 		label: string;
 		/** In place of it where that does not fit, and always on a phone */
 		short?: string;
@@ -16,7 +17,9 @@
 		key?: string;
 		/** Gray if not given */
 		color?: Color;
+		/** How strong its colour is. `outline` is for what is not certain yet. */
 		variant?: 'filled' | 'light' | 'outline' | 'subtle';
+		/** A click on it. The day does not hear of it. */
 		onclick?: (event: MouseEvent & {currentTarget: HTMLButtonElement}) => void;
 		/** Shows a cross under the mouse. The Delete key does the same. A finger needs another way: `onclick` with a `Menu`, for example. */
 		onremove?: () => void;

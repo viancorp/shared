@@ -140,7 +140,8 @@
 		flex: 1;
 		min-width: 0;
 		width: 100%;
-		padding: 0 2px 0 12px;
+		/* 12px and 2px, less in a frame below 44px: two digits are 18px. `max()` is for a width that depends on the content, where 100% is 0. */
+		padding: 0 clamp(max(0px, 2px - 100%), (100% - 18px) / 2, 2px) 0 clamp(max(0px, 12px - 100%), (100% - 18px) / 2, 12px);
 		border: 0;
 		border-radius: inherit;
 		outline: none;
@@ -151,6 +152,19 @@
 		/* The same one for all, or their texts are not in line: `normal` is another height in each of them. With less, Segoe UI on Windows loses the lower part of g and p. */
 		line-height: 1.5;
 		text-align: inherit;
+	}
+
+	/* The browser's own arrows take 15px of the text. The arrow keys work without them. */
+	.frame > :global(input[type='number']) {
+		-moz-appearance: textfield;
+		appearance: textfield;
+	}
+
+	.frame > :global(input::-webkit-inner-spin-button),
+	.frame > :global(input::-webkit-outer-spin-button) {
+		-webkit-appearance: none;
+		appearance: none;
+		margin: 0;
 	}
 
 	/* Room for its arrows */

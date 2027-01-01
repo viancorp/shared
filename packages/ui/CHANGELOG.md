@@ -2,6 +2,11 @@
 
 Breaking changes are released as major versions, before 1.0.0 as minor versions.
 
+## 1.0.1
+
+- Fix invisible text in fields narrower than 44 px: the padding shrinks with the width.
+- Remove the browser's arrows from `type="number"`.
+
 ## 1.0.0
 
 - First stable release.

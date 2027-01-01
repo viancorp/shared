@@ -282,6 +282,46 @@ test('a field is as wide as it is told, and a day not as wide as it is written',
 	expect(await widthOf('May be empty')).toBe(128);
 });
 
+test('a narrow field gives its padding to the text, and a number has no arrows of the browser', async ({page, open}) => {
+	await open('/');
+
+	const paddingOf = (width: string) => page.getByLabel(width, {exact: true}).evaluate(input => {
+		const {paddingLeft, paddingRight} = getComputedStyle(input);
+
+		return [parseFloat(paddingLeft), parseFloat(paddingRight)];
+	});
+
+	expect(await paddingOf('19.5')).toEqual([0, 0]);
+	expect(await paddingOf('22')).toEqual([1, 1]);
+	expect(await paddingOf('24')).toEqual([2, 2]);
+	expect(await paddingOf('29.5')).toEqual([4.75, 2]);
+	expect(await paddingOf('44')).toEqual([12, 2]);
+	expect(await paddingOf('80')).toEqual([12, 2]);
+
+	// One digit, which fits in any font as long as nothing stands beside it
+	const narrow = page.getByLabel('24', {exact: true});
+	await narrow.fill('1');
+	expect(await narrow.evaluate(input => input.scrollWidth - input.clientWidth)).toBe(0);
+
+	await narrow.press('ArrowUp');
+	await expect(narrow).toHaveValue('2');
+});
+
+test('a field without a width keeps its padding in the width it asks for', async ({page, open}) => {
+	await open('/');
+
+	const [width, text] = await page.getByLabel('Name', {exact: true}).evaluate(input => {
+		const frame = input.parentElement!;
+		frame.style.width = 'max-content';
+		const width = frame.getBoundingClientRect().width;
+		input.style.padding = '0';
+
+		return [width, frame.getBoundingClientRect().width];
+	});
+
+	expect(width - text).toBe(14);
+});
+
 test('RadioGroup goes back to its value if the choice is refused', async ({page}) => {
 	const group = page.getByRole('radiogroup', {name: 'Fixed'});
 	await expect(group).toHaveAttribute('id', 'fixed');

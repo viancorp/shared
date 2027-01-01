@@ -47,6 +47,14 @@
 		</Group>
 	</Example>
 
+	<Example name="TextInput, narrow">
+		<Group noWrap spacing={0}>
+			{#each [19.5, 22, 24, 29.5, 31.5, 44, 80] as width (width)}
+				<TextInput label={String(width)} size="xs" type="number" value="12" {width}/>
+			{/each}
+		</Group>
+	</Example>
+
 	<Example name="Textarea">
 		<SimpleGrid cols={2}>
 			<Textarea label="Notes" value="Two lines

@@ -52,6 +52,7 @@ written, follow the language of the page (`<html lang="it">`).
 - **Margins and paddings**: `m mx my mt mr mb ml`, `p px py pt pr pb pl`, each a size (`xs` to `xl`), a number of pixels or any CSS length.
 - **Everything the component does not know goes to its element**, with `class` and `style`. In fields `class` and `style` go to the frame or the label, and the rest (`autocomplete`,
   `aria-label`, `onclick`, `{@attach}`) to the real `<input>`, `<select>` or `<button>`. `SkeletonTable` passes its props to each row.
+- **The width of a field** is that of its place, and that of a `DatePicker` what it writes. `width={220}` or `width="100%"` says another one.
 - **Sizes** are `xs sm md lg xl` wherever there is a `size`. Button, ActionIcon, Loader, Container, Text and Title also take a number of pixels: `<Button size={50}>` for a till.
 - **Colours** are a name from the palette (`red`, `teal`, `accent` ...) or any CSS colour (`#8a5a2b`, `rgb(...)`, `Tomato`). Text on it stays readable in every variant. Only `var(...)` can't be
   worked out: it fills, with the page's own text colour.
@@ -262,13 +263,13 @@ text and its frame.
 
 A field that is `disabled` stays a text under the mouse. A row whose fields always show leaves out the two variables when it is locked.
 
-A table that is too wide goes into a `Scrollable` that is `sideways`, with a `min-width` if its texts would be too narrow otherwise. Then it moves sideways below its titles, and the columns with
-`data-stays` stay.
+A table that is too wide goes into a `Scrollable` that is `sideways`. Then it moves sideways below its titles, and the columns with `data-stays` stay.
 
 `<Table dense>` is a sheet with many cells, a line for each day for example: its rows are as high as the fields in them, and a rule parts the columns.
 
-Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again give them a width: `style="table-layout: fixed"` and a `<colgroup>`. Then
-`<thead>` and `<tbody>` have to be written out, the browser adds them otherwise and Svelte does not find its rows.
+Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again `columns` gives them a width, all of them from the first on: pixels, `'30%'`,
+`'auto'` for what the others leave, or `{atLeast: 120}` for that but never less. Then the table gets wider than its place, for a `Scrollable sideways`:
+`<Table columns={[110, ...people.map(() => ({atLeast: 120}))]}>`. `<thead>` and `<tbody>` have to be written out, the browser adds them otherwise and Svelte does not find its rows.
 
 While the data is on its way `SkeletonRows` stands in the `<tbody>`, so titles and columns are there from the start. It says what each column has, and how high the content of a row is, for
 rows with controls. Nothing shows in the first moments, and the rows fade towards the last one: how many there will be is not known.

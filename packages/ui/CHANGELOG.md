@@ -18,6 +18,8 @@ New:
 - `onPhone`, for an app that is one for PC and phone.
 - `List` and `List.Item`: lines with a rule between them, for a card or a window.
 - `Table dense`: a sheet with many cells.
+- `Table columns={[110, 'auto', {atLeast: 120}]}`: the widths of its columns, in place of `table-layout`, a `<colgroup>` and a `min-width`.
+- `width` for all fields.
 - `Grid.Col width={340}`, and `span="auto"` for what takes the rest.
 - `NumberInput buttons="large"`: the one number a page is about.
 - `--ui-title` and `--ui-title-weight`, for all titles of an app.

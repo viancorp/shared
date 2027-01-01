@@ -13,8 +13,7 @@
 </script>
 
 {#snippet table()}
-	<Table style="min-width: {110 + columns.length * 120}px; table-layout: fixed">
-		<colgroup><col style="width: 110px"/>{#each columns as _, i (i)}<col/>{/each}</colgroup>
+	<Table columns={[110, ...columns.map(() => ({atLeast: 120}))]}>
 		<thead><tr><th data-stays>Day</th>{#each columns as name, i (i)}<th data-number>{name}</th>{/each}</tr></thead>
 		<tbody>
 			{#each days as day (day.getTime())}

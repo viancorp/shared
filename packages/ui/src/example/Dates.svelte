@@ -26,7 +26,7 @@
 		<Group align="end">
 			<DatePicker bind:value={day} label="Day" marked={isWednesday}/>
 			<DatePicker bind:value={day} size="xs"/>
-			<DatePicker bind:value={day} format={date => date.getFullYear() + ''} label="May be empty" nullable style="width: 8em"/>
+			<DatePicker bind:value={day} format={date => date.getFullYear() + ''} label="May be empty" nullable width="8em"/>
 			<DatePicker disabled label="Disabled" value={day}/>
 		</Group>
 

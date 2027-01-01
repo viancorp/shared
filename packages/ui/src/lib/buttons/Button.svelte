@@ -5,7 +5,9 @@
 	import type {Color, Length, Size, SpacingProps} from '../style.js';
 
 	export interface ButtonProps extends Omit<HTMLButtonAttributes, 'color'>, SpacingProps {
-		variant?: 'filled' | 'light' | 'subtle' | 'outline';
+		/** `text` looks like the text it stands in, and has no `size`. */
+		variant?: 'filled' | 'light' | 'subtle' | 'outline' | 'text';
+		/** `accent` if not given. A `text` has the colour of its place then. */
 		color?: Color;
 		/** A size, or the height in pixels */
 		size?: Size | number;
@@ -25,12 +27,14 @@
 	import {isSize, length, styles, takeSpacing, variantColors} from '../style.js';
 
 	let {
-		variant = 'filled', color = 'accent', size = 'sm', radius = 'sm',
+		variant = 'filled', color, size = 'sm', radius = 'sm',
 		compact = false, uppercase = false, fullSize = false, loading = false,
 		leftIcon, rightIcon, onclick, class: className, style, children, ...props
 	}: ButtonProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
+
+	const isText = $derived(variant === 'text');
 
 	function stop(event: MouseEvent) {
 		event.preventDefault();
@@ -41,12 +45,14 @@
 	type="button"
 	{...rest}
 	aria-busy={loading || undefined}
+	data-icons
 	onclick={loading ? stop : onclick}
-	class={['button', variant, isSize(size) && size, {compact, uppercase, fullSize, loading}, className]}
+	class={['button', variant, !isText && isSize(size) && size, {compact, uppercase, fullSize, loading}, className]}
 	style={styles(
-		variantColors(color),
+		variantColors(color ?? 'accent'),
+		isText && color && '--own:var(--ink)',
 		`border-radius:${length(radius, 'radius')}`,
-		typeof size === 'number' && `height:${size}px;padding:0 ${size / 2}px`,
+		!isText && typeof size === 'number' && `height:${size}px;padding:0 ${size / 2}px`,
 		spacing,
 		style,
 	)}
@@ -72,6 +78,7 @@
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
 		--ring: var(--ink);
+		--icon-size: 20px;
 		position: relative;
 		box-sizing: border-box;
 		display: flex;
@@ -101,6 +108,19 @@
 		transform: translateY(1px);
 	}
 
+	.text {
+		--ring: currentColor;
+		--icon-size: 1em;
+		display: inline-flex;
+		justify-content: flex-start;
+		max-width: 100%;
+		padding: 0;
+		color: var(--own, inherit);
+		font: inherit;
+		letter-spacing: inherit;
+		text-align: inherit;
+	}
+
 	.fullSize {
 		width: 100%;
 	}
@@ -110,12 +130,14 @@
 	}
 
 	.xs {
+		--icon-size: 14px;
 		height: var(--ui-control-xs);
 		padding: 0 14px;
 		font-size: var(--ui-font-size-xs);
 	}
 
 	.sm {
+		--icon-size: 18px;
 		height: var(--ui-control-sm);
 		padding: 0 18px;
 		font-size: var(--ui-font-size-sm);
@@ -127,12 +149,14 @@
 	}
 
 	.lg {
+		--icon-size: 22px;
 		height: var(--ui-control-lg);
 		padding: 0 26px;
 		font-size: var(--ui-font-size-lg);
 	}
 
 	.xl {
+		--icon-size: 24px;
 		height: var(--ui-control-xl);
 		padding: 0 32px;
 		font-size: var(--ui-font-size-xl);
@@ -190,13 +214,22 @@
 		.outline:hover {
 			background-color: var(--tint);
 		}
+
+		.text:hover {
+			text-decoration: underline;
+		}
 	}
 
 	.button:disabled {
-		border-color: transparent;
-		background-color: var(--ui-disabled);
+		border-color: var(--ui-disabled);
 		color: var(--ui-disabled-text);
 		pointer-events: none;
+	}
+
+	/* Only where there is a ground when it works */
+	.filled:disabled,
+	.light:disabled {
+		background-color: var(--ui-disabled);
 	}
 
 	/* What is in it keeps its place, and its words for a screen reader. */
@@ -234,7 +267,8 @@
 
 	/* Fingers need 44px. The look stays. */
 	@media (pointer: coarse) {
-		.compact::after {
+		.compact::after,
+		.text::after {
 			content: '';
 		}
 

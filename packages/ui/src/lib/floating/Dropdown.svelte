@@ -146,7 +146,7 @@
 
 	{#if isOpen}
 		<Floating id={panelID} aria-labelledby={control ? controlID : titleID} beside={at} class={role} {role} tabindex={-1} {@attach focus}>
-			{#if title}<div id={titleID} class="title">{title}</div>{/if}
+			{#if title}<div id={titleID} class={['title', {inMenu: role === 'menu'}]}>{title}</div>{/if}
 			{@render children?.()}
 		</Floating>
 	{/if}
@@ -165,9 +165,14 @@
 	}
 
 	.title {
-		padding: 8px 12px;
+		padding-bottom: 8px;
 		color: var(--ui-text-dimmed);
 		white-space: pre-line;
+	}
+
+	/* In line with its entries */
+	.title.inMenu {
+		padding: 8px 12px;
 	}
 
 	.dropdown > :global(.dialog) {

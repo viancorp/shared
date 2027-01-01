@@ -2,6 +2,7 @@
 <script lang="ts" module>
 	import type {Snippet} from 'svelte';
 	import type {HTMLAttributes} from 'svelte/elements';
+	import type {SpacingProps} from '../style.js';
 
 	export interface BottomMenuItem {
 		value: string;
@@ -10,7 +11,7 @@
 		count?: number;
 	}
 
-	export interface BottomMenuProps<Item extends BottomMenuItem = BottomMenuItem> extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onselect'> {
+	export interface BottomMenuProps<Item extends BottomMenuItem = BottomMenuItem> extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onselect'>, SpacingProps {
 		items: readonly Item[];
 		/** The one that is lit. Also on the pages below it, a search for example. */
 		value?: Item['value'] | null;
@@ -21,12 +22,15 @@
 </script>
 
 <script lang="ts" generics="Item extends BottomMenuItem">
+	import {styles, takeSpacing} from '../style.js';
 	import Count from './Count.svelte';
 
-	let {items, value, onselect, icon, class: className, ...rest}: BottomMenuProps<Item> = $props();
+	let {items, value, onselect, icon, class: className, style, ...props}: BottomMenuProps<Item> = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<nav {...rest} class={['menu', className]}>
+<nav {...rest} class={['menu', className]} style={styles(spacing, style)}>
 	{#each items as item (item.value)}
 		<button type="button" aria-current={item.value === value ? 'page' : undefined} onclick={() => onselect(item.value)}>
 			{@render icon(item)}
@@ -46,12 +50,12 @@
 		/* The line at the bottom of an iPhone lies in the last one. */
 		padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
 		border-top: 1px solid var(--ui-field-border);
-		-webkit-backdrop-filter: blur(14px);
-		backdrop-filter: blur(14px);
+		isolation: isolate;
 	}
 
 	/* What scrolls below it shows through a little. */
-	.menu::before {
+	.menu::before,
+	.menu::after {
 		content: '';
 		position: absolute;
 		z-index: -1;
@@ -59,6 +63,18 @@
 		right: 0;
 		bottom: 0;
 		left: 0;
+	}
+
+	/* The blur reaches further than it shows, see TopBar. */
+	.menu::before {
+		top: -28px;
+		bottom: -28px;
+		-webkit-backdrop-filter: blur(14px);
+		backdrop-filter: blur(14px);
+		clip-path: inset(28px 0);
+	}
+
+	.menu::after {
 		background-color: var(--ui-background);
 		opacity: .92;
 	}

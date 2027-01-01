@@ -26,6 +26,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
+		font-family: var(--ui-font);
+		line-height: 1.3;
 		text-align: center;
 	}
 
@@ -38,6 +40,7 @@
 
 	p {
 		margin: 0;
-		font-size: 1.125rem;
+		font-size: var(--ui-font-size-lg);
+		overflow-wrap: anywhere;
 	}
 </style>

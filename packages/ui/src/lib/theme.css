@@ -33,7 +33,7 @@
 	--ui-focus: var(--ui-accent-solid);
 	--ui-error: var(--ui-red-6);
 	--ui-disabled: var(--ui-dark-4);
-	--ui-disabled-text: var(--ui-dark-6);
+	--ui-disabled-text: var(--ui-dark-2);
 	--ui-divider: var(--ui-gray-4);
 	--ui-tooltip: var(--ui-gray-3);
 	--ui-tooltip-text: var(--ui-dark-9);
@@ -396,7 +396,7 @@
 
 html {
 	margin: 0;
-	font-family: sans-serif;
+	font-family: var(--ui-font);
 	line-height: 1.15;
 	scrollbar-gutter: var(--ui-page-scrollbar);
 	-webkit-text-size-adjust: 100%;
@@ -430,6 +430,11 @@ small {
 	font-size: 80%;
 }
 
+/* An icon in a Button or an ActionIcon, if it is 1em large. An app's own `svg {...}` counts more. */
+:where([data-icons] > svg, [data-icons] > span > svg) {
+	font-size: var(--icon-size);
+}
+
 img {
 	border-style: none;
 	vertical-align: middle;
@@ -441,7 +446,7 @@ optgroup,
 select,
 textarea {
 	margin: 0;
-	font-family: sans-serif;
+	font-family: var(--ui-font);
 	font-size: 100%;
 	line-height: 1.15;
 }

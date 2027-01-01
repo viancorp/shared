@@ -1,11 +1,17 @@
 <script lang="ts">
 	import {type BoxProps, styles, takeSpacing} from '../style.js';
 
-	let {style, children, ...props}: BoxProps = $props();
+	let {class: className, style, children, ...props}: BoxProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<div {...rest} style={styles(spacing, style)}>
+<div {...rest} class={['box', className]} style={styles(spacing, style)}>
 	{@render children?.()}
 </div>
+
+<style>
+	.box {
+		box-sizing: border-box;
+	}
+</style>

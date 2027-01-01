@@ -41,18 +41,21 @@
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
+		font-family: var(--ui-font);
+		line-height: 1.3;
 	}
 
 	h3 {
 		margin: 0;
 		color: var(--ui-text-strong);
-		font-size: 1.125rem;
+		font-size: var(--ui-font-size-lg);
 		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 
 	p {
 		margin: 0;
+		overflow-wrap: anywhere;
 	}
 
 	.answers {

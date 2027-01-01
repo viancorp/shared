@@ -33,9 +33,7 @@
 		>
 			{item.label}
 
-			{#if item.value === value}
-				<CheckMark width={14}/>
-			{/if}
+			<span class="mark"><CheckMark width={14}/></span>
 		</button>
 	{/each}
 </div>
@@ -81,6 +79,17 @@
 		background-color: var(--ui-accent-tint);
 		color: var(--ui-text-strong);
 		font-weight: 600;
+	}
+
+	/* Its room is there for all: a long name keeps its lines when it is chosen. */
+	.mark {
+		display: flex;
+		flex: none;
+		visibility: hidden;
+	}
+
+	[aria-checked='true'] .mark {
+		visibility: visible;
 	}
 
 	button:disabled {

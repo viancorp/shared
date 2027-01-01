@@ -20,14 +20,20 @@
 	let {label, variant = 'hover', color = 'gray', size = 'md', class: className, style, children, ...props}: ActionIconProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
+
+	const iconSizes: Record<Size, number> = {xs: 12, sm: 16, md: 18, lg: 18, xl: 24};
+
+	/** Of an icon that has no size of its own. In pixels as in the nearest step */
+	const iconSize = $derived(isSize(size) ? iconSizes[size] : size < 20 ? 12 : size < 26 ? 16 : size < 40 ? 18 : 24);
 </script>
 
 <button
 	type="button"
 	aria-label={label}
 	{...rest}
+	data-icons
 	class={['icon', variant, className]}
-	style={styles(variantColors(color), `--size:${isSize(size) ? `var(--ui-icon-${size})` : `${size}px`}`, spacing, style)}
+	style={styles(variantColors(color), `--size:${isSize(size) ? `var(--ui-icon-${size})` : `${size}px`}`, `--icon-size:${iconSize}px`, spacing, style)}
 >
 	{@render children?.()}
 </button>
@@ -94,9 +100,14 @@
 	}
 
 	.icon:disabled {
-		background-color: var(--ui-disabled);
 		color: var(--ui-disabled-text);
 		pointer-events: none;
+	}
+
+	/* Only where there is a ground when it works */
+	.filled:disabled,
+	.light:disabled {
+		background-color: var(--ui-disabled);
 	}
 
 	/* Fingers need 44px. The look stays. */

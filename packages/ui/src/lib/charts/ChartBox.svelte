@@ -92,5 +92,6 @@
 		font-variant-numeric: tabular-nums;
 		font-weight: 600;
 		text-align: right;
+		white-space: nowrap;
 	}
 </style>

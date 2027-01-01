@@ -4,14 +4,11 @@ The Svelte 5 components of the staff apps. It knows nothing of shops, rentals or
 
 ## Install
 
-It is on GitHub Packages, for viancorp only. An app's repository says where, in `.npmrc`, and never holds a token:
-
 ```
-@viancorp:registry=https://npm.pkg.github.com
+npm install @viancorp/ui
 ```
 
-The token, with `read:packages`, is in `~/.npmrc` of whoever installs. A workflow uses its own `GITHUB_TOKEN` with `packages: read`, once the app's repository is added under
-"Manage Actions access" of the package.
+It is public on npmjs.com so that our own apps can install it anywhere. All rights reserved: there is no licence for others.
 
 ## Use
 
@@ -50,12 +47,15 @@ written, follow the language of the page (`<html lang="it">`).
 ## Rules for all components
 
 - **Margins and paddings**: `m mx my mt mr mb ml`, `p px py pt pr pb pl`, each a size (`xs` to `xl`), a number of pixels or any CSS length.
+- **Widths**: `width`, `minWidth`, `maxWidth`, a number of pixels or any CSS length, padding included. All components that are one box have these and the margins; `RowText`, `List.Item`, `Legend.Item` and
+  `Facts.Item` are parts of something and have neither.
 - **Everything the component does not know goes to its element**, with `class` and `style`. In fields `class` and `style` go to the frame or the label, and the rest (`autocomplete`,
   `aria-label`, `onclick`, `{@attach}`) to the real `<input>`, `<select>` or `<button>`. `SkeletonTable` passes its props to each row.
 - **The width of a field** is that of its place, and that of a `DatePicker` what it writes. `width={220}` or `width="100%"` says another one.
 - **Sizes** are `xs sm md lg xl` wherever there is a `size`. Button, ActionIcon, Loader, Container, Text and Title also take a number of pixels: `<Button size={50}>` for a till.
+- **Icons** of `1em`, as those of Iconify, get their size from the `Button` or `ActionIcon` they stand in: 18 pixels in the usual ones. A `height` and `width` of their own stay, and an app's own `svg {...}` counts more.
 - **Colours** are a name from the palette (`red`, `teal`, `accent` ...) or any CSS colour (`#8a5a2b`, `rgb(...)`, `Tomato`). Text on it stays readable in every variant. Only `var(...)` can't be
-  worked out: it fills, with the page's own text colour.
+  worked out: it fills, with the page's own text colour. In `Text` and `Title` there are also `strong` and `dimmed`.
 - **A value** is `value` (`checked`, `page`), and `onchange` gives the new one, not the browser's event.
 - **Things to choose from** are `items`: `{value, label, disabled}`, or a value alone, which is its own label.
 - **Types**: each component exports its props (`ButtonProps`, `NumberInputProps` ...) for wrappers.
@@ -197,7 +197,8 @@ A page needs nothing else: it scrolls as a whole. These are for what should stay
 ```
 
 **`TopBar`** has in it what stands at the left, and as `end` what stands at the right. It reaches to the edges of its page or window, and wraps when it has to. In a window it shares its line with the cross. It
-is as high as with a button from the start, so nothing moves when one comes. `centered` is for one thing in the middle of the screen. `fills` is for a field to search with: it is as wide as `end` leaves room. What is to be as wide as the bar says `style="width: 100%"`. On a screen
+is as high as with a button from the start, so nothing moves when one comes. `centered` is for one thing in the middle of the screen. `fills` is for a field to search with: it is as wide as `end` leaves room. What is to be as wide as the bar says `width="100%"`. With `stacks` its `end` is a line of its own on a phone, and
+the buttons and fields in it share the width. On a screen
 where it would take more than a quarter of the height it scrolls away. On a phone 8 of the 16 pixels above it do.
 
 **`ActionBar`** comes up at the bottom, above the `BottomMenu`, for as long as the app has it there. It lies over the page and moves nothing on it. The page can be scrolled further by as much, and messages stand above
@@ -233,12 +234,15 @@ All of it in one app: http://127.0.0.1:3010/places, its code is in `src/example/
 
 ## Tables
 
-`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below a `TopBar` if there is one. Seven attributes say what a row or a cell is:
+`Table` takes ordinary `thead`, `tbody`, `tr`, `th` and `td`. Its titles stay in view, below a `TopBar` if there is one. Attributes say what a row or a cell is:
 
 | | |
 |---|---|
 | `<td data-number>`, and its `<th>` | Numbers: at the right, on one line |
 | `<tr data-opens>` | A click opens something. The row answers more clearly to the mouse, and also when a button in it has the focus of the keyboard. The click itself, and a button for the keyboard, are up to the app |
+| `<tr data-strong>`, `<td data-strong>` | Its text stands out: a name, a total |
+| `<tr data-faded>` | All of it steps back: what is hidden, or over |
+| `<tr data-chosen={id === chosen}>` | The one that is open beside the table, or about to be changed |
 | `<tr data-fields>` | Its values are changed where they stand, see below |
 | `<td data-stays>`, and its `<th>` | Stays at the left when the table is moved sideways, see below |
 | `<td data-stays="tick">`, and its `<th>` | The same for a first column with nothing but a box to tick. The next one with `data-stays` stays beside it |
@@ -315,6 +319,35 @@ A few lines below one another, in a card or a window, that need no columns:
 
 With an `onclick` all of the line is one button. `start` and `end` are something small beside the text. `loading` is the number of lines that stand in while the data is on its way.
 
+## A few facts, a number, a legend
+
+```svelte
+<Card>
+	<Card.Title>Overtime {#snippet end()}{#if isOff}<Badge>Day off</Badge>{/if}{/snippet}</Card.Title>
+
+	<Facts>
+		<Facts.Item label="Name">{name}</Facts.Item>
+		<Facts.Item label="Signed">{prettyDate(signedOn)}</Facts.Item>
+	</Facts>
+</Card>
+
+<Figure align="right" label="Estimate" value={prettyPrice(price)}/>
+<Figure label="To pay" oneLine size={26} value={prettyPrice(toPay)}/>
+
+<Legend>
+	<Legend.Item label="Approved"><Swatch color="green"/></Legend.Item>
+	<Legend.Item label="Closed"><Swatch hatched/></Legend.Item>
+</Legend>
+```
+
+- **`Card.Title`** is the first line of a card. It is as high without a `Badge` at its `end`, so nothing below it moves when one comes.
+- **`Facts`** is one thing, a line for each of its values. The labels are as wide as the longest, and a long value breaks. For many things there is a `Table`.
+- **`Figure`** is a number that counts. It is as high as a field with its `label`, and its value in line with what is in that field. With `oneLine` the value stands beside the label, and at the right end
+  where there is room.
+- **`Legend`** says what colours and signs mean. The sample is any small thing: an icon, a `MonthGrid.Item`, or a `Swatch`, whose `color` may be a variable of the app. `hatched` and `outline` as in a month.
+
+A `Button variant="text"` looks like the text it stands in, for a name in a line that opens something. An `Image` with an `onclick` is a button, too. Its `alt` says what it does.
+
 ## A month
 
 `MonthGrid` is a month over the whole width, with room in each day for what the app has there: who is off, bookings, a closing day. It always has six weeks, so nothing moves from month to month or while it loads.
@@ -347,7 +380,7 @@ With an `onclick` all of the line is one button. `start` and `end` are something
 | `today` | If the clock of the device is not the one that counts: a shop in another time zone |
 
 `MonthGrid.Item` is one line. `label` is all of its name, `short` what stands there where that does not fit, and always on a phone, `note` more about it. `onremove` is a cross under the mouse and the Delete key; a finger needs another way, for
-example an `onclick` with a `Menu` beside the item. Outside of a grid an item is a sample, for a line that says what the colours mean. `var(--ui-hatch)` is the ground of a closed day, for the same.
+example an `onclick` with a `Menu` beside the item. Outside of a grid an item is a sample, for a `Legend`. `<Swatch hatched/>` is a closed day there.
 
 **Several days** are chosen by the app: `onselect` tells of each click, and `chosen` shows them. An `ActionBar` is there for what comes next.
 

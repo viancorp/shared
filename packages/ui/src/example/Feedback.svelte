@@ -17,6 +17,8 @@
 			<Alert color="blue" variant="filled">For your information</Alert>
 			<Alert title="With a title">And the details</Alert>
 			<Alert color="green">{#snippet icon()}<PlusIcon/>{/snippet}With an icon</Alert>
+			<Alert align="center" color="blue">Choose a season</Alert>
+			<Alert color="green">Paid {#snippet end()}<Button color="green" compact variant="light">Undo</Button>{/snippet}</Alert>
 		</Stack>
 	</Example>
 
@@ -29,6 +31,13 @@
 			{#each ['xs', 'sm', 'md', 'lg', 'xl'] as const as size (size)}
 				<Badge radius="sm" {size} variant="filled">{size}</Badge>
 			{/each}
+		</Group>
+	</Example>
+
+	<Example name="Badge outline, not in capitals">
+		<Group spacing="xs">
+			{#each colors as color (color)}<Badge {color} variant="outline">New</Badge>{/each}
+			{#each ['light', 'filled', 'outline'] as const as variant (variant)}<Badge radius="sm" size="lg" uppercase={false} {variant}>101 Levo</Badge>{/each}
 		</Group>
 	</Example>
 
@@ -54,6 +63,7 @@
 		<Skeleton><Button fullSize>Covered</Button></Skeleton>
 		<Skeleton visible={false}><Button fullSize>Not covered</Button></Skeleton>
 		<SkeletonTable rows={2}/>
+		<Skeleton radius="md" ratio="3 / 2" width={120}/>
 	</Example>
 
 	<Example name="Tooltip: a text, open, more than a text, disabled">

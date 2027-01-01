@@ -1,8 +1,9 @@
 <!-- The place of a row, as a number that can be changed, and two arrows. `OrderedList` has it in its rows, a table needs a cell for it. -->
 <script lang="ts" module>
+	import type {BoxProps} from '../style.js';
 	import type {RowOrder} from './row-order.svelte.js';
 
-	export interface RowPlaceProps {
+	export interface RowPlaceProps extends Omit<BoxProps, 'children'> {
 		/** The same one for all rows */
 		order: RowOrder;
 		/** Of this row, as in the `getKeys` of `order` */
@@ -17,9 +18,12 @@
 <script lang="ts">
 	import Icon from '../icons/Icon.svelte';
 	import {modals} from '../modals/modals.js';
+	import {styles, takeSpacing} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 
-	let {order, key, label, low = false}: RowPlaceProps = $props();
+	let {order, key, label, low = false, class: className, style, ...props}: RowPlaceProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 
 	const index = $derived(order.keys.indexOf(key));
 
@@ -30,7 +34,7 @@
 	}
 </script>
 
-<div class={['place', {low}]} data-place>
+<div {...rest} class={['place', {low}, className]} data-place style={styles(spacing, style)}>
 	<button type="button" aria-label="{getTexts().place} {index + 1}: {label}" onclick={event => askPlace(event.currentTarget)}>{index + 1}</button>
 
 	<div class="arrows">
@@ -97,6 +101,18 @@
 	@media (hover: hover) {
 		button:not(:disabled):hover {
 			background-color: var(--ui-hover);
+		}
+	}
+
+	/* Large enough for a finger, and no higher than that */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.arrows {
+			display: flex;
+		}
+
+		.place button {
+			width: 44px;
+			height: 44px;
 		}
 	}
 </style>

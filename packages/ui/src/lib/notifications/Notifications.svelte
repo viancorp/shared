@@ -36,7 +36,7 @@
 	<div class="line">{@render children?.()}</div>
 
 	{#each $notifications as item (item.id)}
-		<div class="item" transition:fly={{x: prefersReducedMotion.current ? 0 : 200, duration: 200}} animate:flip={{duration: 200}}>
+		<div class="item" transition:fly={{x: prefersReducedMotion.current ? 0 : 200, duration: 200}} animate:flip={{duration: prefersReducedMotion.current ? 0 : 200}}>
 			<Notification
 				action={item.action && {...item.action, onclick: () => run(item)}}
 				color={colors[item.status]}
@@ -80,10 +80,12 @@
 	@media not all and (pointer: coarse) and (max-width: 600px) {
 		.line {
 			position: fixed;
+			right: 0;
 			bottom: inherit;
-			left: 50%;
+			left: 0;
+			width: fit-content;
 			max-width: inherit;
-			transform: translateX(-50%);
+			margin: 0 auto;
 		}
 	}
 

@@ -50,7 +50,7 @@
 	{#if title || onclose}
 		<div class="top">
 			<div class="title">{@render title?.()}</div>
-			{#if onclose}<ActionIcon label={getTexts().close} onclick={onclose} size="lg"><Icon name="close"/></ActionIcon>{/if}
+			{#if onclose}<ActionIcon label={getTexts().close} mr="var(--cross)" onclick={onclose} size="lg"><Icon name="close" size={20}/></ActionIcon>{/if}
 		</div>
 	{/if}
 
@@ -59,6 +59,7 @@
 
 <style>
 	.bar {
+		--cross: calc(8px - var(--ui-page-padding)); /* as far from the side as in a window at the bottom */
 		position: fixed;
 		z-index: calc(var(--ui-z-frame) - 1);
 		right: 0;

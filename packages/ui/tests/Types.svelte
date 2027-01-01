@@ -1,8 +1,8 @@
 <!-- What TypeScript must work out for components with values of their own kind. What it must refuse is in types.ts. -->
 <script lang="ts">
 	import {
-		ActionIcon, Autocomplete, Button, ChipGroup, DatePicker, Dropdown, EditableText, inView, Menu, NativeSelect, NumberInput, OrderedList, RadioGroup,
-		SegmentedControl, TextInput,
+		ActionIcon, Alert, Autocomplete, Badge, Box, Button, Card, ChipGroup, DatePicker, Dropdown, EditableText, Facts, Figure, Grid, Image, inView, Legend, Loader, Menu,
+		NativeSelect, NumberInput, OrderedList, RadioGroup, SegmentedControl, SimpleGrid, Skeleton, Swatch, Table, Text, TextInput, Title,
 	} from '../src/lib/index.js';
 
 	type Status = 'free' | 'busy';
@@ -44,5 +44,23 @@
 <OrderedList getKey={({id}) => id} getLabel={({name}) => name} items={[{id: 1, name: 'a'}]} onmove={(from, to) => amount = to - from}>
 	{#snippet children({name})}{name.trim()}{/snippet}
 </OrderedList>
+
+<Box maxWidth="50%" minWidth={100} width={200}/>
+<Table minWidth={700}/>
+<Loader mt="md" size={24}/>
+<TextInput maxWidth={300} width="100%"/>
+<Text color="strong" digits lineHeight={1.5} noWrap>1</Text>
+<Title color="strong" noWrap>1</Title>
+<Button color="red" variant="text">One</Button>
+<Badge uppercase={false} variant="outline">One</Badge>
+<Alert align="center">{#snippet end()}<Button compact>One</Button>{/snippet}</Alert>
+<SimpleGrid atLeast={300}/>
+<Grid align="flex-end"><Grid.Col width="max-content"/></Grid>
+<Image alt="Larger" onclick={event => event.currentTarget.blur()} radius="sm" ratio={1.5}/>
+<Skeleton radius="md" ratio="3 / 2"/>
+<Card><Card.Title order={3}>One{#snippet end()}<Badge>Two</Badge>{/snippet}</Card.Title></Card>
+<Legend mt="xs"><Legend.Item label="Closed"><Swatch color="red" hatched outline/></Legend.Item></Legend>
+<Figure align="right" color="red" label="To pay" note="1" oneLine size={26} value={amount}/>
+<Facts><Facts.Item label="Name">{name}</Facts.Item></Facts>
 
 {maybe} {isInView}

@@ -6,13 +6,16 @@
 		visible?: boolean;
 		width?: Length;
 		height?: Length;
+		/** Its width to its height, `3 / 2`, in place of a `height` */
+		ratio?: number | string;
+		radius?: Length;
 	}
 </script>
 
 <script lang="ts">
 	import {length, styles, takeSpacing} from '../style.js';
 
-	let {visible = true, width = '100%', height = 'auto', class: className, style, children, ...props}: SkeletonProps = $props();
+	let {visible = true, width = '100%', height = 'auto', ratio, radius = 'sm', class: className, style, children, ...props}: SkeletonProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
@@ -22,7 +25,7 @@
 	aria-busy={visible}
 	class={['skeleton', {visible}, className]}
 	inert={visible}
-	style={styles(`width:${length(width)}`, `height:${length(height)}`, spacing, style)}
+	style={styles(`width:${length(width)}`, `height:${length(height)}`, ratio !== undefined && `aspect-ratio:${ratio}`, `--radius:${length(radius, 'radius')}`, spacing, style)}
 >
 	{@render children?.()}
 </div>
@@ -32,6 +35,10 @@
 		position: relative;
 		isolation: isolate; /* what lies over it on the page stays there */
 		overflow: hidden;
+	}
+
+	.visible {
+		border-radius: var(--radius);
 	}
 
 	.visible::before,
@@ -48,10 +55,10 @@
 
 	.visible::after {
 		background-color: var(--ui-border);
-		animation: pulse 1.5s linear infinite;
+		animation: breathe 1.8s ease-in-out infinite; /* as slowly as SkeletonRows */
 	}
 
-	@keyframes pulse {
+	@keyframes breathe {
 		from,
 		to {
 			opacity: .4;
@@ -60,6 +67,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.visible::after {
+			opacity: .7;
 			animation: none;
 		}
 	}

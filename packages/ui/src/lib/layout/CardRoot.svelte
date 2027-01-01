@@ -15,7 +15,7 @@
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<div {...rest} class={['card', {withBorder}, className]} style={styles(`--padding:${length(p)}`, spacing, style)}>
+<div {...rest} data-card class={['card', {withBorder}, className]} style={styles(`--padding:${length(p)}`, spacing, style)}>
 	{@render children?.()}
 </div>
 

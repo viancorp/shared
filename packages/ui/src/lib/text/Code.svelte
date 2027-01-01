@@ -1,19 +1,21 @@
 <script lang="ts" module>
 	import type {HTMLAttributes} from 'svelte/elements';
-	import type {Color} from '../style.js';
+	import type {Color, SpacingProps} from '../style.js';
 
-	export interface CodeProps extends HTMLAttributes<HTMLElement> {
+	export interface CodeProps extends HTMLAttributes<HTMLElement>, SpacingProps {
 		color?: Color;
 	}
 </script>
 
 <script lang="ts">
-	import {styles, variantColors} from '../style.js';
+	import {styles, takeSpacing, variantColors} from '../style.js';
 
-	let {color = 'gray', class: className, style, children, ...rest}: CodeProps = $props();
+	let {color = 'gray', class: className, style, children, ...props}: CodeProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<code {...rest} class={['code', {dark: color === 'dark'}, className]} style={styles(variantColors(color), style)}>
+<code {...rest} class={['code', {dark: color === 'dark'}, className]} style={styles(variantColors(color), spacing, style)}>
 	{@render children?.()}
 </code>
 

@@ -38,6 +38,7 @@
 <style>
 	.accordion {
 		color: var(--ui-text);
+		font-family: var(--ui-font);
 	}
 
 	.default {
@@ -54,14 +55,16 @@
 
 	summary {
 		-webkit-tap-highlight-color: transparent;
+		box-sizing: border-box;
 		display: flex;
 		align-items: center;
 		gap: 20px;
-		padding: 16px 16px 16px 20px;
+		min-height: 52px; /* whether there is a text or a Title in it */
+		padding: 16px;
 		border-radius: var(--ui-radius-sm);
 		cursor: pointer;
-		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-md);
+		line-height: 1.25;
 		list-style: none;
 		touch-action: manipulation;
 		-webkit-user-select: none;
@@ -80,6 +83,10 @@
 	@media (hover: hover) {
 		.default summary:hover {
 			background-color: var(--ui-surface);
+		}
+
+		.filled summary:hover {
+			background-color: var(--ui-table-hover);
 		}
 	}
 
@@ -108,10 +115,6 @@
 	@media (pointer: coarse) and (max-width: 600px) {
 		.filled {
 			background-color: var(--ui-surface);
-		}
-
-		.filled summary {
-			padding-left: 16px;
 		}
 	}
 

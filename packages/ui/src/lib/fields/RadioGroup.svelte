@@ -37,7 +37,7 @@
 
 <Choices role="radiogroup" {...rest} {size}>
 	{#each choices as item, index (index)}
-		<label class={['radio', size]} style:font-size={length(size, 'font-size')}>
+		<label class={['radio', size, {disabled: disabled || item.disabled}]} style:font-size={length(size, 'font-size')}>
 			<input
 				type="radio"
 				{name}
@@ -58,29 +58,41 @@
 		align-items: center;
 		gap: 8px;
 		cursor: pointer;
+		line-height: var(--size);
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.disabled {
+		cursor: not-allowed;
 	}
 
 	.xs {
 		--size: 16px;
+		--dot: 6px;
 		gap: 5px;
 	}
 
 	.sm {
 		--size: 20px;
+		--dot: 8px;
 	}
 
 	.md {
 		--size: 24px;
+		--dot: 10px;
 	}
 
 	.lg {
 		--size: 30px;
+		--dot: 12px;
 	}
 
 	.xl {
 		--size: 36px;
+		--dot: 14px;
 	}
 
 	input {
@@ -88,6 +100,7 @@
 		appearance: none;
 		box-sizing: border-box;
 		display: flex;
+		flex: none;
 		align-items: center;
 		justify-content: center;
 		width: var(--size);
@@ -101,8 +114,8 @@
 
 	input:checked::before {
 		content: '';
-		width: 40%;
-		height: 40%;
+		width: var(--dot);
+		height: var(--dot);
 		border-radius: 50%;
 		background-color: var(--ui-radio-dot);
 	}
@@ -115,7 +128,6 @@
 	input:disabled {
 		border-color: var(--ui-hover);
 		background-color: var(--ui-hover);
-		cursor: not-allowed;
 	}
 
 	/* Fingers need 44px. The look stays. */

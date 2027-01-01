@@ -13,6 +13,8 @@
 		centered?: boolean;
 		/** What is in it, a field to search for example, is as wide as `end` leaves room. All of it stays on one line. */
 		fills?: boolean;
+		/** On a phone `end` is a line of its own below the rest, and buttons and fields share the width. For buttons that say what they do */
+		stacks?: boolean;
 	}
 </script>
 
@@ -21,7 +23,7 @@
 	import {styles, takeSpacing} from '../style.js';
 	import {getPlace} from './place.js';
 
-	let {end, centered = false, fills = false, class: className, style, children, ...props}: TopBarProps = $props();
+	let {end, centered = false, fills = false, stacks = false, class: className, style, children, ...props}: TopBarProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 
@@ -37,7 +39,7 @@
 	$effect(() => () => place.setBar(undefined));
 </script>
 
-<div {...rest} data-top-bar bind:offsetHeight={height} class={['bar', {isSticky, centered, fills}, className]} style={styles(spacing, style)}>
+<div {...rest} data-top-bar bind:offsetHeight={height} class={['bar', {isSticky, centered, fills, stacks}, className]} style={styles(spacing, style)}>
 	{@render children?.()}
 
 	{#if end}
@@ -99,12 +101,12 @@
 	/* What scrolls below it shows through a little. */
 	@media (pointer: coarse) and (max-width: 600px) {
 		.bar {
+			isolation: isolate;
 			background: none;
-			-webkit-backdrop-filter: blur(14px);
-			backdrop-filter: blur(14px);
 		}
 
-		.bar::before {
+		.bar::before,
+		.bar::after {
 			content: '';
 			position: absolute;
 			z-index: -1;
@@ -112,8 +114,44 @@
 			right: 0;
 			bottom: 0;
 			left: 0;
+		}
+
+		/* The blur reaches further than it shows: a browser draws it thinner near its edge, and the letters below it could be read there. */
+		.bar::before {
+			top: -28px;
+			bottom: -28px;
+			-webkit-backdrop-filter: blur(14px);
+			backdrop-filter: blur(14px);
+			clip-path: inset(28px 0);
+		}
+
+		.bar::after {
 			background-color: var(--ui-ground, var(--ui-background));
 			opacity: .86;
+		}
+
+		.stacks {
+			flex-wrap: wrap;
+		}
+
+		.stacks > .end {
+			display: grid;
+			flex: 1 0 100%;
+			grid-auto-columns: minmax(0, 1fr);
+			grid-auto-flow: column;
+		}
+
+		.stacks > .end:empty {
+			display: none;
+		}
+
+		.stacks > :global(.field) {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.stacks > .end > :global(.button) {
+			width: 100%;
 		}
 	}
 </style>

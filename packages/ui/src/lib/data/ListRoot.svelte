@@ -21,10 +21,11 @@
 	const {spacing, rest} = $derived(takeSpacing(props));
 </script>
 
-<ul {...rest} aria-busy={Boolean(loading) || undefined} class={['list', className]} style={styles(spacing, style)}>
+<ul {...rest} aria-busy={Boolean(loading) || undefined} class={['list', {loading}, className]} style={styles(spacing, style)}>
 	{#if loading}
 		{#each {length: loading}, line (line)}
-			<ListItem aria-hidden="true"><div class="shape" style:width="{WIDTHS[line % WIDTHS.length]}%"></div></ListItem>
+			<!-- They fade: how many there will be is not known. -->
+			<ListItem aria-hidden="true" style="opacity:{1 - line / loading}"><div class="shape" style:width="{WIDTHS[line % WIDTHS.length]}%"></div></ListItem>
 		{/each}
 	{:else}
 		{@render children?.()}
@@ -44,12 +45,25 @@
 		list-style: none;
 	}
 
+	/* A line has room above and below its text, and its ground 8px around it. At the edge of a card that is not added to the card's own padding. */
+	:global([data-card]) > .list:first-child {
+		margin-top: -8px;
+	}
+
+	:global([data-card]) > .list:last-child {
+		margin-bottom: -8px;
+	}
+
 	/* What is quick to load never shows them. */
+	.loading > :global(*) {
+		animation: appear .25s ease-out .2s backwards;
+	}
+
 	.shape {
 		height: 10px;
 		border-radius: 5px;
 		background-color: var(--ui-skeleton);
-		animation: appear .25s ease-out .2s backwards, breathe 1.8s ease-in-out .5s infinite;
+		animation: breathe 1.8s ease-in-out infinite;
 	}
 
 	@keyframes appear {

@@ -55,13 +55,14 @@
 		height: 20px;
 		border: 4px solid var(--ui-border);
 		border-radius: 50%;
-		background-color: var(--ui-background);
+		background-color: var(--ui-ground, var(--ui-background));
 	}
 
+	/* As high as the dot, and in its middle */
 	.title {
-		margin-bottom: 5px;
+		margin-bottom: 3px;
 		font-size: var(--ui-font-size-md);
 		font-weight: 500;
-		line-height: 1;
+		line-height: 20px;
 	}
 </style>

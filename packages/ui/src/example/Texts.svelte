@@ -19,9 +19,18 @@
 			<Text {weight}>Weight {weight}</Text>
 		{/each}
 		<Text color="dimmed">Dimmed</Text>
+		<Text color="strong">Strong</Text>
 		<Text color="red">Red</Text>
 		<Text color="white">White</Text>
 		<Text align="center">Centred</Text>
+	</Example>
+
+	<Example name="Text: digits below one another, lineHeight, noWrap">
+		<Group align="flex-start">
+			<div><Text digits>1111,11</Text><Text digits>2808,08</Text></div>
+			<Text lineHeight={1.5} maxWidth={200}>Two lines that are further from each other than others</Text>
+			<Text noWrap>Never on two lines</Text>
+		</Group>
 	</Example>
 
 	<Example name="Code">

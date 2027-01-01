@@ -101,12 +101,12 @@
 	}
 
 	.title {
-		margin-bottom: 2px;
 		color: var(--ui-text-strong);
 		font-weight: 500;
 	}
 
 	.details {
+		margin-top: 2px;
 		color: var(--ui-text-dimmed);
 	}
 
@@ -127,15 +127,28 @@
 		font-size: inherit;
 		font-weight: 600;
 		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 
 	.action:focus-visible {
 		outline: 2px solid var(--ui-focus);
 	}
 
+	.action:active {
+		transform: translateY(1px);
+	}
+
 	@media (hover: hover) {
 		.action:hover {
 			background-color: var(--ui-hover);
+		}
+	}
+
+	/* `Press` answers there. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		.action:active {
+			transform: none;
 		}
 	}
 </style>

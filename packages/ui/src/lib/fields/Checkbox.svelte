@@ -4,7 +4,7 @@
 	import type {HTMLInputAttributes} from 'svelte/elements';
 	import type {Color, Size, SpacingProps} from '../style.js';
 
-	export interface CheckboxProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'color' | 'children'>, SpacingProps {
+	export interface CheckboxProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'color' | 'children' | 'width'>, SpacingProps {
 		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
 		checked?: boolean | null;
 		onchange?: (checked: boolean) => void;
@@ -52,7 +52,7 @@
 	}
 </script>
 
-<label class={['checkbox', size, {hasLabel: label}, className]} style={styles(`--fill:${tone(color, 'solid')}`, `--on:${tone(color, 'on')}`, spacing, style)}>
+<label class={['checkbox', size, {hasLabel: label, disabled: props.disabled}, className]} style={styles(`--fill:${tone(color, 'solid')}`, `--on:${tone(color, 'on')}`, spacing, style)}>
 	<span class="box">
 		<input {...rest} bind:this={input} type="checkbox" onchange={change}/>
 		<span class="mark">
@@ -80,38 +80,40 @@
 		color: var(--ui-text);
 		cursor: pointer;
 		font-family: var(--ui-font);
+		line-height: var(--size);
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.disabled {
+		cursor: not-allowed;
 	}
 
 	.xs {
 		--size: 16px;
 		font-size: var(--ui-font-size-xs);
-		line-height: 1;
 	}
 
 	.sm {
 		--size: 20px;
 		font-size: var(--ui-font-size-sm);
-		line-height: 1.25;
 	}
 
 	.md {
 		--size: 24px;
 		font-size: var(--ui-font-size-md);
-		line-height: 1.5;
 	}
 
 	.lg {
 		--size: 30px;
 		font-size: var(--ui-font-size-lg);
-		line-height: 1.625;
 	}
 
 	.xl {
 		--size: 36px;
 		font-size: var(--ui-font-size-xl);
-		line-height: 1.75;
 	}
 
 	.box {
@@ -147,7 +149,6 @@
 
 	input:disabled {
 		background-color: var(--ui-disabled);
-		cursor: not-allowed;
 	}
 
 	.mark {
@@ -177,14 +178,16 @@
 	}
 
 	.dash {
-		width: 55%;
+		width: 50%;
 		height: 2px;
 		border-radius: 1px;
 		background-color: currentColor;
 	}
 
 	.label {
+		min-width: 0;
 		padding-left: 10px;
+		overflow-wrap: break-word;
 	}
 
 	.sm .label {

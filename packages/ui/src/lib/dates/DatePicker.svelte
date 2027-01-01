@@ -37,7 +37,7 @@
 		disabled, style, ...props
 	}: DatePickerProps<Nullable> = $props();
 
-	const {field, rest} = $derived(splitField({...props, disabled, style: styles(`width:var(--date-width, ${unit === 'day' ? 5.5 : 9}em)`, style)}));
+	const {field, rest} = $derived(splitField({...props, disabled, style: styles(mode === 'input' && `width:var(--date-width, ${unit === 'day' ? 5.5 : 9}em)`, style)}));
 
 	const shortDate = $derived(new Intl.DateTimeFormat(locale, {day: '2-digit', month: '2-digit', year: '2-digit'}));
 	const monthName = $derived(new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric'}));
@@ -81,7 +81,7 @@
 </script>
 
 {#if mode === 'title'}
-	<button type="button" aria-haspopup="dialog" {...rest} {...handlers} class={['title', field.size, {isMonth: unit === 'month'}]} style={styles(field.spacing, style)}>
+	<button type="button" aria-haspopup="dialog" {...rest} {...handlers} class={['title', field.size, {isMonth: unit === 'month'}, field.class]} style={styles(field.spacing, field.style)}>
 		{text}
 	</button>
 {:else}
@@ -119,6 +119,8 @@
 		font-size: var(--ui-font-size-lg);
 		line-height: 1;
 		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 
 	.xs {

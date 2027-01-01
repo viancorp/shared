@@ -3,9 +3,10 @@
 	Something that is dragged from a `MonthGrid` turns the month when it is held at an arrow.
 -->
 <script lang="ts" module>
+	import type {BoxProps} from '../style.js';
 	import type {CalendarLimits} from './Calendar.svelte';
 
-	export interface DateSwitchProps extends CalendarLimits {
+	export interface DateSwitchProps extends CalendarLimits, Omit<BoxProps, 'onchange' | 'children'> {
 		value: Date;
 		onchange?: (date: Date) => void;
 		/** What it goes through. A month is its first day. */
@@ -19,11 +20,17 @@
 	import Button from '../buttons/Button.svelte';
 	import Icon from '../icons/Icon.svelte';
 	import {hotkeys} from '../keys/hotkeys.js';
+	import {styles, takeSpacing} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 	import {addDays, addMonths, dayNumber, monthNumber, startOfMonth} from './calendar.js';
 	import DatePicker from './DatePicker.svelte';
 
-	let {value = $bindable(), onchange, unit = 'day', min, max, ...rest}: DateSwitchProps = $props();
+	let {
+		value = $bindable(), onchange, unit = 'day', min, max, marked, underlined, locale, format,
+		class: className, style, ...props
+	}: DateSwitchProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 
 	const isMonth = $derived(unit === 'month');
 	const number = $derived(isMonth ? monthNumber : dayNumber);
@@ -44,7 +51,7 @@
 	]);
 </script>
 
-<div class="switch">
+<div {...rest} class={['switch', className]} style={styles(spacing, style)}>
 	<Button
 		aria-label={isMonth ? getTexts().previousMonth : getTexts().previousDay}
 		color="gray"
@@ -56,7 +63,7 @@
 	</Button>
 
 	<div class="day">
-		<DatePicker {...rest} {max} {min} mode="title" onchange={set} size="lg" style="width: 100%; height: 100%" {unit} {value}/>
+		<DatePicker {format} {locale} {marked} {max} {min} mode="title" onchange={set} size="lg" style="width: 100%; height: 100%" {underlined} {unit} {value}/>
 	</div>
 
 	<Button
@@ -90,6 +97,12 @@
 	.day {
 		flex: 1;
 		min-width: 0;
+	}
+
+	@media (hover: hover) {
+		.day > :global(button:hover) {
+			background-color: var(--ui-hover);
+		}
 	}
 
 	/* What is dragged is held there. */

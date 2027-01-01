@@ -75,6 +75,7 @@
 		-webkit-appearance: none;
 		appearance: none;
 		-webkit-tap-highlight-color: transparent;
+		box-sizing: border-box;
 		display: block;
 		width: 100%;
 		padding: 0;
@@ -86,10 +87,16 @@
 		touch-action: manipulation;
 	}
 
-	/* Also without text there is something to click. */
-	button.editable {
+	/* Also without text there is something to click, and it is as high when it is disabled. */
+	button.editable,
+	.editable:empty {
 		min-height: 1.3em;
+	}
+
+	button.editable {
 		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 
 	button.dblclick {

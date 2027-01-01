@@ -4,9 +4,9 @@
 -->
 <script lang="ts" module>
 	import type {HTMLAttributes} from 'svelte/elements';
-	import type {Color} from '../style.js';
+	import type {Color, SpacingProps} from '../style.js';
 
-	export interface MonthItemProps extends Omit<HTMLAttributes<HTMLElement>, 'onclick' | 'children' | 'color' | 'title'> {
+	export interface MonthItemProps extends Omit<HTMLAttributes<HTMLElement>, 'onclick' | 'children' | 'color' | 'title'>, SpacingProps {
 		label: string;
 		/** In place of it where that does not fit, and always on a phone */
 		short?: string;
@@ -25,11 +25,13 @@
 
 <script lang="ts">
 	import Icon from '../icons/Icon.svelte';
-	import {styles, tone, variantColors} from '../style.js';
+	import {styles, takeSpacing, tone, variantColors} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 	import {getDay, getMoves} from './month-moves.svelte.js';
 
-	let {label, short, note, key, color, variant = 'filled', onclick, onremove, class: className, style, ...rest}: MonthItemProps = $props();
+	let {label, short, note, key, color, variant = 'filled', onclick, onremove, class: className, style, ...props}: MonthItemProps = $props();
+
+	const {spacing, rest} = $derived(takeSpacing(props));
 
 	const id = $props.id();
 	const moves = getMoves();
@@ -73,7 +75,7 @@
 	bind:this={element}
 	class={['item', variant, {isSample: !moves, isButton, canMove, isLifted, isComing}, className]}
 	data-key={canMove ? key : undefined}
-	style={styles(variantColors(color ?? 'gray'), !color && '--fill:var(--ui-day-item)', style)}
+	style={styles(variantColors(color ?? 'gray'), !color && '--fill:var(--ui-day-item)', spacing, style)}
 	title={name}
 >
 	{#if isButton}

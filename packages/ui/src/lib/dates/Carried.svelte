@@ -118,7 +118,9 @@
 	}
 
 	.name {
+		overflow: hidden;
 		font-weight: 700;
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 

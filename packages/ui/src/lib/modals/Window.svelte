@@ -170,6 +170,7 @@
 		padding: var(--around) 16px;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		scrollbar-gutter: stable both-edges; /* the window stays where it is when it gets higher than the screen */
 		background-color: var(--ui-scrim);
 	}
 
@@ -183,6 +184,7 @@
 		--fill: 0px;
 		--fill-least: var(--ui-list-least);
 		padding: 0;
+		scrollbar-gutter: auto;
 	}
 
 	/* A sheet: the window scrolls, not what is around it. */
@@ -196,6 +198,7 @@
 		align-items: flex-end;
 		padding: 0;
 		overflow: hidden;
+		scrollbar-gutter: auto;
 		background: none;
 	}
 
@@ -338,6 +341,11 @@
 
 	.cross:focus-visible {
 		outline: 2px solid var(--ui-focus);
+		outline-offset: 2px;
+	}
+
+	.cross:active {
+		transform: translateY(1px);
 	}
 
 	@media (hover: hover) {
@@ -351,6 +359,7 @@
 	.crashed {
 		margin: 0;
 		padding: 24px;
+		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-lg);
 		font-weight: 700;
 		text-align: center;
@@ -372,8 +381,12 @@
 		}
 	}
 
-	/* It is larger there, and close to the edge. */
+	/* It is larger there, and close to the edge. `Press` answers. */
 	@media (pointer: coarse) and (max-width: 600px) {
+		.cross:active {
+			transform: none;
+		}
+
 		.cross::after {
 			top: -2px;
 			right: -2px;

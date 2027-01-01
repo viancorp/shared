@@ -48,6 +48,10 @@ export function variantColors(color: Color): string {
 }
 
 export interface SpacingProps {
+	/** Pixels, or any CSS length. It counts the padding. */
+	width?: Length;
+	minWidth?: Length;
+	maxWidth?: Length;
 	m?: Length;
 	mx?: Length;
 	my?: Length;
@@ -69,6 +73,9 @@ export type BoxProps = HTMLAttributes<HTMLDivElement> & SpacingProps;
 
 // In this order in the style attribute: the narrower one wins.
 const spacingProperties: Record<keyof SpacingProps, string[]> = {
+	width: ['width'],
+	minWidth: ['min-width'],
+	maxWidth: ['max-width'],
 	m: ['margin'],
 	mx: ['margin-left', 'margin-right'],
 	my: ['margin-top', 'margin-bottom'],
@@ -85,7 +92,7 @@ const spacingProperties: Record<keyof SpacingProps, string[]> = {
 	pl: ['padding-left'],
 };
 
-/** Takes `mt`, `px` and the like out of a component's props. The rest belongs on the element. */
+/** Takes `mt`, `px`, `width` and the like out of a component's props. The rest belongs on the element. */
 export function takeSpacing<T extends SpacingProps>(props: T): {spacing: string, rest: Omit<T, keyof SpacingProps>} {
 	const rest: SpacingProps = {...props};
 	const declarations: string[] = [];

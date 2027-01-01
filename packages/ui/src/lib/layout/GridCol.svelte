@@ -4,7 +4,7 @@
 	export interface GridColProps extends BoxProps {
 		/** How many of the grid's columns it takes. All of them if not given. `auto` takes what the others leave. */
 		span?: number | 'auto';
-		/** As wide as that on every screen, in place of a `span`: a list beside something that takes the rest */
+		/** As wide as that on every screen, in place of a `span`: a list beside something that takes the rest. `max-content` is as wide as what is in it. */
 		width?: Length;
 		/** Stays in view while the others scroll. For what is not higher than the screen */
 		stays?: boolean;
@@ -43,8 +43,10 @@
 
 	/* Its width is that of its contents, without the space around them. */
 	.wide {
-		flex: 0 0 calc(var(--width) + var(--spacing));
-		max-width: 100%;
+		box-sizing: content-box;
+		flex: none;
+		width: var(--width);
+		max-width: calc(100% - var(--spacing));
 	}
 
 	/* Where it is at the start, or right below the TopBar */

@@ -31,7 +31,7 @@
 	import Icon from '../icons/Icon.svelte';
 	import {pageLanguage} from '../language.js';
 	import {onPhone} from '../phone.js';
-	import {type Size, styles} from '../style.js';
+	import {styles} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 	import {endEntry, splitField} from './field.js';
 	import Field from './Field.svelte';
@@ -65,8 +65,6 @@
 
 	const isLowest = $derived(value != null && min !== undefined && value <= min);
 	const isHighest = $derived(value != null && max !== undefined && value >= max);
-
-	const iconSizes: Record<Size, Size> = {xs: 'md', sm: 'lg', md: 'xl', lg: 'xl', xl: 'xl'};
 
 	// A form in the page is not sent with it, and `fieldsAreValid` finds it.
 	$effect(() => input.setCustomValidity(fault ?? ''));
@@ -164,13 +162,12 @@
 		disabled={locked || onPhone.current && isAtLimit}
 		{label}
 		onclick={() => stepBy(direction)}
-		size={iconSizes[field.size ?? 'sm']}
-		style={onPhone.current ? styles(
-			// As high as the field, and like one
+		style={styles(
+			// As high as the field, and on a phone like one
 			'--size:var(--height)',
-			'border:1px solid var(--ui-field-border)',
-			isAtLimit && 'background-color:transparent;color:var(--ui-text-faint)',
-		) : undefined}
+			onPhone.current && 'border:1px solid var(--ui-field-border)',
+			onPhone.current && isAtLimit && 'background-color:transparent;color:var(--ui-text-faint)',
+		)}
 		variant="filled"
 	>
 		<Icon {name}/>
@@ -289,6 +286,10 @@
 		outline-offset: 2px;
 	}
 
+	.step:active {
+		transform: translateY(1px);
+	}
+
 	/* It does not show at once: what is saved or loaded quickly makes nothing flicker. */
 	.step:disabled {
 		background-color: transparent;
@@ -317,6 +318,7 @@
 		align-self: stretch;
 		width: 24px;
 		margin-left: auto;
+		border-radius: inherit;
 	}
 
 	.xs {
@@ -352,6 +354,11 @@
 
 	.arrows button:first-child {
 		border-bottom: 1px solid var(--ui-border);
+		border-top-right-radius: inherit;
+	}
+
+	.arrows button:last-child {
+		border-bottom-right-radius: inherit;
 	}
 
 	/* A triangle, turned over for the second button */
@@ -382,6 +389,11 @@
 	}
 
 	@media (pointer: coarse) and (max-width: 600px) {
+		/* `Press` answers there. */
+		.step:active {
+			transform: none;
+		}
+
 		.sides {
 			gap: 6px;
 		}

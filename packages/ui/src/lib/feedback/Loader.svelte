@@ -3,7 +3,7 @@
 	import type {SVGAttributes} from 'svelte/elements';
 	import type {Color, Size, SpacingProps} from '../style.js';
 
-	export interface LoaderProps extends Omit<SVGAttributes<SVGSVGElement>, 'color' | 'children'>, SpacingProps {
+	export interface LoaderProps extends Omit<SVGAttributes<SVGSVGElement>, 'color' | 'children' | 'width'>, SpacingProps {
 		/** A size, or pixels */
 		size?: Size | number;
 		color?: Color;
@@ -43,6 +43,7 @@
 
 <style>
 	.loader {
+		vertical-align: middle; /* no room for the tails of letters below it */
 		animation: spin 1s linear infinite;
 	}
 

@@ -106,6 +106,11 @@
 		return bands[index].left + bands[index].width / 2;
 	}
 
+	/** The left edge of something in the middle of a point, on a whole pixel: see getBands. */
+	function getLeft(index: number, width: number): number {
+		return Math.round(getCenter(index) - width / 2);
+	}
+
 	/** The parts of a column from the bottom up. The top one is round. */
 	function getParts(index: number) {
 		const parts = columns.filter(({values}) => values[index]);
@@ -119,7 +124,7 @@
 			const top = Math.min(getY(sum), lower - 1);
 			const radius = part === parts.length - 1 ? Math.min(3, columnWidth / 5) : 0;
 
-			return {name, color, path: getColumnPath(getCenter(index) - columnWidth / 2, top, columnWidth, lower - top, radius)};
+			return {name, color, path: getColumnPath(getLeft(index, columnWidth), top, columnWidth, lower - top, radius)};
 		});
 	}
 
@@ -237,7 +242,7 @@
 							{const top = $derived(getY(values[index] ?? 0))}
 							{const areaWidth = $derived(Math.min(bands[index].width, MAX_AREA))}
 
-							<rect height={bottom - top} style="fill:{color}" width={areaWidth} x={getCenter(index) - areaWidth / 2} y={top}/>
+							<rect height={bottom - top} style="fill:{color}" width={areaWidth} x={getLeft(index, areaWidth)} y={top}/>
 						{/each}
 
 						{#each getParts(index) as {name, color, path} (name)}
@@ -313,6 +318,7 @@
 	}
 
 	.selectable {
+		-webkit-tap-highlight-color: transparent;
 		cursor: pointer;
 	}
 

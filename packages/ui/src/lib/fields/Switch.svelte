@@ -3,7 +3,7 @@
 	import type {HTMLInputAttributes} from 'svelte/elements';
 	import type {SpacingProps} from '../style.js';
 
-	export interface SwitchProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'role' | 'children'>, SpacingProps {
+	export interface SwitchProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'role' | 'children' | 'width'>, SpacingProps {
 		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
 		checked?: boolean | null;
 		onchange?: (checked: boolean) => void;
@@ -32,7 +32,7 @@
 	}
 </script>
 
-<label class={['switch', className]} style={styles(spacing, style)}>
+<label class={['switch', {disabled: props.disabled}, className]} style={styles(spacing, style)}>
 	<input {...rest} type="checkbox" role="switch" checked={Boolean(checked)} onchange={change}/>
 	{label}
 </label>
@@ -46,11 +46,18 @@
 		width: fit-content;
 		color: var(--ui-text);
 		cursor: pointer;
+		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-sm);
 		font-weight: 600;
 		line-height: 20px;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.disabled {
+		cursor: not-allowed;
 	}
 
 	input {
@@ -97,7 +104,6 @@
 	input:disabled {
 		border-color: var(--ui-text-faint);
 		background-color: var(--ui-disabled);
-		cursor: not-allowed;
 	}
 
 	input:disabled::before {

@@ -38,6 +38,11 @@
 	let hovered = $state(false);
 
 	const visible = $derived((open ?? hovered) && !disabled);
+
+	/** Not after a click or a tap, or it would stay until something else gets the focus. */
+	function showForKeyboard({target}: FocusEvent) {
+		if ((target as Element).matches(':focus-visible')) hovered = true;
+	}
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -46,7 +51,7 @@
 	{...rest}
 	class={['anchor', className]}
 	style={styles(spacing, style)}
-	onfocusin={() => hovered = true}
+	onfocusin={showForKeyboard}
 	onfocusout={() => hovered = false}
 	onpointerenter={() => hovered = true}
 	onpointerleave={() => hovered = false}
@@ -89,8 +94,15 @@
 		color: var(--ui-tooltip-text);
 		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-md);
+		/* Not as what it is in: the title of a column, a Badge, a line that does not break */
+		font-weight: 400;
+		letter-spacing: normal;
 		line-height: 1.15;
+		overflow-wrap: anywhere;
 		pointer-events: none;
+		text-align: left;
+		text-transform: none;
+		white-space: normal;
 	}
 
 	.allowPointerEvents {

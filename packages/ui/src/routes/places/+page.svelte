@@ -12,6 +12,7 @@
 	import ListPage from '../../example/places/ListPage.svelte';
 	import LongPage from '../../example/places/LongPage.svelte';
 	import MonthPage from '../../example/places/MonthPage.svelte';
+	import ReportPage from '../../example/places/ReportPage.svelte';
 	import SearchPage from '../../example/places/SearchPage.svelte';
 	import WindowsPage from '../../example/places/WindowsPage.svelte';
 	import WrongPage from '../../example/places/WrongPage.svelte';
@@ -20,7 +21,7 @@
 
 	const pages = {
 		long: LongPage, list: ListPage, columns: ColumnsPage, empty: EmptyPage, search: SearchPage, windows: WindowsPage, wrong: WrongPage,
-		month: MonthPage, ask: AskPage, hours: HoursPage,
+		month: MonthPage, ask: AskPage, hours: HoursPage, report: ReportPage,
 	};
 	type PageName = keyof typeof pages;
 

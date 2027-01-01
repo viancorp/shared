@@ -108,6 +108,7 @@
 	}
 
 	.numbers {
+		--ui-table-header-top: 0px; /* it scrolls by itself, not below the page's TopBar */
 		position: absolute;
 		top: 0;
 		right: 0;

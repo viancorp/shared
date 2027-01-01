@@ -77,6 +77,25 @@ test('a field takes the line beside a button', async ({page, open}) => {
 	expect(add.x + add.width).toBe(360 - 16);
 });
 
+test('what a bar `stacks` is a line of its own, and its parts share the width', async ({page, open}) => {
+	await open('/places?page=report&menu=footer');
+	const month = await box(page.locator('main .switch'));
+	const field = await box(page.locator('main .end .frame'));
+	const create = await box(button(page, 'Export'));
+
+	expect(month).toMatchObject({x: 16, width: 328});
+	expect(field).toMatchObject({x: 16, y: month.y + 40 + 8, width: 160, height: 40});
+	expect(create).toMatchObject({x: 184, y: field.y, width: 160, height: 40});
+});
+
+test('fields give way to a PageSelector beside them', async ({page, open}) => {
+	await open('/places?page=list&above=fields&menu=footer');
+	const next = await box(button(page, 'Next page'));
+
+	expect(next.x + next.width).toBe(360 - 16);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
 test('notifications stand above the keyboard, and at the menu again when it goes', async ({page, open}) => {
 	await open('/places?page=search&menu=footer&line');
 	await button(page, 'So What').tap();

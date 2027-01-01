@@ -18,9 +18,9 @@
 
 {#if params.above === 'fields'}
 	<Grid>
-		<Grid.Col span={8}><TextInput label="Search"/></Grid.Col>
-		<Grid.Col span={2}><NativeSelect items={['All', 'Mine']} label="Show"/></Grid.Col>
-		<Grid.Col span={2}><PageSelector label="Page" page={0} totalPages={3}/></Grid.Col>
+		<Grid.Col span="auto"><TextInput label="Search"/></Grid.Col>
+		<Grid.Col span={3}><NativeSelect items={['All', 'Mine']} label="Show"/></Grid.Col>
+		<Grid.Col width="max-content"><PageSelector label="Page" page={0} totalPages={3}/></Grid.Col>
 	</Grid>
 {:else if params.above === 'buttons'}
 	<Group><Button>Print</Button><Button color="green">New</Button></Group>

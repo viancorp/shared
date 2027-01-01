@@ -280,8 +280,9 @@
 		--day-padding: 5px;
 		--number: 20px;
 		--number-size: 15px;
-		--line: 24px;
-		--day: calc(2 * var(--day-padding) + var(--number) + var(--lines) * var(--line));
+		--line: 23px;
+		--line-gap: 3px;
+		--day: calc(2 * var(--day-padding) + var(--number) + var(--lines) * (var(--line) + var(--line-gap)) - var(--line-gap));
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -295,7 +296,7 @@
 
 	/* What there is to give is for the days. They are lower before the page has to scroll. */
 	.fills {
-		--line: 19px;
+		--line: 18px;
 		flex: 1 1 var(--fill);
 	}
 
@@ -349,7 +350,8 @@
 			--day-padding: 3px;
 			--number: 16px;
 			--number-size: 13px;
-			--line: 18px;
+			--line: 17px;
+			--line-gap: 2px;
 			font-size: var(--ui-font-size-xs);
 		}
 

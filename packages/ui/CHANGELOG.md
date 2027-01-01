@@ -2,6 +2,44 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.7.0
+
+Each component gone through line by line, and what the apps still drew by hand.
+
+Added:
+
+- `width`, `minWidth` and `maxWidth` wherever there are margins. They count the padding, also in `Box`, `Center`, `Stack` and `Text`.
+- `Card.Title`, `Facts`, `Figure`, `Legend` and `Swatch`. See "A few facts, a number, a legend" in the README.
+- `Button variant="text"`, which looks like the text it stands in.
+- `Text` and `Title`: `color="strong"`, `noWrap`, `digits`, `lineHeight`.
+- `Table`: `data-strong`, `data-faded`, `data-chosen`.
+- `Badge variant="outline"` and `uppercase={false}`. `Alert align` and `end`. `TopBar stacks`. `SimpleGrid atLeast`. `Grid align`, and `Grid.Col width="max-content"`.
+- `Image` and `Skeleton`: `ratio` and `radius`. An `Image` with an `onclick` is a button, for the keyboard too.
+- `DateSwitch`, `MonthGrid.Item`, `RowPlace`, `BottomMenu`, `Menu.Item` and `Code` take margins, and the first three `class` and `style`.
+
+Changed:
+
+- An icon of `1em` in a `Button` or an `ActionIcon` is as large as that says, and no longer as its text. An app's own `svg {font-size: ...}` still counts more.
+- Text without a component around it has `--ui-font`, and not the browser's.
+- What is disabled can be read, and has a ground only if it has one when it works.
+
+Fixed:
+
+- All kinds of fields, and a day, have their text on the same line. A `Textarea` begins there too, and is a few pixels higher.
+- A `List` at the end of a `Card` has as much room below it as at its sides.
+- `PageSelector`: its buttons stay where they are on page 10, and it gives no room to the fields beside it. No results are page 1/1.
+- A window stays in the middle when its contents get higher than the screen. Dialogs have the font of everything else.
+- On a phone what passes below a `TopBar` or the `BottomMenu` could be read near their edges.
+- `RadioGroup`: the dot is in the middle. Labels of boxes are in line with them, those above choices with those of fields.
+- `NumberInput buttons="sides"`: the buttons are as high as the field.
+- `Alert` is never wider than its place, and its icon is in the middle of the first line.
+- `Tooltip` goes after a click, and does not look like the title or `Badge` it is in.
+- `Calendar`: the arrows stand above the first and last day, and a marked day stays marked under the mouse. Two items in a day of a `MonthGrid` are equally high.
+- `Accordion` is as high with a `Title` as with a text, and what is in it in line with it. `Timeline`: a title beside the middle of its dot.
+- Arrows and numbers of `RowPlace` are large enough for a finger. `Skeleton` breathes as `SkeletonRows` does.
+- Charts: columns have sharp edges, and the titles of their numbers stay at the top.
+- `Container` is as wide as it may get, whatever is in it. Long names and addresses break, or end in three dots.
+
 ## 0.6.1
 
 Fixed: a `Loader` turned around a point beside its middle, and its lit quarter stood out of the ring.

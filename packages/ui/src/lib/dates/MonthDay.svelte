@@ -167,7 +167,7 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 3px;
+		gap: var(--line-gap);
 		min-height: 0;
 		overflow: hidden;
 		border-radius: 3px;
@@ -294,10 +294,6 @@
 
 	@media (pointer: coarse) and (max-width: 600px) {
 		.number {
-			gap: 2px;
-		}
-
-		.items {
 			gap: 2px;
 		}
 

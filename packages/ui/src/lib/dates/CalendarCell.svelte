@@ -72,6 +72,25 @@
 		button:hover {
 			background-color: var(--ui-hover);
 		}
+
+		/* What a day is stays to be seen under the mouse. */
+		.isMarked:hover,
+		.isInRange:hover {
+			box-shadow: inset 0 0 0 99px var(--ui-press);
+		}
+
+		.isMarked:hover {
+			background-color: var(--ui-day-marked);
+		}
+
+		.isInRange:hover {
+			background-color: var(--ui-accent-tint);
+		}
+
+		.isSelected:hover {
+			background-color: var(--ui-accent-fill-hover);
+			box-shadow: none;
+		}
 	}
 
 	button:focus-visible {

@@ -8,7 +8,7 @@
 </script>
 
 <Center mt="var(--ui-empty-top)" {...rest}>
-	<Title order={4} weight="bold">
+	<Title align="center" order={4} weight="bold">
 		{@render children?.()}
 	</Title>
 </Center>

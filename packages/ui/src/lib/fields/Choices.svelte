@@ -14,7 +14,8 @@
 
 <script lang="ts">
 	import Group from '../layout/Group.svelte';
-	import {length, styles, takeSpacing} from '../style.js';
+	import {styles, takeSpacing} from '../style.js';
+	import Label from './Label.svelte';
 
 	let {label, size = 'sm', spacing, class: className, style, children, ...props}: Omit<ChoicesProps, 'disabled'> & Pick<BoxProps, 'children'> = $props();
 
@@ -23,9 +24,9 @@
 	const box = $derived(takeSpacing(props));
 </script>
 
-<div aria-labelledby={label ? labelID : undefined} {...box.rest} class={['choices', className]} style={styles(box.spacing, style)}>
+<div aria-labelledby={label ? labelID : undefined} {...box.rest} class={['choices', className]} style={styles(`--label:var(--ui-font-size-${size})`, box.spacing, style)}>
 	{#if label}
-		<div class="label" id={labelID} style:font-size={length(size, 'font-size')}>{label}</div>
+		<Label id={labelID}>{label}</Label>
 	{/if}
 
 	<Group {spacing}>
@@ -37,11 +38,7 @@
 	.choices {
 		color: var(--ui-text);
 		font-family: var(--ui-font);
+		font-size: 16px;
 		line-height: 1.5;
-	}
-
-	.label {
-		margin-bottom: 4px;
-		font-weight: 500;
 	}
 </style>

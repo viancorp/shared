@@ -5,7 +5,7 @@
 	/** How wide a column is: pixels, a share ("30%"), any CSS length, `auto` for what the others leave, or that but never less than `atLeast` */
 	export type TableColumn = Length | {atLeast: Length};
 
-	export interface TableProps extends HTMLTableAttributes, SpacingProps {
+	export interface TableProps extends Omit<HTMLTableAttributes, 'width'>, SpacingProps {
 		/** Rows close together, and a rule between the columns: a sheet with many cells, a line for each day for example */
 		dense?: boolean;
 		/** All columns, from the first on. They stay as they are whatever is in them, and a table they make too wide goes into a `Scrollable sideways`. */
@@ -105,6 +105,20 @@
 		text-align: center;
 	}
 
+	/* What a row or a cell is, in colour. `={false}` is as good as nothing. */
+	.table :global(:is(tr, td):where([data-strong]:not([data-strong='false']))) {
+		color: var(--ui-text-strong);
+	}
+
+	/* All of it, also what is `data-strong` in other rows */
+	.table :global(:is(tr, td):where([data-faded]:not([data-faded='false']), [data-faded]:not([data-faded='false']) > *)) {
+		color: var(--ui-text-dimmed);
+	}
+
+	.table :global(tr:where([data-chosen]:not([data-chosen='false']))) {
+		background-color: var(--ui-accent-tint);
+	}
+
 	.table :global(tr[data-opens]) {
 		--ui-table-hover: var(--ui-table-hover-opens);
 		cursor: pointer;
@@ -139,6 +153,10 @@
 
 	.table :global(tr[data-moved='true'] > :first-child) {
 		box-shadow: inset 3px 0 var(--ui-accent-solid), inset 0 -1px var(--ui-table-line);
+	}
+
+	.table :global(tr[data-moved='true']:last-child > :first-child) {
+		box-shadow: inset 3px 0 var(--ui-accent-solid);
 	}
 
 	/*

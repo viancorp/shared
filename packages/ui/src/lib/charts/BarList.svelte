@@ -15,7 +15,7 @@
 		muted?: boolean;
 	}
 
-	export interface BarListProps extends Omit<HTMLTableAttributes, 'onselect'>, SpacingProps {
+	export interface BarListProps extends Omit<HTMLTableAttributes, 'onselect' | 'width'>, SpacingProps {
 		/** What it shows, for screen readers */
 		label: string;
 		items: readonly BarListItem[];
@@ -196,6 +196,7 @@
 	}
 
 	.selectable {
+		-webkit-tap-highlight-color: transparent;
 		cursor: pointer;
 	}
 

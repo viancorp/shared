@@ -27,11 +27,14 @@
 		min-height: 44px;
 		padding: 10px 24px;
 		border: 0;
-		border-radius: 6px;
+		border-radius: var(--ui-radius-sm);
 		cursor: pointer;
-		font-size: .95rem;
+		font-family: var(--ui-font);
+		font-size: var(--ui-font-size-md);
 		font-weight: 600;
 		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 
 	button:focus-visible {

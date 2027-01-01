@@ -6,8 +6,13 @@
 		element?: string;
 		size?: Length;
 		weight?: 'normal' | 'medium' | 'semibold' | 'bold' | number;
-		color?: 'dimmed' | Color;
+		color?: 'dimmed' | 'strong' | Color;
 		align?: 'left' | 'center' | 'right';
+		noWrap?: boolean;
+		/** All digits equally wide: for what is counted, or stands below one another */
+		digits?: boolean;
+		/** Of the size of its letters. 1 if not given */
+		lineHeight?: number;
 	}
 </script>
 
@@ -15,7 +20,7 @@
 	import {length, styles, takeSpacing, tone} from '../style.js';
 
 	let {
-		element = 'div', size = 'md', weight = 'normal', color, align = 'left',
+		element = 'div', size = 'md', weight = 'normal', color, align = 'left', noWrap = false, digits = false, lineHeight,
 		class: className, style, children, ...props
 	}: TextProps = $props();
 
@@ -23,7 +28,7 @@
 
 	const textColor = $derived.by(() => {
 		if (!color || color === 'dark') return 'var(--ui-text)';
-		if (color === 'dimmed') return 'var(--ui-text-dimmed)';
+		if (color === 'dimmed' || color === 'strong') return `var(--ui-text-${color})`;
 		return tone(color, 'solid');
 	});
 
@@ -33,12 +38,13 @@
 <svelte:element
 	this={element}
 	{...box.rest}
-	class={['text', className]}
+	class={['text', {noWrap, digits}, className]}
 	style={styles(
 		`font-size:${length(size, 'font-size')}`,
 		`font-weight:${typeof weight === 'number' ? weight : weights[weight]}`,
 		`color:${textColor}`,
 		`text-align:${align}`,
+		lineHeight !== undefined && `line-height:${lineHeight}`,
 		box.spacing,
 		style,
 	)}
@@ -48,8 +54,17 @@
 
 <style>
 	.text {
+		box-sizing: border-box;
 		margin: 0;
 		font-family: var(--ui-font);
 		line-height: 1;
+	}
+
+	.noWrap {
+		white-space: nowrap;
+	}
+
+	.digits {
+		font-variant-numeric: tabular-nums;
 	}
 </style>

@@ -179,13 +179,14 @@
 </script>
 
 <div {...rest} class={['calendar', className]} style={styles(spacing, style)}>
+	<!-- The arrows are as wide as a day, and so in the middle of the first and the last column. -->
 	<Group noWrap position="apart">
 		<ActionIcon
 			disabled={!hasPrevious}
 			label={arrows[0]}
 			onclick={() => turnPage(-1)}
 			size="xl"
-			style={hasPrevious ? '' : 'visibility: hidden'}
+			style={styles('width:calc(100% / 7)', !hasPrevious && 'visibility:hidden')}
 			variant="subtle"
 		>
 			<Icon name="chevronLeft"/>
@@ -213,7 +214,7 @@
 			label={arrows[1]}
 			onclick={() => turnPage(1)}
 			size="xl"
-			style={hasNext ? '' : 'visibility: hidden'}
+			style={styles('width:calc(100% / 7)', !hasNext && 'visibility:hidden')}
 			variant="subtle"
 		>
 			<Icon name="chevronRight"/>

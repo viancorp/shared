@@ -19,15 +19,13 @@ jobs:
   publish_ui:
     needs: test
     runs-on: ubuntu-latest
-    # contents: the tag of each version. packages: GitHub Packages.
+    # contents: the tag of each version. id-token: npmjs.com knows this workflow as the package's publisher, by its repository and file name. There is no token.
     permissions:
       contents: write
-      packages: write
+      id-token: write
     defaults:
       run:
         working-directory: packages/ui
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Fetch code
         uses: actions/checkout@v4
@@ -37,17 +35,15 @@ jobs:
         with:
           version: 10.33.0
 
-      # With registry-url it writes an .npmrc that takes the token from NODE_AUTH_TOKEN.
+      # npm signs in as the publisher since 11.5, which comes with Node 24.
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: 'pnpm'
           cache-dependency-path: pnpm-lock.yaml
-          registry-url: https://npm.pkg.github.com
-          scope: '@viancorp'
 
-      - name: Look for this version on GitHub Packages
+      - name: Look for this version on npmjs.com
         id: version
         run: |
           version=$(node -p "require('./package.json').version")

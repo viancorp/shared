@@ -58,6 +58,7 @@
 
 <style>
 	.stack {
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		gap: var(--ui-column-gap);
@@ -67,7 +68,6 @@
 	.fits {
 		--fill: auto;
 		--fill-least: 0px;
-		box-sizing: border-box;
 		height: var(--room-height);
 		max-height: var(--room);
 	}

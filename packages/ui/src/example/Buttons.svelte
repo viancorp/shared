@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {ActionIcon, Button, Checkbox, Divider, Dropdown, Group, Menu, RadioGroup, Stack, Text} from '../lib/index.js';
 	import Example from './Example.svelte';
+	import OwnIcon from './OwnIcon.svelte';
 	import PlusIcon from './PlusIcon.svelte';
 	import Section from './Section.svelte';
 
@@ -83,7 +84,25 @@
 				<ActionIcon label={size} {size} variant="filled">{size}</ActionIcon>
 			{/each}
 
-			<ActionIcon disabled label="disabled"><PlusIcon/></ActionIcon>
+		</Group>
+	</Example>
+
+	<Example name="Disabled: a ground only where there is one otherwise">
+		<Group spacing="xs">
+			{#each ['filled', 'light', 'subtle', 'outline', 'text'] as const as variant (variant)}<Button disabled {variant}>{variant}</Button>{/each}
+			{#each ['hover', 'filled', 'light', 'subtle'] as const as variant (variant)}<ActionIcon disabled label={variant} {variant}><PlusIcon/></ActionIcon>{/each}
+		</Group>
+	</Example>
+
+	<Example name="Button text: like the text it stands in">
+		<Text>Off from <Button onclick={() => chosen = 'the day'} variant="text">17 to 24 December</Button>, asked by <Button color="red" onclick={() => chosen = 'the name'} variant="text">Ada</Button></Text>
+		<Text color="strong" size={22} weight="bold"><Button onclick={() => chosen = 'the title'} variant="text">{#snippet leftIcon()}<OwnIcon/>{/snippet}Add songs</Button></Text>
+	</Example>
+
+	<Example name="Icons of 1em take their size from what they stand in">
+		<Group spacing="xs">
+			{#each sizes as size (size)}<Button {size}>{#snippet leftIcon()}<OwnIcon/>{/snippet}{size}</Button>{/each}
+			{#each sizes as size (size)}<ActionIcon label={size} {size} variant="filled"><OwnIcon/></ActionIcon>{/each}
 		</Group>
 	</Example>
 

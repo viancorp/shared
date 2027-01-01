@@ -1,8 +1,8 @@
 import type {Snippet} from 'svelte';
 import type {ClassValue} from 'svelte/elements';
-import {type Length, length, type Size, type SpacingProps, styles, takeSpacing} from '../style.js';
+import {type Length, type Size, type SpacingProps, styles, takeSpacing} from '../style.js';
 
-/** What all fields with a frame have in common. `class` and `style` go to the frame, margins to the whole, everything else to the real element. */
+/** What all fields with a frame have in common. `class`, `style` and the widths go to the frame, margins to the whole, everything else to the real element. */
 export interface FieldProps extends SpacingProps {
 	label?: string;
 	/** `true` only colours the field */
@@ -23,7 +23,7 @@ interface ControlProps {
 }
 
 /** What Field.svelte needs of them. */
-export interface FrameProps extends Omit<FieldProps, keyof SpacingProps | 'width'>, ControlProps {
+export interface FrameProps extends Omit<FieldProps, keyof SpacingProps>, ControlProps {
 	/** Margins, as CSS */
 	spacing: string;
 }
@@ -43,12 +43,13 @@ export function endEntry(event: KeyboardEvent & {currentTarget: HTMLElement}, is
 
 /** Splits a component's props into those of its frame and those of the real element. */
 export function splitField<T extends FieldProps & ControlProps>(props: T): {field: FrameProps, rest: Omit<T, keyof FieldProps>} {
-	const {spacing, rest: all} = takeSpacing(props);
-	const {label, error, size, width, rightSection, class: className, style, ...rest} = all as Omit<T, keyof SpacingProps> & FieldProps;
+	const {width, minWidth, maxWidth, ...others} = props;
+	const {spacing, rest: all} = takeSpacing(others);
+	const {label, error, size, rightSection, class: className, style, ...rest} = all as Omit<T, keyof SpacingProps> & Omit<FieldProps, keyof SpacingProps>;
 	const {id, required, disabled} = props;
 
 	return {
-		field: {label, error, size, rightSection, class: className, style: styles(style, width !== undefined && `width:${length(width)}`), spacing, id, required, disabled},
-		rest: rest as Omit<T, keyof FieldProps>,
+		field: {label, error, size, rightSection, class: className, style: styles(style, takeSpacing({width, minWidth, maxWidth}).spacing), spacing, id, required, disabled},
+		rest: rest as unknown as Omit<T, keyof FieldProps>,
 	};
 }

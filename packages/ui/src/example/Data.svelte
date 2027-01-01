@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
-		Accordion, ActionIcon, Badge, Checkbox, Code, DatePicker, EditableText, Group, Image, List, NativeSelect, NumberInput, OrderedList, PageSelector, RowOrder, RowPlace,
-		RowText, Scrollable, SkeletonRows, Switch, Table, Text, Timeline, Title,
+		Accordion, ActionIcon, Badge, Button, Card, Checkbox, Code, DatePicker, EditableText, Facts, Figure, Group, Image, List, NativeSelect, NumberInput, OrderedList, PageSelector, RowOrder, RowPlace,
+		RowText, Scrollable, SkeletonRows, Stack, Switch, Table, Text, TextInput, Timeline, Title,
 	} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import PlusIcon from './PlusIcon.svelte';
@@ -15,6 +15,8 @@
 	let order = $state(3);
 	let isLoading = $state(true);
 	let size = $state('M');
+	let chosen = $state('Grace');
+	let isLarge = $state(false);
 	let songs = $state(['Blue Train', 'Naima', 'So What', 'Take Five']);
 
 	function moveSong(from: number, to: number) {
@@ -87,6 +89,20 @@
 		</Table>
 	</Example>
 
+	<Example name="Table: strong, faded and chosen rows">
+		<Table columns={['auto', 120, 120]}>
+			<thead><tr><th>Who</th><th>Role</th><th data-number>Hours</th></tr></thead>
+			<tbody>
+				{#each [['Ada', 'Admin', '12'], ['Grace', 'Shop', '8,5'], ['Edith', 'Shop', '4'], ['Joan', 'Hidden', '0']] as [name, role, hours] (name)}
+					<tr data-chosen={name === chosen} data-faded={name === 'Joan'} data-opens onclick={() => chosen = name}>
+						<td data-strong><Button variant="text">{name}</Button></td><td>{role}</td><td data-number>{hours}</td>
+					</tr>
+				{/each}
+				<tr data-strong><td>Together</td><td></td><td data-number>24,5</td></tr>
+			</tbody>
+		</Table>
+	</Example>
+
 	<Example name="Table: fields in its rows">
 		<div style="overflow-x: auto">
 			<Table columns={[70, 'auto', 80, 110, 160, 44]} style="width: 700px">
@@ -133,7 +149,7 @@
 
 	<Example name="Table: wider than its place">
 		<Scrollable height={170} sideways style="max-width: 420px">
-			<Table style="min-width: 760px">
+			<Table minWidth={760}>
 				<thead>
 					<tr><th data-stays="tick"><Checkbox aria-label="All"/></th><th data-stays>Code</th>{#each ['Brand', 'Model', 'Size', 'Season', 'Color', 'Count'] as title (title)}<th>{title}</th>{/each}</tr>
 				</thead>
@@ -254,6 +270,36 @@
 		</Table>
 	</Example>
 
+	<Example name="Figure: beside a field, on one line, in a card">
+		<Group align="flex-end">
+			<Figure label="From" size="lg" value="17/12"/>
+			<Figure label="To" size="lg"/>
+			<TextInput label="Why" width={160}/>
+			<Figure align="right" label="Estimate" ml="auto" value="1.210,50 €"/>
+		</Group>
+
+		<Card>
+			<Stack spacing="xs">
+				<Figure label="Paid" oneLine value="91,11 €"/>
+				<Figure label="To pay" oneLine size={26} value="1.210,50 €"/>
+			</Stack>
+		</Card>
+
+		<Group><Figure label="Songs" note="1.100" size={30} value="1.284"/><Figure color="red" label="Returned" note="12" size={30} value={0}/><Figure label="To pay" oneLine value="78 €"/></Group>
+	</Example>
+
+	<Example name="Facts">
+		<Card>
+			<Facts>
+				<Facts.Item label="Customer">Ada Lovelace</Facts.Item>
+				<Facts.Item label="Email">ada.lovelace.of.the.analytical.engine@example.com</Facts.Item>
+				<Facts.Item label="State"><Badge color="green">Signed</Badge></Facts.Item>
+				<Facts.Item label="Telephone"></Facts.Item>
+				<Facts.Item label="What the warehouse is worth at the end of the season">1.210,50 €</Facts.Item>
+			</Facts>
+		</Card>
+	</Example>
+
 	<Example name="Timeline">
 		<Timeline>
 			{#each ['Brakes', 'Chain'] as title (title)}
@@ -272,6 +318,7 @@
 	</Example>
 
 	<Example name="Image">
-		<Group><Image src={picture} width={80}/><Image src={picture} style="border-radius: 3px" width="30vw"/></Group>
+		<Group><Image src={picture} width={80}/><Image src={picture} radius="md" width="30vw"/></Group>
+		<Image alt="Larger" onclick={() => isLarge = !isLarge} radius="md" ratio="3 / 2" src={picture} width={isLarge ? 240 : 120}/>
 	</Example>
 </Section>

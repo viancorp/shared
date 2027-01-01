@@ -7,6 +7,10 @@ export {default as ColumnChart, type ColumnChartPoint, type ColumnChartProps, ty
 
 export {default as Accordion, type AccordionProps} from './data/Accordion.svelte';
 export {default as EditableText, type EditableTextProps} from './data/EditableText.svelte';
+export {Facts} from './data/facts.js';
+export type {FactsItemProps} from './data/FactsItem.svelte';
+export type {FactsProps} from './data/FactsRoot.svelte';
+export {default as Figure, type FigureProps} from './data/Figure.svelte';
 export {default as Image, type ImageProps} from './data/Image.svelte';
 export {List} from './data/list.js';
 export type {ListItemProps} from './data/ListItem.svelte';
@@ -75,6 +79,7 @@ export {default as BottomMenu, type BottomMenuItem, type BottomMenuProps} from '
 export {default as Box} from './layout/Box.svelte';
 export {Card} from './layout/card.js';
 export type {CardProps} from './layout/CardRoot.svelte';
+export type {CardTitleProps} from './layout/CardTitle.svelte';
 export {default as Center} from './layout/Center.svelte';
 export {default as Container, type ContainerProps} from './layout/Container.svelte';
 export {default as Divider, type DividerProps} from './layout/Divider.svelte';
@@ -82,12 +87,16 @@ export {Grid} from './layout/grid.js';
 export type {GridColProps} from './layout/GridCol.svelte';
 export type {GridProps} from './layout/GridRoot.svelte';
 export {default as Group, type GroupProps} from './layout/Group.svelte';
+export {Legend} from './layout/legend.js';
+export type {LegendItemProps} from './layout/LegendItem.svelte';
+export type {LegendProps} from './layout/LegendRoot.svelte';
 export {default as ListCard, type ListCardProps} from './layout/ListCard.svelte';
 export {default as Paper, type PaperProps} from './layout/Paper.svelte';
 export {default as SideMenu, type SideMenuProps} from './layout/SideMenu.svelte';
 export {default as SimpleGrid, type SimpleGridProps} from './layout/SimpleGrid.svelte';
 export {default as Space, type SpaceProps} from './layout/Space.svelte';
 export {default as Stack, type StackProps} from './layout/Stack.svelte';
+export {default as Swatch, type SwatchProps} from './layout/Swatch.svelte';
 export {default as TopBar, type TopBarProps} from './layout/TopBar.svelte';
 
 export {

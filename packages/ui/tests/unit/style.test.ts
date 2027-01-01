@@ -30,6 +30,10 @@ describe('takeSpacing', () => {
 		});
 	});
 
+	it('takes the widths too', () => {
+		expect(takeSpacing({width: 200, maxWidth: '50%', id: 'a'})).toEqual({spacing: 'width:200px;max-width:50%', rest: {id: 'a'}});
+	});
+
 	it('puts the narrower one last, whatever the order', () => {
 		expect(takeSpacing({mt: 1, m: 0}).spacing).toBe('margin:0px;margin-top:1px');
 	});

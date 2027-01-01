@@ -30,6 +30,12 @@
 		transition: scale 140ms cubic-bezier(.2, 0, 0, 1);
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		:global([data-pressed='in'][data-pressed='in']) {
+			scale: none;
+		}
+	}
+
 	/* A finger that rests on a control selects no text. */
 	@media (pointer: coarse) and (max-width: 600px) {
 		:global(:is(button, summary, label)) {

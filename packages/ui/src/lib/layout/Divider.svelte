@@ -19,7 +19,7 @@
 
 <style>
 	.divider {
-		margin: 12px 0;
+		margin: var(--ui-space-sm) 0;
 		border: 0;
 		border-top: 1px solid;
 	}

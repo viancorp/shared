@@ -4,7 +4,7 @@
 	let {rows, minWidth}: {rows: number, minWidth?: number} = $props();
 </script>
 
-<Table style={minWidth ? `min-width: ${minWidth}px` : undefined}>
+<Table {minWidth}>
 	<thead><tr><th data-stays>Song</th><th>Note</th></tr></thead>
 	<tbody>
 		{#each {length: rows}, row (row)}

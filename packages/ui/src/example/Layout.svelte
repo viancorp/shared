@@ -1,7 +1,11 @@
 <script lang="ts">
-	import {Box, Button, Card, Center, CenterTitle, Container, Divider, Grid, Group, Paper, SimpleGrid, Space, Stack, Text} from '../lib/index.js';
+	import {
+		Badge, Box, Button, Card, Center, CenterTitle, Container, Divider, Grid, Group, Legend, MonthGrid, Paper, SimpleGrid, Space, Stack, Swatch, Switch, Text, TextInput,
+	} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import Section from './Section.svelte';
+
+	let isOff = $state(true);
 </script>
 
 {#snippet cell(text: string)}
@@ -36,8 +40,19 @@
 		</Grid>
 	</Example>
 
+	<Example name="Grid align: a button level with a field, in a column as wide as it is">
+		<Grid align="flex-end">
+			<Grid.Col span="auto"><TextInput label="Album"/></Grid.Col>
+			<Grid.Col width="max-content"><Button>Save</Button></Grid.Col>
+		</Grid>
+	</Example>
+
 	<Example name="SimpleGrid">
 		<SimpleGrid cols={3} spacing="xs">{#each ['1', '2', '3', '4'] as text (text)}{@render cell(text)}{/each}</SimpleGrid>
+	</Example>
+
+	<Example name="SimpleGrid atLeast: as many columns as fit">
+		<SimpleGrid atLeast={200} spacing="xs">{#each ['1', '2', '3', '4', '5', '6'] as text (text)}{@render cell(text)}{/each}</SimpleGrid>
 	</Example>
 
 	<Example name="Card, with border, with a section to the edges, Paper">
@@ -45,6 +60,31 @@
 		<Card p="xs" withBorder>Card withBorder</Card>
 		<Card><Card.Section><div style="height: 40px; background-color: var(--ui-accent-fill)"></div></Card.Section><Text mt="md">Card.Section above</Text></Card>
 		<Paper withBorder>Paper</Paper>
+	</Example>
+
+	<Example name="Card.Title: as high with a Badge and without">
+		<Switch bind:checked={isOff} label="Day off"/>
+
+		<Card>
+			<Card.Title>Overtime {#snippet end()}{#if isOff}<Badge>Day off</Badge>{/if}{/snippet}</Card.Title>
+			<Text mt="sm">What comes below it stays where it is</Text>
+		</Card>
+	</Example>
+
+	<Example name="Legend, Swatch">
+		<Legend>
+			<Legend.Item label="Approved"><MonthGrid.Item label="Ada"/></Legend.Item>
+			<Legend.Item label="Paid"><Swatch color="green"/></Legend.Item>
+			<Legend.Item label="Asked"><Swatch color="var(--ui-yellow-tint)"/></Legend.Item>
+			<Legend.Item label="Nobody yet"><Swatch color="blue" outline/></Legend.Item>
+			<Legend.Item label="Closed"><Swatch hatched/></Legend.Item>
+			<Legend.Item label="Closed, paid"><Swatch color="green" hatched/></Legend.Item>
+		</Legend>
+	</Example>
+
+	<Example name="width, minWidth, maxWidth: of any box">
+		<Group spacing="xs"><Button color="gray" minWidth={120}>OK</Button><Button color="gray" minWidth={120}>Cancel</Button><Box p="xs" style="border: 1px dashed gray" width={150}>Box of 150</Box></Group>
+		<Text maxWidth={200}>A text that is no wider than 200 pixels</Text>
 	</Example>
 
 	<Example name="Center, Container, Box, Divider, Space, CenterTitle">

@@ -36,6 +36,7 @@
 		font-family: var(--ui-font);
 		font-size: var(--ui-font-size-sm);
 		line-height: 1.3;
+		overflow-wrap: anywhere;
 		text-align: left;
 	}
 </style>

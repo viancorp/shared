@@ -148,8 +148,8 @@
 		color: inherit;
 		font-family: inherit;
 		font-size: inherit;
-		/* What the font asks for: with less, Segoe UI on Windows loses the lower part of g and p. */
-		line-height: normal;
+		/* The same one for all, or their texts are not in line: `normal` is another height in each of them. With less, Segoe UI on Windows loses the lower part of g and p. */
+		line-height: 1.5;
 		text-align: inherit;
 	}
 
@@ -159,9 +159,9 @@
 	}
 
 	.frame > :global(textarea) {
-		padding-top: 2px;
-		padding-bottom: 2px;
-		line-height: 1.5;
+		/* Its first line, 24px, is where the text of a field beside it is. 2px are the frame's border. */
+		padding-top: calc((var(--height) - 26px) / 2);
+		padding-bottom: calc((var(--height) - 26px) / 2);
 	}
 
 	.disabled > :global(input),
@@ -187,6 +187,7 @@
 		align-items: center;
 		justify-content: center;
 		min-width: 36px;
+		border-radius: inherit;
 	}
 
 	.error {

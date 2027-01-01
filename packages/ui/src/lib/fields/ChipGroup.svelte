@@ -43,7 +43,7 @@
 
 <Choices role="group" {...rest} {size}>
 	{#each choices as item, index (index)}
-		<label class={['chip', size, {isChosen: chosen.includes(item.value)}]} style:--line={tone(color, 'solid')}>
+		<label class={['chip', size, {isChosen: chosen.includes(item.value), disabled: disabled || item.disabled}]} style:--line={tone(color, 'solid')}>
 			<input
 				type="checkbox"
 				checked={chosen.includes(item.value)}
@@ -154,12 +154,14 @@
 		color: var(--line);
 	}
 
-	input:disabled {
+	/* Like a field */
+	.disabled {
 		cursor: not-allowed;
+		opacity: .6;
 	}
 
 	@media (hover: hover) {
-		.chip:hover {
+		.chip:not(.disabled):hover {
 			background-color: var(--ui-hover);
 		}
 	}

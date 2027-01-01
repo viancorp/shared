@@ -1,6 +1,6 @@
 # Legend
 
-Says what the colours and signs of a page mean.
+Legend for colours and symbols.
 
 ## Example
 
@@ -15,33 +15,33 @@ Says what the colours and signs of a page mean.
 </Legend>
 ```
 
-## Parameters
+## Props
 
 <!-- props: LegendProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<ul>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<ul>`.
 
 <!-- end -->
 
 ## Legend.Item
 
-One of them. Its sample is what is in it: a [Swatch](Swatch.md), an icon, a `MonthGrid.Item`.
+Sample and label.
 
 <!-- props: LegendItemProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | What its sample means. The sample is what is in it: a `Swatch`, an icon, a `MonthGrid.Item`. |
+| `label` | `string` | **required** | Label. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-Everything else goes to its `<li>`.
+Also: attributes of `<li>`.
 
 <!-- end -->
 

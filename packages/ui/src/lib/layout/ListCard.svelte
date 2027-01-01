@@ -8,15 +8,15 @@
 	import type {Length, SpacingProps} from '../style.js';
 
 	export interface ListCardProps extends HTMLButtonAttributes, Omit<SpacingProps, 'p'> {
-		/** The room around its text */
+		/** Padding. */
 		p?: Length;
-		/** At the left end, as high as the card: a code, for example. A button in it fills it. The card is a low row then. */
+		/** Content at the left end. Renders a low card. */
 		start?: Snippet;
-		/** The `start` is a part of the button: only a text, no button of its own. */
+		/** Makes `start` part of the button. */
 		startOpens?: boolean;
-		/** `ActionIcon`s, below one another, or side by side in a low row. A tap beside them does nothing. */
+		/** `ActionIcon` elements at the right end. */
 		actions?: Snippet;
-		/** A finger that stays on it for half a second, anywhere but on the `actions`. Letting go does nothing more. */
+		/** Called on long press, after 0.5 s. */
 		onhold?: () => void;
 	}
 </script>

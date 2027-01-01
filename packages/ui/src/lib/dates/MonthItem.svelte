@@ -7,21 +7,21 @@
 	import type {Color, SpacingProps} from '../style.js';
 
 	export interface MonthItemProps extends Omit<HTMLAttributes<HTMLElement>, 'onclick' | 'children' | 'color' | 'title'>, SpacingProps {
-		/** Its name */
+		/** Name. */
 		label: string;
-		/** In place of it where that does not fit, and always on a phone */
+		/** Short name for narrow days and phones. */
 		short?: string;
-		/** More about it, for a mouse that rests on it and for screen readers: "approved" */
+		/** Tooltip and accessible description. */
 		note?: string;
-		/** Its own among the items of a day. `MonthGrid` can move those that have one, if it has an `onmove`. */
+		/** Unique key within the day. Required for moving. */
 		key?: string;
-		/** Gray if not given */
+		/** Colour. Default: gray. */
 		color?: Color;
-		/** How strong its colour is. `outline` is for what is not certain yet. */
+		/** Style. */
 		variant?: 'filled' | 'light' | 'outline' | 'subtle';
-		/** A click on it. The day does not hear of it. */
+		/** Called on click. */
 		onclick?: (event: MouseEvent & {currentTarget: HTMLButtonElement}) => void;
-		/** Shows a cross under the mouse. The Delete key does the same. A finger needs another way: `onclick` with a `Menu`, for example. */
+		/** Called on removal. Shows a remove button on hover. */
 		onremove?: () => void;
 	}
 </script>

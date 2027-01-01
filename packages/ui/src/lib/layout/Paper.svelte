@@ -2,9 +2,9 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface PaperProps extends BoxProps {
-		/** The room around what is in it */
+		/** Padding. */
 		p?: Length;
-		/** A line around it */
+		/** Border. */
 		withBorder?: boolean;
 	}
 </script>

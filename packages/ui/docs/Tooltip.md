@@ -1,6 +1,6 @@
 # Tooltip
 
-A few words beside something, under the mouse or with the focus.
+Tooltip on hover and focus.
 
 ## Example
 
@@ -14,33 +14,31 @@ A few words beside something, under the mouse or with the focus.
 </Tooltip>
 ```
 
-## Parameters
+## Props
 
 <!-- props: TooltipProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` \| `number` \| [`Snippet`](https://svelte.dev/docs/svelte/snippet) | **required** | A text, or a snippet to draw more. |
-| `position` | `'top'` \| `'right'` \| `'bottom'` \| `'left'` | `'top'` | The side it stands at. Where it has no room it takes the other one. |
-| `open` | `boolean` | | Opened and closed by the app, not by the mouse. |
-| `disabled` | `boolean` | `false` | Shows nothing. |
-| `gutter` | `number` | `5` | Pixels between the two. |
-| `color` | [`Color`](shared.md#colours) | | Of its ground. |
-| `allowPointerEvents` | `boolean` | `false` | Lets it be clicked, if there is something to click. |
+| `label` | `string` \| `number` \| [`Snippet`](https://svelte.dev/docs/svelte/snippet) | **required** | Content. |
+| `position` | `'top'` \| `'right'` \| `'bottom'` \| `'left'` | `'top'` | Preferred side. |
+| `open` | `boolean` | | Controls visibility. Default: on hover and focus. |
+| `disabled` | `boolean` | `false` | Disables the tooltip. |
+| `gutter` | `number` | `5` | Distance in pixels. |
+| `color` | [`Color`](shared.md#color) | | Background colour. |
+| `allowPointerEvents` | `boolean` | `false` | Makes the tooltip clickable. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Notes
 
-- It is for what is good to know, not for what is needed: fingers don't hover.
-- A `label` that is a snippet can hold more than a text.
-- A list or window that scrolls does not cut it off.
+- Not available on touch screens.
 
 ---
 

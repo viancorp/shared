@@ -3,16 +3,13 @@
 	import type {HTMLTextareaAttributes} from 'svelte/elements';
 
 	export interface RowTextProps extends Pick<HTMLTextareaAttributes, 'aria-label' | 'disabled' | 'placeholder' | 'title'> {
-		/** The text */
+		/** Text. */
 		value: string;
-		/**
-		 * The new text without spaces around it, once, when the user has finished. It stays until the promise ends. Then `value` is shown again:
-		 * a text that was refused is gone.
-		 */
+		/** Called with the new text on Enter or blur. */
 		onchange: (value: string) => void | Promise<void>;
-		/** On one line. What has no room is cut off, and its tooltip says it. */
+		/** Single line, truncated. */
 		oneLine?: boolean;
-		/** Asks for a code: a scanner may type it, and the next one takes its place. See `onScan`. */
+		/** Accepts barcode scanner input. See `onScan`. */
 		isCode?: boolean;
 	}
 </script>

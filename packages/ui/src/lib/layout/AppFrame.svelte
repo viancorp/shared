@@ -8,15 +8,15 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface AppFrameProps extends HTMLAttributes<HTMLElement>, SpacingProps {
-		/** At the left, `--ui-side-bar` wide */
+		/** Menu at the left. */
 		side?: Snippet;
-		/** At the top, `--ui-top-bar` high */
+		/** Menu at the top. */
 		header?: Snippet;
-		/** At the bottom, `--ui-bottom-bar` high: a `BottomMenu` */
+		/** Menu at the bottom. */
 		footer?: Snippet;
-		/** At the top edge over everything, windows too, for as long as there is something in it: a new version of the app, for example */
+		/** Content above everything, including windows. */
 		banner?: Snippet;
-		/** The page */
+		/** Page. */
 		children: Snippet;
 	}
 </script>

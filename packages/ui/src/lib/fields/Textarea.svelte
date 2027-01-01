@@ -3,11 +3,11 @@
 	import type {FieldProps} from './field.js';
 
 	export interface TextareaProps extends Omit<HTMLTextareaAttributes, 'value' | 'onchange' | keyof FieldProps>, FieldProps {
-		/** The text */
+		/** Text. */
 		value?: string | null;
-		/** The new text, once, when the cursor leaves the field. For every letter there is `oninput`. */
+		/** Called with the new text on blur. */
 		onchange?: (value: string) => void;
-		/** Lets the user drag it larger */
+		/** Directions the user can resize it in. */
 		resize?: 'none' | 'vertical' | 'both';
 	}
 </script>

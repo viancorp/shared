@@ -7,13 +7,13 @@
 	import type {BoxProps} from '../style.js';
 
 	export interface TopBarProps extends BoxProps {
-		/** At the right end */
+		/** Content at the right end. */
 		end?: Snippet;
-		/** In the middle of the screen, whatever the cross takes */
+		/** Centres the content. */
 		centered?: boolean;
-		/** What is in it, a field to search for example, is as wide as `end` leaves room. All of it stays on one line. */
+		/** Content takes the remaining width. */
 		fills?: boolean;
-		/** On a phone `end` is a line of its own below the rest, and buttons and fields share the width. For buttons that say what they do */
+		/** `end` on its own line on phones. */
 		stacks?: boolean;
 	}
 </script>

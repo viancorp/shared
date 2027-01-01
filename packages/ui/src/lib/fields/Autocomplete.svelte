@@ -6,13 +6,13 @@
 	import type {TextInputProps} from './TextInput.svelte';
 
 	export interface AutocompleteProps extends Omit<TextInputProps, 'onchange' | 'onselect' | 'rightSection' | 'type'> {
-		/** The text, with every letter */
+		/** Input text. */
 		value?: string | null;
-		/** All there is to suggest. The field finds what fits the text. They may come, or change, while someone types. */
+		/** Suggestions, filtered by the input. */
 		items: readonly string[];
-		/** Enter takes the first suggestion, without the arrow down. The suggestions keep the order of `items`: whoever types learns which one is first. */
+		/** Enter selects the first suggestion. */
 		takesFirst?: boolean;
-		/** Only when one of `items` was chosen, not with every text. The event tells a click from Enter. */
+		/** Called when a suggestion is selected. */
 		onselect?: (value: string, event: MouseEvent | KeyboardEvent) => void;
 	}
 </script>

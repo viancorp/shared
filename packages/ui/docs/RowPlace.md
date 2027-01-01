@@ -1,6 +1,6 @@
 # RowPlace
 
-The place of a table row, as a number that can be changed and two arrows.
+Position of a table row, with buttons to move it.
 
 ## Example
 
@@ -31,39 +31,37 @@ The place of a table row, as a number that can be changed and two arrows.
 </Table>
 ```
 
-## Parameters
+## Props
 
 <!-- props: RowPlaceProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `order` | [`RowOrder`](#roworder) | **required** | The same one for all rows. |
-| `key` | `string` \| `number` | **required** | Of this row, as in the `getKeys` of `order`. |
-| `label` | `string` | **required** | What the row is about, for screen readers. |
-| `low` | `boolean` | `false` | The arrows beside each other, for the low rows of a table. |
+| `order` | [`RowOrder`](#roworder) | **required** | Shared by all rows of the table. |
+| `key` | `string` \| `number` | **required** | Key of the row, as in `getKeys`. |
+| `label` | `string` | **required** | Accessible name of the row. |
+| `low` | `boolean` | `false` | Arrows side by side. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
-### RowOrder
+## RowOrder
 
-What the rows of one table have in common. The component with the table creates it while it starts: `new RowOrder(options)`.
+Shared state of all rows. Create it during component initialisation: `new RowOrder(options)`.
+
+`order.isMoved(key)`: whether the row was moved last. Highlight it with `data-moved` on the `<tr>`.
+
+### RowOrderOptions
 
 <!-- type: RowOrderOptions -->
 
-| Name | Type | Default | What it does |
+| Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `getKeys` | `() => (string \| number)[]` | **required** | Of all rows as they are shown. |
-| `onmove` | `(from: number, to: number) => void` | **required** | From one index to another. The rows move when what `getKeys` reads does. |
+| `getKeys` | `() => (string \| number)[]` | **required** | Keys of all rows, in order. |
+| `onmove` | `(from: number, to: number) => void` | **required** | Called with the old and the new index. Has to update the rows. |
 
 <!-- end -->
-
-`order.isMoved(key)` says whether a row was the last one moved. `data-moved` on its `<tr>` shows it.
-
-## Notes
-
-- A list without columns has all of this in an [OrderedList](OrderedList.md).
 
 ---
 

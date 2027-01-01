@@ -1,6 +1,6 @@
 # Button
 
-A button with a text, and icons beside it.
+Button with optional icons.
 
 ## Example
 
@@ -22,36 +22,34 @@ A button with a text, and icons beside it.
 <Button size={50}>A height in pixels</Button>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ButtonProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'filled'` \| `'light'` \| `'subtle'` \| `'outline'` \| `'text'` | `'filled'` | `text` looks like the text it stands in, and has no `size`. |
-| `color` | [`Color`](shared.md#colours) | | `accent` if not given. A `text` has the colour of its place then. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) \| `number` | `'sm'` | A size, or the height in pixels. |
-| `radius` | [`Length`](shared.md#sizes-and-lengths) | `'sm'` | Of its corners. |
-| `compact` | `boolean` | `false` | Lower, and with less room at its sides. |
-| `uppercase` | `boolean` | `false` | In capitals. |
-| `fullSize` | `boolean` | `false` | As wide as its place. |
-| `loading` | `boolean` | `false` | A ring in place of its text: it stays as large as it is. It can't be pressed then, and does not send a form. |
+| `variant` | `'filled'` \| `'light'` \| `'subtle'` \| `'outline'` \| `'text'` | `'filled'` | Style. `text` looks like plain text and ignores `size`. |
+| `color` | [`Color`](shared.md#color) | | Colour. Default: `accent`, inherited with `variant="text"`. |
+| `size` | [`Size`](shared.md#size-and-length) \| `number` | `'sm'` | Size, or height in pixels. |
+| `radius` | [`Length`](shared.md#size-and-length) | `'sm'` | Corner radius. |
+| `compact` | `boolean` | `false` | Smaller height and padding. |
+| `uppercase` | `boolean` | `false` | Uppercase text. |
+| `fullSize` | `boolean` | `false` | Full width. |
+| `loading` | `boolean` | `false` | Shows a spinner and disables the button. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `leftIcon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Before the text. |
-| `rightIcon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | After the text. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `leftIcon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Icon before the text. |
+| `rightIcon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Icon after the text. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<button>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<button>`.
 
 <!-- end -->
 
 ## Notes
 
-- It is a `type="button"`. One that sends a form says `type="submit"`.
-- An icon of `1em`, as those of Iconify, gets its size from the button: 18 pixels in the usual ones. A `width` and `height` of its own stay.
-- `variant="text"` is for a name in a line that opens something.
+- Default `type`: `button`. Set `type="submit"` to submit a form.
 
 ---
 

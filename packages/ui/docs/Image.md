@@ -1,6 +1,6 @@
 # Image
 
-A picture that keeps its room while it loads.
+Image with fixed aspect ratio.
 
 ## Example
 
@@ -12,31 +12,26 @@ A picture that keeps its room while it loads.
 <Image alt="Cover of Blue Train" radius="sm" ratio="1 / 1" src="/covers/blue-train.webp" width={120}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ImageProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | `string` | | Its address. |
-| `alt` | `string` | `''` | What is to be seen on it. Empty for one that says nothing. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | `'100%'` | A size, pixels, or any CSS length. |
-| `height` | [`Length`](shared.md#sizes-and-lengths) | `'auto'` | The same. |
-| `ratio` | `number` \| `string` | | Its width to its height, `3 / 2`: it is as high before it is there, and cut to that. |
-| `radius` | [`Length`](shared.md#sizes-and-lengths) | `0` | Of its corners. |
+| `src` | `string` | | Image URL. |
+| `alt` | `string` | `''` | Alternative text. |
+| `width` | [`Length`](shared.md#size-and-length) | `'100%'` | Width. |
+| `height` | [`Length`](shared.md#size-and-length) | `'auto'` | Height. |
+| `ratio` | `number` \| `string` | | Aspect ratio, e.g. `3 / 2`. Crops the image. |
+| `radius` | [`Length`](shared.md#size-and-length) | `0` | Corner radius. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onclick` | `(event: MouseEvent) => void` | Opens something: then it is a button, and its `alt` says what it does. |
+| `onclick` | `(event: MouseEvent) => void` | Called on click. Renders the image as a button. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<img>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<img>`.
 
 <!-- end -->
-
-## Notes
-
-- With an `onclick` it is a button, for the keyboard too. Its `alt` then says what it does.
-- A picture with another shape than its `ratio` is cut.
 
 ---
 

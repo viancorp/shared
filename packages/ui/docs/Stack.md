@@ -1,6 +1,6 @@
 # Stack
 
-Things below one another.
+Vertical layout.
 
 ## Example
 
@@ -15,30 +15,28 @@ Things below one another.
 </Stack>
 ```
 
-## Parameters
+## Props
 
 <!-- props: StackProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `spacing` | [`Length`](shared.md#sizes-and-lengths) | `'md'` | Between what is in it. With `fits` it is the one of a page, where nobody says it. |
-| `align` | `string` | `'stretch'` | How they stand from left to right, as `align-items`: `center`, for example. |
-| `justify` | `string` | `'center'`, `'flex-start'` with `fits` | Where they stand when there is more height than they need, as `justify-content`. |
-| `fits` | `boolean` | `false` | As high as there is room on the page or in the window of the whole screen, in a smaller window at most that. A `Scrollable fills` in it takes what the rest leaves. It has everything that is in its place in it, but for a `TopBar` above it. A window at the bottom of a phone is as high as what is in it, and scrolls as a whole. |
+| `spacing` | [`Length`](shared.md#size-and-length) | `'md'` | Gap. |
+| `align` | `string` | `'stretch'` | Horizontal alignment, as `align-items`. |
+| `justify` | `string` | `'center'` | Vertical alignment, as `justify-content`. |
+| `fits` | `boolean` | `false` | Takes the height of the page or window. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Notes
 
-- With `fits` it has everything that is on the page or in the window, without the [TopBar](TopBar.md) before it: nothing else may stand above or below it. If not, the console warns while an app is written.
-  See [Layout](layout.md).
-- Things side by side: [Group](Group.md).
+- With `fits`: no siblings except a `TopBar` before it. See [Layout](layout.md).
 
 ---
 

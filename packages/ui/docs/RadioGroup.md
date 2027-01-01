@@ -1,6 +1,6 @@
 # RadioGroup
 
-One of several, all in sight, each with its label.
+Single selection as radio buttons.
 
 ## Example
 
@@ -14,30 +14,26 @@ One of several, all in sight, each with its label.
 <RadioGroup bind:value={speed} items={[{value: 33, label: '33 rpm'}, {value: 45, label: '45 rpm'}]} label="Speed"/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: RadioGroupProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | [`Choice`](shared.md#things-to-choose-from)`[]` | **required** | What there is to choose from. |
-| `value` | `string` \| `number` \| `null` | | The chosen one. To be able to refuse a choice: `bind:value={() => value, ask}`. Also `bind:value`. |
-| `label` | `string` | | Above them. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | Of each of them. |
-| `spacing` | [`Length`](shared.md#sizes-and-lengths) | | Between the choices. |
-| `disabled` | `boolean` | `false` | None of them can be chosen. A single one says so in `items`. |
+| `items` | [`Choice`](shared.md#choice)`[]` | **required** | Options. |
+| `value` | `string` \| `number` \| `null` | | Selected value. Bindable. |
+| `label` | `string` | | Label. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `spacing` | [`Length`](shared.md#size-and-length) | | Gap between options. |
+| `disabled` | `boolean` | `false` | Disables all options. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(value: string \| number) => void` | The value that was chosen. |
+| `onchange` | `(value: string \| number) => void` | Called with the new value. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- As buttons side by side: [SegmentedControl](SegmentedControl.md). Several at once: [ChipGroup](ChipGroup.md). A long list: [NativeSelect](NativeSelect.md).
 
 ---
 

@@ -2,7 +2,7 @@
 	import type {BoxProps, Size} from '../style.js';
 
 	export interface ContainerProps extends BoxProps {
-		/** Widest its contents get: a size, or pixels */
+		/** Maximum content width: size or pixels. */
 		size?: Size | number;
 	}
 </script>

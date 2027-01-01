@@ -6,7 +6,7 @@
 	import type {Snippet} from 'svelte';
 
 	export interface NotificationsProps {
-		/** A line that stays at the bottom for as long as it is there: a `Notification` */
+		/** Persistent notification at the bottom centre. */
 		children?: Snippet;
 	}
 </script>

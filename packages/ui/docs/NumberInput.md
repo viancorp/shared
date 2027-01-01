@@ -1,6 +1,6 @@
 # NumberInput
 
-A field for a number, with arrows to step.
+Number input with step buttons.
 
 ## Example
 
@@ -14,47 +14,41 @@ A field for a number, with arrows to step.
 <NumberInput bind:value={price} format={value => `${value.toFixed(2)} €`} label="Price" min={0} precision={2}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: NumberInputProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `number` \| `null` | | The number, `null` for none. Also `bind:value`. |
-| `nullable` | `boolean` | | May be left empty: that is `null`. Otherwise an emptied field gets its number back. |
-| `step` | `number` | `1` | How far an arrow goes. |
-| `buttons` | `'arrows'` \| `'sides'` \| `'large'` \| `'none'` | `'arrows'` | Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. On a phone the arrows are buttons too. `large` is for the one number a page is about: it stands big between two wide buttons. |
-| `format` | `(value: number) => string` | | What it shows while nobody types in it, "28,00 €" for example. |
-| `locale` | `string` | that of the page | How decimals are written. The language of the page if not given. |
-| `label` | `string` | | Above the field. |
-| `error` | `string` \| `boolean` \| `null` | | The text below the field that says what is wrong. `true` only colours the field. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | How high it is, and how large its text. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | | As wide as that. Otherwise it fills its place, and a day is as wide as it is written. |
-| `min` | `number` | | The smallest number it takes. Below 0 phones show the keyboard with letters: the one with numbers has no minus on an iPhone. |
-| `max` | `number` | | The largest number it takes. |
-| `precision` | `number` | | Digits after the point. Only whole numbers if not given. |
+| `value` | `number` \| `null` | | Number. Bindable. |
+| `nullable` | `boolean` | | Allows an empty field, returned as `null`. |
+| `step` | `number` | `1` | Step size. |
+| `buttons` | `'arrows'` \| `'sides'` \| `'large'` \| `'none'` | `'arrows'` | `arrows` in the field, `sides`: one button on each side, `large`: large number between two buttons. |
+| `format` | `(value: number) => string` | | Display format while not focused. |
+| `locale` | `string` | page language | Language of the number format. |
+| `label` | `string` | | Label. |
+| `error` | `string` \| `boolean` \| `null` | | Error message. `true` only marks the field. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `width` | [`Length`](shared.md#size-and-length) | | Width of the field. |
+| `min` | `number` | | Minimum. |
+| `max` | `number` | | Maximum. |
+| `precision` | `number` | | Number of decimals. Default: 0. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `rightSection` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Inside the frame, at its right end. |
+| `rightSection` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content at the right end of the field. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(value: number \| null) => void` | The new number, once, when the user has finished: Enter, leaving the field, or a step. Not if it is the same as before. |
+| `onchange` | `(value: number \| null) => void` | Called with the new number on Enter, blur or step. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<input>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<input>`.
 
 <!-- end -->
 
 ## Notes
 
-- `onchange` speaks once, when the user has finished: Enter, leaving the field, or a step. Not if the number is as before.
-- **A number is never made to fit.** One outside `min` and `max`, with more decimals than `precision`, or that is no number stays in the field with the reason below it, and `value` stays as it was. A button that saves asks
-  [`fieldsAreValid()`](functions.md#fieldsarevalid) first. A `<form>` is not sent either.
-- A `value` with more decimals than `precision` is shown with all of them.
-- Point and comma both begin the decimals, and 1.234,50 is 1234,50.
-- An emptied field gets its number back, unless it is `nullable`.
-- Phones show the keyboard with numbers, with a point where there is a `precision`.
+- Invalid numbers stay in the field with an error, `value` does not change. Check [`fieldsAreValid()`](functions.md#fieldsarevalid) before saving.
 
 ---
 

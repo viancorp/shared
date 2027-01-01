@@ -1,6 +1,6 @@
 # Center
 
-Puts what is in it in the middle of its width.
+Centres its content horizontally.
 
 ## Example
 
@@ -12,21 +12,17 @@ Puts what is in it in the middle of its width.
 <Center mt="xl"><Text>In the middle</Text></Center>
 ```
 
-## Parameters
+## Props
 
 <!-- props: CenterProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- One line on an empty page is a [CenterTitle](CenterTitle.md).
 
 ---
 

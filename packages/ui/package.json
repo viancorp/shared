@@ -1,7 +1,7 @@
 {
 	"name": "@viancorp/ui",
 	"version": "0.7.2",
-	"description": "Svelte 5 components for apps people work with",
+	"description": "Svelte 5 component library",
 	"license": "UNLICENSED",
 	"repository": {
 		"type": "git",

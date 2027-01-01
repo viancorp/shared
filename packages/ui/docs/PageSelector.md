@@ -1,6 +1,6 @@
 # PageSelector
 
-The page of a long list, with arrows to the one before and the next.
+Pagination.
 
 ## Example
 
@@ -14,29 +14,23 @@ The page of a long list, with arrows to the one before and the next.
 <PageSelector bind:page label="Page" totalPages={12}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: PageSelectorProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `page` | `number` | **required** | The first is 0. Also `bind:page`. |
-| `totalPages` | `number` | **required** | How many there are. With 0 it says 1/1. |
-| `label` | `string` | | Above it, as above the fields beside it. |
+| `page` | `number` | **required** | Current page, starting at 0. Bindable. |
+| `totalPages` | `number` | **required** | Number of pages. |
+| `label` | `string` | | Label. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(page: number) => void` | The new page, counted from 0. |
+| `onchange` | `(page: number) => void` | Called with the new page. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- The first page is 0.
-- A click on the number asks for a page.
-- Beside fields it takes a `label` like them, and is then as high as they are.
 
 ---
 

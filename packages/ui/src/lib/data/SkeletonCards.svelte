@@ -4,11 +4,11 @@
 -->
 <script lang="ts" module>
 	export interface SkeletonCardsProps {
-		/** How many stand in */
+		/** Number of cards. */
 		cards?: number;
-		/** How many buttons a card has at its right end */
+		/** Number of buttons per card. */
 		actions?: number;
-		/** For low rows: cards with a `start` */
+		/** Low cards, as a `ListCard` with `start`. */
 		low?: boolean;
 	}
 

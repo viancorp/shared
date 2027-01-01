@@ -1,6 +1,6 @@
 # Dropdown
 
-A button that opens a small panel, for filters for example.
+Button that opens a panel.
 
 ## Example
 
@@ -18,34 +18,32 @@ A button that opens a small panel, for filters for example.
 </Dropdown>
 ```
 
-## Parameters
+## Props
 
 <!-- props: DropdownProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `at` | `HTMLElement` \| `null` | | What it stands beside while it is open: what was clicked, usually. It is closed while there is none. |
-| `title` | `string` | | With `at`: says at its top what it is about. A line break is one. |
-| `role` | `'dialog'` \| `'menu'` | `'dialog'` | `menu` is for `Menu`. |
+| `at` | `HTMLElement` \| `null` | | Element to open beside, instead of `control`. Closed if empty. |
+| `title` | `string` | | Title. Required with `at`. |
+| `role` | `'dialog'` \| `'menu'` | `'dialog'` | ARIA role. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `control` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[DropdownControl]>` | The button, with the attributes it is given: `<Button {...attributes}>Filters</Button>`. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in the panel. |
+| `control` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[DropdownControl]>` | Button that opens it. Receives the attributes to set on the button. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onclose` | `() => void` | With `at`: it wants to close, and the app takes `at` away. |
+| `onclose` | `() => void` | Called on close. Required with `at`, has to clear it. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Notes
 
-- A choice in it does not close it. Escape does, a click beside it, and when the focus goes elsewhere or the button scrolls out of view.
-- Without a `control` it stands beside the element it is given as `at`, as a [Menu](Menu.md#beside-an-element) does.
-- For things to do there is [Menu](Menu.md).
+- Use [Menu](Menu.md) for a list of actions.
 
 ---
 

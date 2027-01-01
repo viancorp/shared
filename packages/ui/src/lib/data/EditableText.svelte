@@ -9,21 +9,21 @@
 	export interface EditableTextProps<IsNumber extends boolean = false, Nullable extends boolean = false> extends
 		Omit<BoxProps, 'onchange'>,
 		NumberLimits {
-		/** What the question starts with. Without it that is empty. */
+		/** Initial value of the prompt. */
 		value?: string | number | null;
-		/** To choose from, in place of typing */
+		/** Options. Shows a select instead of an input. */
 		items?: readonly Choice<IsNumber extends true ? number : string>[];
-		/** `min`, `max` and `precision` are for a number. */
+		/** Number input. */
 		isNumber?: IsNumber;
-		/** A number that may be left empty: that is `null`. */
+		/** Allows an empty number, returned as `null`. */
 		nullable?: Nullable;
-		/** Asks for a code: a scanner may type it. See `onScan`. */
+		/** Accepts barcode scanner input. See `onScan`. */
 		isCode?: boolean;
-		/** The new value, once it was confirmed: a number with `isNumber`, `null` only with `nullable` */
+		/** Called with the new value. */
 		onchange: (value: Answer<IsNumber, Nullable>) => void;
-		/** With `dblclick` a single click does nothing: for a list full of them. Enter asks all the same. */
+		/** Event that opens the prompt. */
 		on?: 'click' | 'dblclick';
-		/** Only the text, without a question */
+		/** Disables editing. */
 		disabled?: boolean;
 	}
 </script>

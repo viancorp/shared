@@ -1,6 +1,6 @@
 # EditableText
 
-A text that asks for a new value when it is clicked.
+Text that opens a prompt on click.
 
 ## Example
 
@@ -17,41 +17,34 @@ A text that asks for a new value when it is clicked.
 <EditableText isNumber min={1900} onchange={next => year = next} value={year}>{year}</EditableText>
 ```
 
-## Parameters
+## Props
 
 <!-- props: EditableTextProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` \| `number` \| `null` | | What the question starts with. Without it that is empty. |
-| `items` | [`Choice`](shared.md#things-to-choose-from)`[]` | | To choose from, in place of typing. |
-| `isNumber` | `boolean` | | `min`, `max` and `precision` are for a number. |
-| `nullable` | `boolean` | | A number that may be left empty: that is `null`. |
-| `isCode` | `boolean` | | Asks for a code: a scanner may type it. See `onScan`. |
-| `on` | `'click'` \| `'dblclick'` | `'click'` | With `dblclick` a single click does nothing: for a list full of them. Enter asks all the same. |
-| `disabled` | `boolean` | `false` | Only the text, without a question. |
-| `min` | `number` | | The smallest number it takes. Below 0 phones show the keyboard with letters: the one with numbers has no minus on an iPhone. |
-| `max` | `number` | | The largest number it takes. |
-| `precision` | `number` | | Digits after the point. Only whole numbers if not given. |
+| `value` | `string` \| `number` \| `null` | | Initial value of the prompt. |
+| `items` | [`Choice`](shared.md#choice)`[]` | | Options. Shows a select instead of an input. |
+| `isNumber` | `boolean` | | Number input. |
+| `nullable` | `boolean` | | Allows an empty number, returned as `null`. |
+| `isCode` | `boolean` | | Accepts barcode scanner input. See `onScan`. |
+| `on` | `'click'` \| `'dblclick'` | `'click'` | Event that opens the prompt. |
+| `disabled` | `boolean` | `false` | Disables editing. |
+| `min` | `number` | | Minimum. |
+| `max` | `number` | | Maximum. |
+| `precision` | `number` | | Number of decimals. Default: 0. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-| Event | Type | Default | What it does |
+| Event | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onchange` | `(value: string \| number \| null) => void` | **required** | The new value, once it was confirmed: a number with `isNumber`, `null` only with `nullable`. |
+| `onchange` | `(value: string \| number \| null) => void` | **required** | Called with the new value. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<button>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<button>`.
 
 <!-- end -->
-
-## Notes
-
-- What it shows is up to the app: text, a [Code](Code.md), a [Badge](Badge.md).
-- It asks in a window, as `modals.prompt` does, or `modals.select` with `items`. See [Modals](Modals.md).
-- In a list full of them a click happens by accident: `on="dblclick"`.
-- To change a text where it stands there is [RowText](RowText.md).
 
 ---
 

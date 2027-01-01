@@ -1,6 +1,6 @@
 # Textarea
 
-A field for a text of several lines.
+Multi-line text input.
 
 ## Example
 
@@ -14,28 +14,28 @@ A field for a text of several lines.
 <Textarea bind:value={notes} label="Notes" resize="vertical" rows={4}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: TextareaProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` \| `null` | | The text. Also `bind:value`. |
-| `resize` | `'none'` \| `'vertical'` \| `'both'` | `'none'` | Lets the user drag it larger. |
-| `label` | `string` | | Above the field. |
-| `error` | `string` \| `boolean` \| `null` | | The text below the field that says what is wrong. `true` only colours the field. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | How high it is, and how large its text. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | | As wide as that. Otherwise it fills its place, and a day is as wide as it is written. |
+| `value` | `string` \| `null` | | Text. Bindable. |
+| `resize` | `'none'` \| `'vertical'` \| `'both'` | `'none'` | Directions the user can resize it in. |
+| `label` | `string` | | Label. |
+| `error` | `string` \| `boolean` \| `null` | | Error message. `true` only marks the field. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `width` | [`Length`](shared.md#size-and-length) | | Width of the field. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `rightSection` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Inside the frame, at its right end. |
+| `rightSection` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content at the right end of the field. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(value: string) => void` | The new text, once, when the cursor leaves the field. For every letter there is `oninput`. |
+| `onchange` | `(value: string) => void` | Called with the new text on blur. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<textarea>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<textarea>`.
 
 <!-- end -->
 

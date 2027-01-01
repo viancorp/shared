@@ -14,9 +14,9 @@
 	}
 
 	interface WithButton {
-		/** The button, with the attributes it is given: `<Button {...attributes}>Filters</Button>` */
+		/** Button that opens it. Receives the attributes to set on the button. */
 		control: Snippet<[DropdownControl]>;
-		/** What is in the panel */
+		/** Content. */
 		children?: Snippet;
 		at?: undefined;
 		title?: undefined;
@@ -25,20 +25,20 @@
 
 	interface AtElement {
 		control?: undefined;
-		/** What is in the panel */
+		/** Content. */
 		children?: Snippet;
-		/** What it stands beside while it is open: what was clicked, usually. It is closed while there is none. */
+		/** Element to open beside, instead of `control`. Closed if empty. */
 		at: HTMLElement | null | undefined;
-		/** With `at`: says at its top what it is about. A line break is one. */
+		/** Title. Required with `at`. */
 		title: string;
-		/** With `at`: it wants to close, and the app takes `at` away. */
+		/** Called on close. Required with `at`, has to clear it. */
 		onclose: () => void;
 	}
 
 	export type DropdownPlace = WithButton | AtElement;
 
 	export type DropdownProps = Omit<BoxProps, 'role' | 'title' | 'onclose'> & DropdownPlace & {
-		/** `menu` is for `Menu`. */
+		/** ARIA role. */
 		role?: 'dialog' | 'menu';
 	};
 </script>

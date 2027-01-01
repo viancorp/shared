@@ -106,7 +106,7 @@ function createListGuard() {
 }
 
 export interface ScanOptions {
-	/** Hears of each code that was dropped, and of the window on top that is the reason. By then all is as before the scan. */
+	/** Called with each ignored code and the top window. */
 	onrefused?: (code: string, topWindow: OpenModal) => void;
 }
 

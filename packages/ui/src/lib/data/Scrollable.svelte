@@ -3,26 +3,23 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	interface Shared extends BoxProps {
-		/** Hides the scrollbars. It scrolls all the same. */
+		/** Hides the scrollbars. */
 		noScrollbars?: boolean;
-		/** What is wider can be moved sideways too, a `Table` with many columns for example. Otherwise it is cut off. */
+		/** Horizontal scrolling. */
 		sideways?: boolean;
-		/** Reaches to the sides of the page or window, and to its lower end if it is the last one there. What is in it stays in line with the rest. */
+		/** Extends to the edges of the page or window. */
 		toEdge?: boolean;
 	}
 
 	interface Filling {
-		/**
-		 * Takes the height that is left on a page, in a window of the whole screen or in a `Stack fits`. On a page it is where it was after Back and
-		 * Forward, and the mouse wheel moves it also from the menu and the `TopBar`.
-		 */
+		/** Takes the remaining height of the page, full-screen window or `Stack fits`. */
 		fills: true;
 		height?: undefined;
 		atLeast?: undefined;
 	}
 
 	interface Sized {
-		/** How high it is. `auto` is as high as what is in it, for the last part of a `Stack fits`. */
+		/** Height. `auto`: height of the content. */
 		height: Length;
 		fills?: false;
 		atLeast?: undefined;
@@ -31,10 +28,7 @@
 	interface Yielding {
 		height: 'auto';
 		fills?: false;
-		/**
-		 * For the last part of a `Stack fits`: as high as what is in it, but when there is no room it gives way before the others, down to so many pixels.
-		 * What one sees in it stays where it is on the screen.
-		 */
+		/** Minimum height in pixels. Only with `height="auto"` in a `Stack fits`. */
 		atLeast?: number;
 	}
 

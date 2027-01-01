@@ -3,15 +3,15 @@
 	import type {BoxProps, Color, Length, Size} from '../style.js';
 
 	export interface BadgeProps extends BoxProps {
-		/** A shade of the colour, all of it, or only its edge */
+		/** Style. */
 		variant?: 'light' | 'filled' | 'outline';
-		/** Of its ground, its edge and its text */
+		/** Colour. */
 		color?: Color;
-		/** Of the badge and its text */
+		/** Size. */
 		size?: Size;
-		/** Of its corners */
+		/** Corner radius. */
 		radius?: Length;
-		/** In capitals, if not `false` */
+		/** Uppercase text. */
 		uppercase?: boolean;
 	}
 </script>

@@ -11,31 +11,31 @@
 	export type {MonthDayState};
 
 	export interface MonthGridProps extends Omit<BoxProps, 'onchange' | 'onselect' | 'children'> {
-		/** Any day of it */
+		/** Any day of the month. */
 		month: Date;
-		/** The first day of another month: with the keys, or when a move is taken back */
+		/** Called with the first day of the new month. */
 		onchange?: (month: Date) => void;
-		/** What is in a day, below its number: a `MonthGrid.Item` for each thing */
+		/** Content of a day, `MonthGrid.Item` elements. */
 		day?: Snippet<[date: Date]>;
-		/** How a day looks */
+		/** State of a day. */
 		getState?: (date: Date) => MonthDayState | undefined;
-		/** A click on a day, not on something in it. The element is there for a `Menu` beside the day. */
+		/** Called with the clicked day and its element. */
 		onselect?: (date: Date, element: HTMLElement) => void;
-		/** A click on a day adds something: a plus shows under the mouse. */
+		/** Shows a plus icon on hover. */
 		adds?: boolean;
-		/** The days are there, what is in them is on its way. */
+		/** Shows placeholders instead of items. */
 		loading?: boolean;
-		/** So many items fit in a day. One more, and all of them are lower. What does not fit then is cut off. */
+		/** Number of items that fit in a day. */
 		lines?: number;
-		/** Takes the height that is left on a page, in a window of the whole screen or in a `Stack fits`, but no less than its `lines` need */
+		/** Takes the remaining height of the page, full-screen window or `Stack fits`. */
 		fills?: boolean;
-		/** The day that is marked as such, if the clock of this device is not the one that counts */
+		/** Day marked as today. */
 		today?: Date;
-		/** Language of the names. The page's own if not given. */
+		/** Language of month and day names. */
 		locale?: string;
-		/** An item with this `key` was dropped on another day. With a promise it waits there until that is over. If it fails, or gives `false`, the item goes back. */
+		/** Called when an item is moved to another day. `false` or a rejected promise moves it back. */
 		onmove?: (key: string, to: Date, from: Date) => unknown;
-		/** Whether a day takes it. A text, or several: it does, but this speaks against it. */
+		/** Whether an item can be moved to a day. Text: allowed, with a warning. */
 		checkMove?: (key: string, to: Date, from: Date) => boolean | string | readonly string[];
 	}
 

@@ -1,6 +1,6 @@
 # ChartFrame
 
-A chart under its title, with a button that shows its numbers as a table.
+Chart with a title and a table view.
 
 ## Example
 
@@ -21,20 +21,20 @@ A chart under its title, with a button that shows its numbers as a table.
 </ChartFrame>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ChartFrameProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | **required** | The question that the chart answers. |
-| `table` | [`ChartTable`](#charttable) | **required** | The same numbers, written as texts. |
+| `title` | `string` | **required** | Title. |
+| `table` | [`ChartTable`](#charttable) | **required** | Chart data for the table view. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<section>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<section>`.
 
 <!-- end -->
 
@@ -42,18 +42,13 @@ It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widt
 
 <!-- type: ChartTable -->
 
-| Name | Type | Default | What it does |
+| Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` | `string[]` | **required** | Titles of the columns. |
-| `rows` | `string[][]` | **required** | The first cell names the row. |
-| `footer` | `string[]` | | The sum, below the others. |
+| `columns` | `string[]` | **required** | Column titles. |
+| `rows` | `string[][]` | **required** | Cells as text. The first cell names the row. |
+| `footer` | `string[]` | | Total row. |
 
 <!-- end -->
-
-## Notes
-
-- The table takes the place of the chart and is as large, so nothing moves.
-- Every chart should have one: the table is where exact numbers are read, copied and heard.
 
 ---
 

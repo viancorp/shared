@@ -1,6 +1,6 @@
 # NativeSelect
 
-One of a list, with the list of the browser or the phone.
+Native `<select>`.
 
 ## Example
 
@@ -14,36 +14,31 @@ One of a list, with the list of the browser or the phone.
 <NativeSelect bind:value={size} items={[{value: '7', label: '7 inch'}, {value: '12', label: '12 inch'}]} label="Size"/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: NativeSelectProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | [`Choice`](shared.md#things-to-choose-from)`[]` | **required** | What there is to choose from. |
-| `value` | `string` \| `number` \| `null` | | Always what is shown, also if it is not in `items`. To be able to refuse a choice: `bind:value={() => value, ask}`. Also `bind:value`. |
-| `placeholder` | `string` | `''` | Shown while there is no value. |
-| `label` | `string` | | Above the field. |
-| `error` | `string` \| `boolean` \| `null` | | The text below the field that says what is wrong. `true` only colours the field. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | How high it is, and how large its text. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | | As wide as that. Otherwise it fills its place, and a day is as wide as it is written. |
+| `items` | [`Choice`](shared.md#choice)`[]` | **required** | Options. |
+| `value` | `string` \| `number` \| `null` | | Selected value. Bindable. |
+| `placeholder` | `string` | `''` | Text while nothing is selected. |
+| `label` | `string` | | Label. |
+| `error` | `string` \| `boolean` \| `null` | | Error message. `true` only marks the field. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `width` | [`Length`](shared.md#size-and-length) | | Width of the field. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `rightSection` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | In place of the arrows. A click on it opens the list. |
+| `rightSection` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content instead of the arrows. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(value: string \| number) => void` | The value that was chosen. |
+| `onchange` | `(value: string \| number) => void` | Called with the new value. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<select>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<select>`.
 
 <!-- end -->
-
-## Notes
-
-- It always shows its `value`, also one that is not in `items`.
-- `onchange` gives the value as it is in `items`, a text or a number.
 
 ---
 

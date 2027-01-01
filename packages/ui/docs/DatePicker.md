@@ -1,6 +1,6 @@
 # DatePicker
 
-A field for a day or a month, with a calendar.
+Field to select a day or month.
 
 ## Example
 
@@ -14,40 +14,34 @@ A field for a day or a month, with a calendar.
 <DatePicker bind:value={released} label="Released" nullable/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: DatePickerProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `Date` \| `null` | | The chosen day. Also `bind:value`. |
-| `nullable` | `boolean` | | May be emptied: in the calendar, or with a right click. |
-| `unit` | `'day'` \| `'month'` | `'day'` | With `month` a month is chosen, and the value is its first day. |
-| `format` | `(date: Date) => string` | | How it is written. 31/12/26 or what the language makes of it, if not given, and a month as "December 2026". |
-| `mode` | `'input'` \| `'title'` | `'input'` | `title` shows the day as a heading. |
-| `label` | `string` | | Above the field. |
-| `error` | `string` \| `boolean` \| `null` | | The text below the field that says what is wrong. `true` only colours the field. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | How high it is, and how large its text. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | | As wide as that. Otherwise it fills its place, and a day is as wide as it is written. |
-| `min` | `Date` \| `null` | | The first day that can be chosen. |
-| `max` | `Date` \| `null` | | The last day that can be chosen. |
-| `marked` | `(date: Date) => boolean` | | Days that stand out, but can be chosen. |
-| `underlined` | `(date: Date) => boolean` | | Days with a line below, for a second reason to stand out. |
-| `locale` | `string` | that of the page | Language of the names. The page's own if not given. |
+| `value` | `Date` \| `null` | | Selected day. Bindable. |
+| `nullable` | `boolean` | | Allows an empty value, returned as `null`. |
+| `unit` | `'day'` \| `'month'` | `'day'` | Selects a day or a month. A month is its first day. |
+| `format` | `(date: Date) => string` | | Date format. |
+| `mode` | `'input'` \| `'title'` | `'input'` | `title`: date as a heading. |
+| `label` | `string` | | Label. |
+| `error` | `string` \| `boolean` \| `null` | | Error message. `true` only marks the field. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `width` | [`Length`](shared.md#size-and-length) | | Width of the field. |
+| `min` | `Date` \| `null` | | First selectable day. |
+| `max` | `Date` \| `null` | | Last selectable day. |
+| `marked` | `(date: Date) => boolean` | | Highlights days. |
+| `underlined` | `(date: Date) => boolean` | | Underlines days. |
+| `locale` | `string` | page language | Language of month and day names. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(date: Date \| null) => void` | The new day, at midnight. Not if the value is that already. The same day counts if the value has a time: it is midnight now. |
+| `onchange` | `(date: Date \| null) => void` | Called with the new day, at midnight. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<button>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<button>`.
 
 <!-- end -->
-
-## Notes
-
-- It is as wide as what it writes. `width="100%"` fills its place.
-- `mode="title"` shows the day as a heading, for the day a page is about. With arrows beside it that is a [DateSwitch](DateSwitch.md).
-- `marked` days have a yellow ground in the calendar, `underlined` ones a line below.
 
 ---
 

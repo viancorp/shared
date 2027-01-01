@@ -1,6 +1,6 @@
 # Paper
 
-A ground with round corners.
+Container with background.
 
 ## Example
 
@@ -12,26 +12,22 @@ A ground with round corners.
 <Paper withBorder><Text>Blue Train</Text></Paper>
 ```
 
-## Parameters
+## Props
 
 <!-- props: PaperProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `p` | [`Length`](shared.md#sizes-and-lengths) | `'md'` | The room around what is in it. |
-| `withBorder` | `boolean` | `false` | A line around it. |
+| `p` | [`Length`](shared.md#size-and-length) | `'md'` | Padding. |
+| `withBorder` | `boolean` | `false` | Border. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- With a title, or parts that reach to its edges, it is a [Card](Card.md).
 
 ---
 

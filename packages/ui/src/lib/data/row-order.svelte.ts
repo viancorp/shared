@@ -4,9 +4,9 @@ type Key = string | number;
 export type Step = -1 | 1;
 
 interface RowOrderOptions {
-	/** Of all rows as they are shown */
+	/** Keys of all rows, in order. */
 	getKeys: () => readonly Key[];
-	/** From one index to another. The rows move when what `getKeys` reads does. */
+	/** Called with the old and the new index. Has to update the rows. */
 	onmove: (from: number, to: number) => void;
 }
 

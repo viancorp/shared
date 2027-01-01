@@ -1,6 +1,6 @@
 # List
 
-A few lines below one another, with a rule between them.
+List with dividers.
 
 ## Example
 
@@ -24,46 +24,41 @@ A few lines below one another, with a rule between them.
 </List>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ListProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `loading` | `number` \| `false` | `false` | What is in it is on its way. So many lines stand in for it. |
+| `loading` | `number` \| `false` | `false` | Number of placeholder lines while loading. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<ul>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<ul>`.
 
 <!-- end -->
 
 ## List.Item
 
-One line. With an `onclick` all of it is one button.
+Line.
 
 <!-- props: ListItemProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `start` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Something small before the text: an icon, a colour. |
-| `end` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | At the right end: a number, a `Badge`, an arrow. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `start` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content before the text. |
+| `end` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content at the right end. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onclick` | `(event: MouseEvent) => void` | Opens something: then all of it is one button. |
+| `onclick` | `(event: MouseEvent) => void` | Called on click. Renders the line as a button. |
 
-Everything else goes to its `<li>`.
+Also: attributes of `<li>`.
 
 <!-- end -->
-
-## Notes
-
-- It is for a card or a window. What has columns is a [Table](Table.md).
-- What is quick to load never shows the lines that stand in.
 
 ---
 

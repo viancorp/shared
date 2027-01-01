@@ -1,6 +1,6 @@
 # AppFrame
 
-The main menu of an app, and the page beside it.
+App layout: menu and page.
 
 ## Example
 
@@ -25,28 +25,26 @@ The main menu of an app, and the page beside it.
 </style>
 ```
 
-## Parameters
+## Props
 
 <!-- props: AppFrameProps -->
 
-| Snippet | Type | Default | What it does |
+| Snippet | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | **required** | The page. |
-| `side` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | At the left, `--ui-side-bar` wide. |
-| `header` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | At the top, `--ui-top-bar` high. |
-| `footer` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | At the bottom, `--ui-bottom-bar` high: a `BottomMenu`. |
-| `banner` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | At the top edge over everything, windows too, for as long as there is something in it: a new version of the app, for example. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | **required** | Page. |
+| `side` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | Menu at the left. |
+| `header` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | Menu at the top. |
+| `footer` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | Menu at the bottom. |
+| `banner` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | Content above everything, including windows. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<main>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<main>`.
 
 <!-- end -->
 
 ## Notes
 
-- Once, in the root layout.
-- The app says how large its menu is, in its CSS after `theme.css`: `--ui-side-bar`, `--ui-top-bar` or `--ui-bottom-bar`. The padding of the page is `--ui-page-padding`, 16 pixels.
-- [SideMenu](SideMenu.md) goes into `side`, [BottomMenu](BottomMenu.md) into `footer`.
-- How to lay out the page in it: [Layout](layout.md).
+- Use once, in the root layout.
+- Set the menu size in CSS: `--ui-side-bar`, `--ui-top-bar` or `--ui-bottom-bar`.
 
 ---
 

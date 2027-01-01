@@ -1,6 +1,6 @@
 # Checkbox
 
-A box to tick, with its label.
+Checkbox with label.
 
 ## Example
 
@@ -14,34 +14,33 @@ A box to tick, with its label.
 <Checkbox bind:checked={isLive} label="Live recording"/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: CheckboxProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `checked` | `boolean` \| `null` | | Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. Also `bind:checked`. |
-| `indeterminate` | `boolean` | `false` | Neither on nor off: some of the things it stands for are. |
-| `label` | `string` | | Beside the box. A click on it counts too. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'md'` | Of the box and its label. |
-| `color` | [`Color`](shared.md#colours) | `'accent'` | Of the box when it is on. |
+| `checked` | `boolean` \| `null` | | Checked state. Bindable. |
+| `indeterminate` | `boolean` | `false` | Indeterminate state. |
+| `label` | `string` | | Label. |
+| `size` | [`Size`](shared.md#size-and-length) | `'md'` | Size. |
+| `color` | [`Color`](shared.md#color) | `'accent'` | Colour when checked. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `mark` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | An icon in place of the tick. |
+| `mark` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Icon instead of the check mark. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(checked: boolean) => void` | Whether it is on now. |
+| `onchange` | `(checked: boolean) => void` | Called with the new state. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<input>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<input>`.
 
 <!-- end -->
 
 ## Notes
 
-- Without a `label` it needs an `aria-label`.
-- For a setting that counts at once there is [Switch](Switch.md), for any number of things [ChipGroup](ChipGroup.md).
+- Set `aria-label` if there is no `label`.
 
 ---
 

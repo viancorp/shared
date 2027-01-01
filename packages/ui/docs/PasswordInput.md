@@ -1,6 +1,6 @@
 # PasswordInput
 
-A field for a password, with a button that shows it.
+Password input with show button.
 
 ## Example
 
@@ -14,23 +14,23 @@ A field for a password, with a button that shows it.
 <PasswordInput autocomplete="current-password" bind:value={password} label="Password"/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: PasswordInputProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` \| `null` | | The text. Also `bind:value`. |
-| `label` | `string` | | Above the field. |
-| `error` | `string` \| `boolean` \| `null` | | The text below the field that says what is wrong. `true` only colours the field. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | How high it is, and how large its text. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | | As wide as that. Otherwise it fills its place, and a day is as wide as it is written. |
+| `value` | `string` \| `null` | | Text. Bindable. |
+| `label` | `string` | | Label. |
+| `error` | `string` \| `boolean` \| `null` | | Error message. `true` only marks the field. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `width` | [`Length`](shared.md#size-and-length) | | Width of the field. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(value: string) => void` | The new text, once, when the user has finished: Enter, or leaving the field. For every letter there is `oninput`. |
+| `onchange` | `(value: string) => void` | Called with the new text on Enter or blur. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<input>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<input>`.
 
 <!-- end -->
 

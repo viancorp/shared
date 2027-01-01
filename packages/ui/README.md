@@ -1,12 +1,6 @@
 # @viancorp/ui
 
-A component library for Svelte 5: fields, tables, calendars, windows, notifications, charts and the layout around them, for apps people work with all day.
-
-- **One set for PC and phone.** Sizes, menus and windows fit the screen, and everything answers to mouse, finger and keyboard.
-- **Nothing moves.** What loads, comes or goes has its room from the first frame.
-- **Layout is in the library.** An app says what a page has, and writes no offsets, `sticky` or `z-index`.
-- **Its look is a set of CSS variables**, dark as it comes, light with others.
-- **Typed**, with Svelte as its only dependency.
+Svelte 5 component library.
 
 ## Install
 
@@ -14,11 +8,11 @@ A component library for Svelte 5: fields, tables, calendars, windows, notificati
 npm install @viancorp/ui
 ```
 
-It needs Svelte 5.29 or newer.
+Requires Svelte 5.29 or later.
 
-## Start
+## Setup
 
-Import the theme once, in the root layout, with the places where windows and notifications show:
+Import the theme and add `Modals`, `Notifications` and `Press` to the root layout:
 
 ```svelte
 <!-- src/routes/+layout.svelte -->
@@ -36,10 +30,9 @@ Import the theme once, in the root layout, with the places where windows and not
 {@render children()}
 ```
 
-Then use the components on any page:
+## Usage
 
 ```svelte
-<!-- src/routes/+page.svelte -->
 <script lang="ts">
 	import {Button, Card, notifications, Stack, TextInput} from '@viancorp/ui';
 
@@ -49,219 +42,207 @@ Then use the components on any page:
 <Card maxWidth={360}>
 	<Stack>
 		<TextInput bind:value={title} label="Album"/>
-		<Button disabled={!title} onclick={() => notifications.success(`${title} is saved`)}>Save</Button>
+		<Button disabled={!title} onclick={() => notifications.success('Saved')}>Save</Button>
 	</Stack>
 </Card>
 ```
 
 ## Components
 
-Each has a readme with an example and all its parameters. What they have in common, such as margins, sizes and colours, is in [Shared](docs/shared.md).
-
 <!-- components -->
 
 ### Layout
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [ActionBar](docs/ActionBar.md) | Comes up at the bottom of a page while there is something to do. |
-| [AppFrame](docs/AppFrame.md) | The main menu of an app, and the page beside it. |
-| [BottomMenu](docs/BottomMenu.md) | The main pages of an app on a phone, along the lower edge. |
-| [Box](docs/Box.md) | A plain `<div>` that takes margins, paddings and widths. |
-| [Card](docs/Card.md) | A ground with round corners for things that belong together. |
-| [Center](docs/Center.md) | Puts what is in it in the middle of its width. |
-| [Container](docs/Container.md) | Keeps a page from getting wider than is good to read, in the middle of the screen. |
-| [Divider](docs/Divider.md) | A line between two things. |
-| [Grid](docs/Grid.md) | Columns of different widths, on a grid of twelve. |
-| [Group](docs/Group.md) | Things side by side, on a new line where there is no room. |
-| [Legend](docs/Legend.md) | Says what the colours and signs of a page mean. |
-| [ListCard](docs/ListCard.md) | A card of a list that opens something: all of it is one button. |
-| [Paper](docs/Paper.md) | A ground with round corners. |
-| [SideMenu](docs/SideMenu.md) | The main pages of an app on a PC, along the left edge. |
-| [SimpleGrid](docs/SimpleGrid.md) | Columns that are all equally wide. |
-| [Space](docs/Space.md) | Nothing, of a certain size. |
-| [Stack](docs/Stack.md) | Things below one another. |
-| [Swatch](docs/Swatch.md) | A small sample of a colour. |
-| [TopBar](docs/TopBar.md) | Stays in view at the top of a page or a window: a title, filters, buttons. |
+| [ActionBar](docs/ActionBar.md) | Bar at the bottom of the page for actions on a selection. |
+| [AppFrame](docs/AppFrame.md) | App layout: menu and page. |
+| [BottomMenu](docs/BottomMenu.md) | Navigation bar for phones. |
+| [Box](docs/Box.md) | `<div>` with spacing and width props. |
+| [Card](docs/Card.md) | Container with background, title and sections. |
+| [Center](docs/Center.md) | Centres its content horizontally. |
+| [Container](docs/Container.md) | Centred container with a maximum width. |
+| [Divider](docs/Divider.md) | Horizontal line. |
+| [Grid](docs/Grid.md) | Grid with columns of different widths. |
+| [Group](docs/Group.md) | Horizontal layout, wraps. |
+| [Legend](docs/Legend.md) | Legend for colours and symbols. |
+| [ListCard](docs/ListCard.md) | Clickable card for lists. |
+| [Paper](docs/Paper.md) | Container with background. |
+| [SideMenu](docs/SideMenu.md) | Navigation menu for desktop. |
+| [SimpleGrid](docs/SimpleGrid.md) | Grid with columns of equal width. |
+| [Space](docs/Space.md) | Empty space of a given size. |
+| [Stack](docs/Stack.md) | Vertical layout. |
+| [Swatch](docs/Swatch.md) | Colour sample. |
+| [TopBar](docs/TopBar.md) | Sticky bar at the top of a page or window. |
 
 ### Text
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [CenterTitle](docs/CenterTitle.md) | The one line of an empty page. |
-| [Code](docs/Code.md) | A short code, or a number that is read letter by letter. |
-| [Text](docs/Text.md) | A text in the sizes and colours of the theme. |
-| [Title](docs/Title.md) | A heading. |
+| [CenterTitle](docs/CenterTitle.md) | Title for an empty page. |
+| [Code](docs/Code.md) | Inline code. |
+| [Text](docs/Text.md) | Text with size, weight and colour. |
+| [Title](docs/Title.md) | Heading. |
 
 ### Buttons
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [ActionIcon](docs/ActionIcon.md) | A button with nothing but an icon. |
-| [Button](docs/Button.md) | A button with a text, and icons beside it. |
+| [ActionIcon](docs/ActionIcon.md) | Icon button. |
+| [Button](docs/Button.md) | Button with optional icons. |
 
 ### Fields
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Autocomplete](docs/Autocomplete.md) | A text field with suggestions below it. Any other text is as good. |
-| [Checkbox](docs/Checkbox.md) | A box to tick, with its label. |
-| [ChipGroup](docs/ChipGroup.md) | Any number of things to choose, all in sight. |
-| [NativeSelect](docs/NativeSelect.md) | One of a list, with the list of the browser or the phone. |
-| [NumberInput](docs/NumberInput.md) | A field for a number, with arrows to step. |
-| [PasswordInput](docs/PasswordInput.md) | A field for a password, with a button that shows it. |
-| [RadioGroup](docs/RadioGroup.md) | One of several, all in sight, each with its label. |
-| [RowText](docs/RowText.md) | A text in a table row that is changed where it stands. |
-| [SegmentedControl](docs/SegmentedControl.md) | One of a few, as buttons side by side. |
-| [Switch](docs/Switch.md) | Something that is on or off, and counts at once. |
-| [Textarea](docs/Textarea.md) | A field for a text of several lines. |
-| [TextInput](docs/TextInput.md) | A field for a text of one line. |
+| [Autocomplete](docs/Autocomplete.md) | Text input with suggestions. Free text allowed. |
+| [Checkbox](docs/Checkbox.md) | Checkbox with label. |
+| [ChipGroup](docs/ChipGroup.md) | Multiple selection as chips. |
+| [NativeSelect](docs/NativeSelect.md) | Native `<select>`. |
+| [NumberInput](docs/NumberInput.md) | Number input with step buttons. |
+| [PasswordInput](docs/PasswordInput.md) | Password input with show button. |
+| [RadioGroup](docs/RadioGroup.md) | Single selection as radio buttons. |
+| [RowText](docs/RowText.md) | Editable text in a table row. |
+| [SegmentedControl](docs/SegmentedControl.md) | Single selection as a row of buttons. |
+| [Switch](docs/Switch.md) | Toggle switch. |
+| [Textarea](docs/Textarea.md) | Multi-line text input. |
+| [TextInput](docs/TextInput.md) | Single-line text input. |
 
 ### Tables, lists and data
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Accordion](docs/Accordion.md) | A line that opens to show more. |
-| [EditableText](docs/EditableText.md) | A text that asks for a new value when it is clicked. |
-| [Facts](docs/Facts.md) | What is known about one thing: a line for each, with its name and its value. |
-| [Figure](docs/Figure.md) | A number that counts, with what it is. |
-| [Image](docs/Image.md) | A picture that keeps its room while it loads. |
-| [List](docs/List.md) | A few lines below one another, with a rule between them. |
-| [OrderedList](docs/OrderedList.md) | Rows in an order that the user sets, with arrows or by the number of the place. |
-| [PageSelector](docs/PageSelector.md) | The page of a long list, with arrows to the one before and the next. |
-| [RowPlace](docs/RowPlace.md) | The place of a table row, as a number that can be changed and two arrows. |
-| [Scrollable](docs/Scrollable.md) | A part of a page or a window that scrolls on its own. |
-| [SkeletonCards](docs/SkeletonCards.md) | Stands in for the cards of a list while they load. |
-| [SkeletonRows](docs/SkeletonRows.md) | Stands in for the rows of a table while they load. |
-| [Table](docs/Table.md) | A table whose titles stay in view, for ordinary rows and cells. |
-| [Timeline](docs/Timeline.md) | What happened, one after the other, along a line. |
+| [Accordion](docs/Accordion.md) | Collapsible section. |
+| [EditableText](docs/EditableText.md) | Text that opens a prompt on click. |
+| [Facts](docs/Facts.md) | List of labels and values. |
+| [Figure](docs/Figure.md) | Large number with label. |
+| [Image](docs/Image.md) | Image with fixed aspect ratio. |
+| [List](docs/List.md) | List with dividers. |
+| [OrderedList](docs/OrderedList.md) | List that the user can reorder. |
+| [PageSelector](docs/PageSelector.md) | Pagination. |
+| [RowPlace](docs/RowPlace.md) | Position of a table row, with buttons to move it. |
+| [Scrollable](docs/Scrollable.md) | Scroll container. |
+| [SkeletonCards](docs/SkeletonCards.md) | Placeholder for a list of `ListCard`. |
+| [SkeletonRows](docs/SkeletonRows.md) | Placeholder for table rows. |
+| [Table](docs/Table.md) | Table with sticky header. |
+| [Timeline](docs/Timeline.md) | Vertical list of events. |
 
 ### Dates
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Calendar](docs/Calendar.md) | A month to choose a day from, or a year to choose a month from. |
-| [DatePicker](docs/DatePicker.md) | A field for a day or a month, with a calendar. |
-| [DateSwitch](docs/DateSwitch.md) | The day or the month a page is about, with arrows to the one before and the next. |
-| [MonthGrid](docs/MonthGrid.md) | A month over the whole width, with room in each day for what the app has there. |
+| [Calendar](docs/Calendar.md) | Inline calendar to select a day or month. |
+| [DatePicker](docs/DatePicker.md) | Field to select a day or month. |
+| [DateSwitch](docs/DateSwitch.md) | Day or month with previous and next buttons. |
+| [MonthGrid](docs/MonthGrid.md) | Month view with custom content per day. |
 
 ### Feedback
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Alert](docs/Alert.md) | A message that stands on the page. |
-| [Badge](docs/Badge.md) | A few words with a ground: a state, a tag, a count. |
-| [Loader](docs/Loader.md) | A ring that turns while something loads. |
-| [Overlay](docs/Overlay.md) | Covers its parent while that can't be used. |
-| [Progress](docs/Progress.md) | How much of something is done, with a text on it. |
-| [Skeleton](docs/Skeleton.md) | Stands in for something that loads, or covers it meanwhile. |
-| [SkeletonTable](docs/SkeletonTable.md) | Stands in for a whole table or list while it loads. |
-| [Tooltip](docs/Tooltip.md) | A few words beside something, under the mouse or with the focus. |
+| [Alert](docs/Alert.md) | Message box. |
+| [Badge](docs/Badge.md) | Small label for a status or tag. |
+| [Loader](docs/Loader.md) | Spinner. |
+| [Overlay](docs/Overlay.md) | Covers its parent. |
+| [Progress](docs/Progress.md) | Progress bar with text. |
+| [Skeleton](docs/Skeleton.md) | Placeholder while loading. |
+| [SkeletonTable](docs/SkeletonTable.md) | Placeholder for a table or list. |
+| [Tooltip](docs/Tooltip.md) | Tooltip on hover and focus. |
 
 ### Menus
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Dropdown](docs/Dropdown.md) | A button that opens a small panel, for filters for example. |
-| [Menu](docs/Menu.md) | A button that opens a list of things to do. |
+| [Dropdown](docs/Dropdown.md) | Button that opens a panel. |
+| [Menu](docs/Menu.md) | Button that opens a list of actions. |
 
 ### Windows
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Modals](docs/Modals.md) | Shows the windows that `modals` opens, and the questions it asks. |
+| [Modals](docs/Modals.md) | Renders windows opened with `modals`. |
 
 ### Notifications
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Notification](docs/Notification.md) | One message with a coloured edge, on its own in a page. |
-| [Notifications](docs/Notifications.md) | Shows what `notifications` has to say, at the edge of the screen. |
+| [Notification](docs/Notification.md) | Inline notification. |
+| [Notifications](docs/Notifications.md) | Renders notifications sent with `notifications`. |
 
 ### Charts
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [BarList](docs/BarList.md) | Compares things that have a name: a bar for each, with its number beside it. |
-| [ChartFrame](docs/ChartFrame.md) | A chart under its title, with a button that shows its numbers as a table. |
-| [ColumnChart](docs/ColumnChart.md) | Numbers over time as columns, with areas and lines to compare them with. |
+| [BarList](docs/BarList.md) | Horizontal bar chart with values. |
+| [ChartFrame](docs/ChartFrame.md) | Chart with a title and a table view. |
+| [ColumnChart](docs/ColumnChart.md) | Column chart with optional areas and lines. |
 
 ### Touch
 
-| Component | What it is |
+| Component | Description |
 | --- | --- |
-| [Press](docs/Press.md) | Makes everything that is touched answer at once, on a phone. |
+| [Press](docs/Press.md) | Touch feedback for all buttons on phones. |
 
 <!-- end -->
 
 ## Functions
 
-| Function | What it does |
+| Function | Description |
 | --- | --- |
-| [modals](docs/Modals.md#modals-1) | Opens windows, and asks: `alert`, `confirm`, `prompt`, `select` |
-| [notifications](docs/Notifications.md#notifications-1) | Says that something worked, or not |
-| [pickPeriod, nextPeriod](docs/Calendar.md#a-period) | A first and a last day |
-| [RowOrder](docs/RowPlace.md#roworder) | The order of table rows that the user sets |
-| [setTexts](docs/functions.md#settexts) | The words of the components, in the language of the app |
-| [fieldsAreValid](docs/functions.md#fieldsarevalid) | Whether all fields took what is in them |
-| [hotkeys](docs/functions.md#hotkeys) | Keys that work while a component is there |
-| [onScan](docs/functions.md#onscan) | Codes from a hand scanner |
-| [inView](docs/functions.md#inview) | Whether an element can be seen |
-| [onPhone](docs/functions.md#onphone) | Whether this is a phone |
-| [reset](docs/functions.md#reset) | Closes everything, for tests |
+| [modals](docs/Modals.md#modals-1) | Windows, alerts, confirmations and prompts |
+| [notifications](docs/Notifications.md#notifications-1) | Notifications |
+| [pickPeriod](docs/Calendar.md#pickperiod) | Period selection in a window |
+| [nextPeriod](docs/Calendar.md#nextperiod) | Period selection with `Calendar` |
+| [RowOrder](docs/RowPlace.md#roworder) | Order of table rows |
+| [setTexts](docs/functions.md#settexts) | Translations |
+| [fieldsAreValid](docs/functions.md#fieldsarevalid) | Form validation |
+| [hotkeys](docs/functions.md#hotkeys) | Keyboard shortcuts |
+| [onScan](docs/functions.md#onscan) | Barcode scanner input |
+| [inView](docs/functions.md#inview) | Element visibility |
+| [onPhone](docs/functions.md#onphone) | Phone detection |
+| [reset](docs/functions.md#reset) | Reset for tests |
 
 ## Guides
 
-| Guide | What it is about |
+| Guide | Description |
 | --- | --- |
-| [Shared](docs/shared.md) | Margins, sizes, colours, values: what all components have in common |
-| [Layout](docs/layout.md) | What stays in view, and what scrolls |
-| [Phones](docs/phones.md) | What is different there |
-| [Coming from svelteui](docs/svelteui.md) | What is called differently here |
-| [Changelog](CHANGELOG.md) | What is new in each version |
+| [Shared](docs/shared.md) | Spacing, sizes, colours, events |
+| [Layout](docs/layout.md) | Sticky and scrolling parts of pages and windows |
+| [Phones](docs/phones.md) | Phone layout |
+| [svelteui](docs/svelteui.md) | Migration from svelteui |
+| [Changelog](CHANGELOG.md) | Changes by version |
 
 ## Theme
 
-All colours, sizes and radii are variables in [theme.css](src/lib/theme.css), with what each is for. An app sets its own after importing it:
+Dark by default. Colours, sizes and radii are CSS variables, see [theme.css](src/lib/theme.css). Override them after the import:
 
 ```css
 :root {
 	--ui-background: #10151c;
-	--ui-accent-fill: #087f5b;  /* and fill-hover, on, ink, line, solid, tint, tint-hover */
+	--ui-accent-fill: #087f5b;
 	--ui-title-weight: 700;
 }
 ```
 
-Dark is the default. A light theme needs nothing but other variables: [light.css](src/example/light.css) is a start.
+Light theme: [light.css](src/example/light.css).
 
-## Good to know
+## Browsers
 
-- **In the browser only.** Windows and notifications are kept once per page, not per user: don't open them while rendering on a server.
-- **One copy per page.** With two versions of the package installed, what one opens the other does not show. `pnpm why -r @viancorp/ui` lists them.
+Safari 15.4, Chrome 98, Edge 98, Firefox 94. Set `build.target` accordingly.
 
-### Browsers
+## Development
 
-Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for them (`build.target`). What is lost in older ones:
+Run `corepack pnpm install`, then in `packages/ui`:
 
-| Below | What is lost |
+| Command | Description |
 | --- | --- |
-| Safari 15.5, Chrome 102, Firefox 112 (`inert`) | A screen reader can read what is behind a window. Focus and Tab stay inside all the same |
-| Safari 16 (`overscroll-behavior`) | The page behind a window can scroll along at its end |
-| Chrome 108, Firefox 101 (`dvh`) | On a phone a page is a little higher than what the browser's own bars leave |
+| `pnpm dev` | Examples on http://127.0.0.1:3010 |
+| `pnpm check` | Type check |
+| `pnpm test` | Unit tests |
+| `pnpm test:browser` | Browser tests |
+| `pnpm readmes` | Generates the prop tables and the component list |
 
-## Work on it
-
-`corepack pnpm install`, then in `packages/ui`:
-
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Every component in every state, on http://127.0.0.1:3010 |
-| `pnpm check` | Types |
-| `pnpm test` | Logic, the readmes, and that nothing is too new for the browsers above |
-| `pnpm test:browser` | Behaviour, in Chromium |
-| `pnpm readmes` | Writes the tables of parameters and the list of components from the code |
-
-A push to master runs all tests, and publishes the version in `package.json` if it is not on npmjs.com yet. Its changes are in the [changelog](CHANGELOG.md). Never `npm publish`: only pnpm takes the paths to `dist` from `publishConfig`.
+Pushing a new version to master publishes it to npm.
 
 ## License
 

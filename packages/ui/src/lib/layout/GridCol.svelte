@@ -2,11 +2,11 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface GridColProps extends BoxProps {
-		/** How many of the grid's columns it takes. All of them if not given. `auto` takes what the others leave. */
+		/** Number of grid columns. `auto`: remaining width. Default: full width. */
 		span?: number | 'auto';
-		/** As wide as that on every screen, in place of a `span`: a list beside something that takes the rest. `max-content` is as wide as what is in it. */
+		/** Fixed width, instead of `span`. */
 		width?: Length;
-		/** Stays in view while the others scroll. For what is not higher than the screen */
+		/** Sticky while other columns scroll. */
 		stays?: boolean;
 	}
 </script>

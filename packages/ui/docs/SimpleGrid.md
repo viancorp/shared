@@ -1,6 +1,6 @@
 # SimpleGrid
 
-Columns that are all equally wide.
+Grid with columns of equal width.
 
 ## Example
 
@@ -16,27 +16,23 @@ Columns that are all equally wide.
 </SimpleGrid>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SimpleGridProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `cols` | `number` | `1` | How many columns, all equally wide. |
-| `atLeast` | [`Length`](shared.md#sizes-and-lengths) | | In place of `cols`: as many columns as fit, none of them narrower than that. |
-| `spacing` | [`Length`](shared.md#sizes-and-lengths) | `'md'` | Between columns and rows. |
+| `cols` | `number` | `1` | Number of columns. |
+| `atLeast` | [`Length`](shared.md#size-and-length) | | Minimum column width, instead of `cols`. |
+| `spacing` | [`Length`](shared.md#size-and-length) | `'md'` | Gap between columns and rows. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- For columns of different widths there is [Grid](Grid.md).
 
 ---
 

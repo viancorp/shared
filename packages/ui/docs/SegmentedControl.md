@@ -1,6 +1,6 @@
 # SegmentedControl
 
-One of a few, as buttons side by side.
+Single selection as a row of buttons.
 
 ## Example
 
@@ -14,29 +14,25 @@ One of a few, as buttons side by side.
 <SegmentedControl bind:value={view} items={[{value: 'covers', label: 'Covers'}, {value: 'list', label: 'List'}]}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SegmentedControlProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | [`Choice`](shared.md#things-to-choose-from)`[]` | **required** | What there is to choose from. |
-| `value` | `string` \| `number` \| `null` | | The chosen one. Also `bind:value`. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | Of its buttons. |
-| `vertical` | `boolean` | `false` | One below the other. |
-| `disabled` | `boolean` | `false` | Shows the choice, but it can't be changed. |
+| `items` | [`Choice`](shared.md#choice)`[]` | **required** | Options. |
+| `value` | `string` \| `number` \| `null` | | Selected value. Bindable. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `vertical` | `boolean` | `false` | Vertical layout. |
+| `disabled` | `boolean` | `false` | Disables all options. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(value: string \| number) => void` | The value that was chosen. |
+| `onchange` | `(value: string \| number) => void` | Called with the new value. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- It is for what changes the page: a view, a period. In a form there is [RadioGroup](RadioGroup.md).
 
 ---
 

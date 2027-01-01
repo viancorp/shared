@@ -4,11 +4,11 @@
 	import type {Color, SpacingProps} from '../style.js';
 
 	export interface SwatchProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color' | 'children'>, SpacingProps {
-		/** Also a `var(...)` of the app. None: the ground of its place */
+		/** Colour, including `var(...)`. */
 		color?: Color;
-		/** As what is closed, see `--ui-hatch` */
+		/** Hatched background. */
 		hatched?: boolean;
-		/** Only the edge has the colour. */
+		/** Border only. */
 		outline?: boolean;
 	}
 </script>

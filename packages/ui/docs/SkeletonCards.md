@@ -1,6 +1,6 @@
 # SkeletonCards
 
-Stands in for the cards of a list while they load.
+Placeholder for a list of `ListCard`.
 
 ## Example
 
@@ -18,22 +18,17 @@ Stands in for the cards of a list while they load.
 {/each}
 ```
 
-## Parameters
+## Props
 
 <!-- props: SkeletonCardsProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `cards` | `number` | `6` | How many stand in. |
-| `actions` | `number` | `0` | How many buttons a card has at its right end. |
-| `low` | `boolean` | `false` | For low rows: cards with a `start`. |
+| `cards` | `number` | `6` | Number of cards. |
+| `actions` | `number` | `0` | Number of buttons per card. |
+| `low` | `boolean` | `false` | Low cards, as a `ListCard` with `start`. |
 
 <!-- end -->
-
-## Notes
-
-- They are as high as a [ListCard](ListCard.md) with a name, a line and tags, so nothing moves when the data comes.
-- What is quick to load never shows them. They fade towards the last one, because how many there will be is not known.
 
 ---
 

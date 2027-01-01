@@ -1,6 +1,6 @@
 # Title
 
-A heading.
+Heading.
 
 ## Example
 
@@ -12,33 +12,28 @@ A heading.
 <Title order={3}>Albums</Title>
 ```
 
-## Parameters
+## Props
 
 <!-- props: TitleProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `order` | `1` \| `2` \| `3` \| `4` \| `5` \| `6` | `1` | Level of the heading, 1 to 6. It sets the size too. |
-| `size` | [`Length`](shared.md#sizes-and-lengths) | | Of its letters. |
-| `weight` | `'normal'` \| `'medium'` \| `'semibold'` \| `'bold'` \| `number` | | How bold it is. |
-| `color` | `'dimmed'` \| `'strong'` \| [`Color`](shared.md#colours) | | `strong` stands out, `dimmed` steps back. |
-| `align` | `'left'` \| `'center'` \| `'right'` | `'left'` | In its width. |
-| `noWrap` | `boolean` | `false` | On one line, also when there is too little room. |
-| `digits` | `boolean` | `false` | All digits equally wide: for what is counted, or stands below one another. |
-| `lineHeight` | `number` | | Of the size of its letters. 1 if not given. |
+| `order` | `1` \| `2` \| `3` \| `4` \| `5` \| `6` | `1` | Heading level. Sets the font size. |
+| `size` | [`Length`](shared.md#size-and-length) | | Font size. |
+| `weight` | `'normal'` \| `'medium'` \| `'semibold'` \| `'bold'` \| `number` | | Font weight. |
+| `color` | `'dimmed'` \| `'strong'` \| [`Color`](shared.md#color) | | Text colour. |
+| `align` | `'left'` \| `'center'` \| `'right'` | `'left'` | Text alignment. |
+| `noWrap` | `boolean` | `false` | Disables wrapping. |
+| `digits` | `boolean` | `false` | Digits of equal width. |
+| `lineHeight` | `number` | | Line height. Default: 1. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its element.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of the element.
 
 <!-- end -->
-
-## Notes
-
-- The sizes are 34, 26, 22, 18, 16 and 14 pixels, from `order` 1 to 6. `size` sets another one and leaves the level as it is.
-- Without a `weight` and a `color` it has `--ui-title-weight` and `--ui-title`.
 
 ---
 

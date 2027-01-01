@@ -1,6 +1,6 @@
 # Notification
 
-One message with a coloured edge, on its own in a page.
+Inline notification.
 
 ## Example
 
@@ -14,33 +14,28 @@ One message with a coloured edge, on its own in a page.
 </Notification>
 ```
 
-## Parameters
+## Props
 
 <!-- props: NotificationProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | **required** | The message. More about it is what is in it. |
-| `color` | [`Color`](shared.md#colours) | `'accent'` | Of its edge. |
-| `loading` | `boolean` | `false` | A spinner in place of the edge. |
-| `action` | [`NotificationAction`](Notifications.md#notificationaction) | | One button, to undo for example. |
+| `title` | `string` | **required** | Message. |
+| `color` | [`Color`](shared.md#color) | `'accent'` | Colour of the edge. |
+| `loading` | `boolean` | `false` | Shows a spinner. |
+| `action` | [`NotificationAction`](Notifications.md#notificationaction) | | Action button. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onclose` | `() => void` | Shows a cross. |
+| `onclose` | `() => void` | Called on close. Shows a close button. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- Those that come and go by themselves are shown by [notifications](Notifications.md).
-- A message that belongs to the page is an [Alert](Alert.md).
 
 ---
 

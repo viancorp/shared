@@ -1,6 +1,6 @@
 # Text
 
-A text in the sizes and colours of the theme.
+Text with size, weight and colour.
 
 ## Example
 
@@ -13,33 +13,28 @@ A text in the sizes and colours of the theme.
 <Text digits element="span" weight="semibold">1,204</Text>
 ```
 
-## Parameters
+## Props
 
 <!-- props: TextProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `element` | `string` | `'div'` | Tag to draw it as. |
-| `size` | [`Length`](shared.md#sizes-and-lengths) | `'md'` | Of its letters. |
-| `weight` | `'normal'` \| `'medium'` \| `'semibold'` \| `'bold'` \| `number` | `'normal'` | How bold it is. |
-| `color` | `'dimmed'` \| `'strong'` \| [`Color`](shared.md#colours) | | `strong` stands out, `dimmed` steps back. |
-| `align` | `'left'` \| `'center'` \| `'right'` | `'left'` | In its width. |
-| `noWrap` | `boolean` | `false` | On one line, also when there is too little room. |
-| `digits` | `boolean` | `false` | All digits equally wide: for what is counted, or stands below one another. |
-| `lineHeight` | `number` | | Of the size of its letters. 1 if not given. |
+| `element` | `string` | `'div'` | HTML tag. |
+| `size` | [`Length`](shared.md#size-and-length) | `'md'` | Font size. |
+| `weight` | `'normal'` \| `'medium'` \| `'semibold'` \| `'bold'` \| `number` | `'normal'` | Font weight. |
+| `color` | `'dimmed'` \| `'strong'` \| [`Color`](shared.md#color) | | Text colour. |
+| `align` | `'left'` \| `'center'` \| `'right'` | `'left'` | Text alignment. |
+| `noWrap` | `boolean` | `false` | Disables wrapping. |
+| `digits` | `boolean` | `false` | Digits of equal width. |
+| `lineHeight` | `number` | | Line height. Default: 1. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its element.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of the element.
 
 <!-- end -->
-
-## Notes
-
-- It is a `<div>`. `element="span"` stands in a line, `element="p"` is a paragraph.
-- A heading is a [Title](Title.md).
 
 ---
 

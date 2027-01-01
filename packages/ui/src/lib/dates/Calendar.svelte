@@ -8,28 +8,28 @@
 
 	/** Which days there are to choose from */
 	export interface CalendarLimits {
-		/** The first day that can be chosen */
+		/** First selectable day. */
 		min?: Date | null;
-		/** The last day that can be chosen */
+		/** Last selectable day. */
 		max?: Date | null;
-		/** Days that stand out, but can be chosen */
+		/** Highlights days. */
 		marked?: (date: Date) => boolean;
-		/** Days with a line below, for a second reason to stand out */
+		/** Underlines days. */
 		underlined?: (date: Date) => boolean;
-		/** Language of the names. The page's own if not given. */
+		/** Language of month and day names. */
 		locale?: string;
 	}
 
 	export interface CalendarProps extends CalendarLimits, Omit<BoxProps, 'onchange' | 'children' | 'autofocus'> {
-		/** The chosen day */
+		/** Selected day. */
 		value?: Date | null;
-		/** First and last day of a period. It may still have no end. */
+		/** Selected period: first and last day. */
 		range?: [Date | null, Date | null];
-		/** What is chosen. A month is its first day. */
+		/** Selects a day or a month. A month is its first day. */
 		unit?: 'day' | 'month';
-		/** The day that was chosen, or the first day of the month */
+		/** Called with the selected day. */
 		onchange?: (date: Date) => void;
-		/** Puts the cursor on the chosen day */
+		/** Focuses the selected day. */
 		autofocus?: boolean;
 	}
 </script>

@@ -5,19 +5,19 @@
 	import type {Color, Size, SpacingProps} from '../style.js';
 
 	export interface CheckboxProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'color' | 'children' | 'width'>, SpacingProps {
-		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
+		/** Checked state. */
 		checked?: boolean | null;
-		/** Whether it is on now */
+		/** Called with the new state. */
 		onchange?: (checked: boolean) => void;
-		/** Neither on nor off: some of the things it stands for are */
+		/** Indeterminate state. */
 		indeterminate?: boolean;
-		/** Beside the box. A click on it counts too. */
+		/** Label. */
 		label?: string;
-		/** An icon in place of the tick */
+		/** Icon instead of the check mark. */
 		mark?: Snippet;
-		/** Of the box and its label */
+		/** Size. */
 		size?: Size;
-		/** Of the box when it is on */
+		/** Colour when checked. */
 		color?: Color;
 	}
 </script>

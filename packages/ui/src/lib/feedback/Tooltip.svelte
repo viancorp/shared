@@ -8,19 +8,19 @@
 	import type {Side} from '../floating/place.js';
 
 	export interface TooltipProps extends Omit<BoxProps, 'color'> {
-		/** A text, or a snippet to draw more */
+		/** Content. */
 		label: string | number | Snippet;
-		/** The side it stands at. Where it has no room it takes the other one. */
+		/** Preferred side. */
 		position?: Side;
-		/** Opened and closed by the app, not by the mouse */
+		/** Controls visibility. Default: on hover and focus. */
 		open?: boolean;
-		/** Shows nothing */
+		/** Disables the tooltip. */
 		disabled?: boolean;
-		/** Pixels between the two */
+		/** Distance in pixels. */
 		gutter?: number;
-		/** Of its ground */
+		/** Background colour. */
 		color?: Color;
-		/** Lets it be clicked, if there is something to click */
+		/** Makes the tooltip clickable. */
 		allowPointerEvents?: boolean;
 	}
 </script>

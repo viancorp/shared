@@ -1,6 +1,6 @@
 # Menu
 
-A button that opens a list of things to do.
+Button that opens a list of actions.
 
 ## Example
 
@@ -17,45 +17,45 @@ A button that opens a list of things to do.
 </Menu>
 ```
 
-## Parameters
+## Props
 
 <!-- props: MenuProps -->
 
-| Parameter | Type | What it does |
+| Prop | Type | Description |
 | --- | --- | --- |
-| `at` | `HTMLElement` \| `null` | What it stands beside while it is open: what was clicked, usually. It is closed while there is none. |
-| `title` | `string` | With `at`: says at its top what it is about. A line break is one. |
+| `at` | `HTMLElement` \| `null` | Element to open beside, instead of `control`. Closed if empty. |
+| `title` | `string` | Title. Required with `at`. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `control` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[DropdownControl]>` | The button, with the attributes it is given: `<Button {...attributes}>Filters</Button>`. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in the panel. |
+| `control` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[DropdownControl]>` | Button that opens it. Receives the attributes to set on the button. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onclose` | `() => void` | With `at`: it wants to close, and the app takes `at` away. |
+| `onclose` | `() => void` | Called on close. Required with `at`, has to clear it. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Menu.Item
 
-One thing to do. The menu closes with it.
+Action.
 
 <!-- props: MenuItemProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<button>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<button>`.
 
 <!-- end -->
 
 ## Beside an element
 
-Without a button of its own a menu stands beside any element, for as long as it is given one as `at`: a day of a [MonthGrid](MonthGrid.md), for example. It takes a `title` and an `onclose`, and no `control`.
+With `at` instead of `control`, e.g. for a day of a [MonthGrid](MonthGrid.md).
 
 ```svelte
 <script lang="ts">
@@ -70,15 +70,6 @@ Without a button of its own a menu stands beside any element, for as long as it 
 	{/each}
 </Menu>
 ```
-
-`onclose` comes after the `onclick` of an entry, so that one still knows what was open. A click beside such a menu closes it and does nothing else.
-
-## Notes
-
-- It closes with Escape, which leaves a window around it open, with a click beside it, and when the button scrolls out of view.
-- The arrows, Home and End go through the entries. None has the focus when it opens, so the Enter of a scanner chooses nothing.
-- It stays on the screen, and a list or window that scrolls does not cut it off.
-- With fields in it, filters for example, it is a [Dropdown](Dropdown.md).
 
 ---
 

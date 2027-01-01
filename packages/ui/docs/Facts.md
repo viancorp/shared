@@ -1,6 +1,6 @@
 # Facts
 
-What is known about one thing: a line for each, with its name and its value.
+List of labels and values.
 
 ## Example
 
@@ -15,40 +15,35 @@ What is known about one thing: a line for each, with its name and its value.
 </Facts>
 ```
 
-## Parameters
+## Props
 
 <!-- props: FactsProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<dl>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<dl>`.
 
 <!-- end -->
 
 ## Facts.Item
 
-One line. Its value is what is in it.
+Label and value.
 
 <!-- props: FactsItemProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | What it is. Its value is what is in it. |
+| `label` | `string` | **required** | Label. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-Everything else goes to its `<div>`.
+Also: attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- The names are as wide as the longest. A long value breaks.
-- For many things there is a [Table](Table.md).
 
 ---
 

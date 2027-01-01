@@ -2,13 +2,13 @@
 	import type {BoxProps} from '../style.js';
 
 	export interface PageSelectorProps extends Omit<BoxProps, 'onchange' | 'children'> {
-		/** The first is 0 */
+		/** Current page, starting at 0. */
 		page: number;
-		/** Above it, as above the fields beside it */
+		/** Label. */
 		label?: string;
-		/** How many there are. With 0 it says 1/1. */
+		/** Number of pages. */
 		totalPages: number;
-		/** The new page, counted from 0 */
+		/** Called with the new page. */
 		onchange?: (page: number) => void;
 	}
 </script>

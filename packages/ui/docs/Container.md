@@ -1,6 +1,6 @@
 # Container
 
-Keeps a page from getting wider than is good to read, in the middle of the screen.
+Centred container with a maximum width.
 
 ## Example
 
@@ -12,25 +12,21 @@ Keeps a page from getting wider than is good to read, in the middle of the scree
 <Container size="sm"><Text>No wider than 720 pixels</Text></Container>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ContainerProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | [`Size`](shared.md#sizes-and-lengths) \| `number` | `'md'` | Widest its contents get: a size, or pixels. |
+| `size` | [`Size`](shared.md#size-and-length) \| `number` | `'md'` | Maximum content width: size or pixels. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- The sizes are 540, 720, 960, 1140 and 1320 pixels, from `xs` to `xl`, without the padding at the sides.
 
 ---
 

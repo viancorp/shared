@@ -1,6 +1,6 @@
 # Accordion
 
-A line that opens to show more.
+Collapsible section.
 
 ## Example
 
@@ -16,27 +16,23 @@ A line that opens to show more.
 </Accordion>
 ```
 
-## Parameters
+## Props
 
 <!-- props: AccordionProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'default'` \| `'filled'` | `'default'` | `filled` has a background while it is open, `default` a line below. |
+| `variant` | `'default'` \| `'filled'` | `'default'` | `filled`: background while open. `default`: border below. |
+| `open` | `boolean` | | Open state. Bindable. |
 
-| Snippet | Type | Default | What it does |
+| Snippet | Type | Default | Description |
 | --- | --- | --- | --- |
-| `control` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | **required** | The line that is always there. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | What is in it. |
+| `control` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | **required** | Header. Always visible. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<details>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<details>`.
 
 <!-- end -->
-
-## Notes
-
-- It is a `<details>`: `open` is its attribute, and can be bound.
-- Several in a row are independent of one another.
 
 ---
 

@@ -7,13 +7,13 @@
 	import type {CalendarLimits} from './Calendar.svelte';
 
 	export interface DateSwitchProps extends CalendarLimits, Omit<BoxProps, 'onchange' | 'children'> {
-		/** The day that is shown */
+		/** Current day. */
 		value: Date;
-		/** The new day, at midnight */
+		/** Called with the new day. */
 		onchange?: (date: Date) => void;
-		/** What it goes through. A month is its first day. */
+		/** Switches days or months. A month is its first day. */
 		unit?: 'day' | 'month';
-		/** How the day is written. 31/12/26 or what the language makes of it, if not given, and a month as "December 2026". */
+		/** Date format. */
 		format?: (date: Date) => string;
 	}
 </script>

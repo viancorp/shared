@@ -6,15 +6,15 @@
 	export interface NativeSelectProps<Value extends string | number = string> extends
 		Omit<HTMLSelectAttributes, 'value' | 'onchange' | 'size' | 'multiple' | 'children' | keyof FieldProps>,
 		FieldProps {
-		/** Always what is shown, also if it is not in `items`. To be able to refuse a choice: `bind:value={() => value, ask}`. */
+		/** Selected value. */
 		value?: Value | null;
-		/** The value that was chosen */
+		/** Called with the new value. */
 		onchange?: (value: Value) => void;
-		/** What there is to choose from */
+		/** Options. */
 		items: readonly Choice<Value>[];
-		/** Shown while there is no value */
+		/** Text while nothing is selected. */
 		placeholder?: string;
-		/** In place of the arrows. A click on it opens the list. */
+		/** Content instead of the arrows. */
 		rightSection?: FieldProps['rightSection'];
 	}
 </script>

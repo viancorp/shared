@@ -1,6 +1,6 @@
 # SideMenu
 
-The main pages of an app on a PC, along the left edge.
+Navigation menu for desktop.
 
 ## Example
 
@@ -29,35 +29,33 @@ The main pages of an app on a PC, along the left edge.
 </AppFrame>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SideMenuProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | [`BottomMenuItem`](BottomMenu.md#bottommenuitem)`[]` | **required** | The pages, from top to bottom. |
-| `itemsAtEnd` | [`BottomMenuItem`](BottomMenu.md#bottommenuitem)`[]` | `[]` | The same at the lower end: "Sign out", for example. |
-| `value` | `string` \| `null` | | The one that is lit. Also on the pages below it, a search for example. |
+| `items` | [`BottomMenuItem`](BottomMenu.md#bottommenuitem)`[]` | **required** | Menu items. |
+| `itemsAtEnd` | [`BottomMenuItem`](BottomMenu.md#bottommenuitem)`[]` | `[]` | Menu items at the bottom. |
+| `value` | `string` \| `null` | | Active item. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `icon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[item: BottomMenuItem]>` | Draws the icon of an item, before its name. |
-| `header` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Above the items: the name of the app, or its logo. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Below the items. |
+| `icon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[item: BottomMenuItem]>` | Icon of an item. |
+| `header` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content above the items. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content below the items. |
 
-| Event | Type | Default | What it does |
+| Event | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onselect` | `(value: string) => void` | **required** | Also for the one that is lit: from a page below it, it leads back. |
+| `onselect` | `(value: string) => void` | **required** | Called with the value of the clicked item. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Notes
 
-- It goes into the `side` of [AppFrame](AppFrame.md), and is as wide as `--ui-side-bar`, which the app sets.
-- Its items are those of a [BottomMenu](BottomMenu.md#bottommenuitem). A `count` moves nothing when it comes.
-- It scrolls when the screen is too low for it.
+- Width: `--ui-side-bar`.
 
 ---
 

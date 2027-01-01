@@ -3,9 +3,9 @@
 	import type {FieldProps} from './field.js';
 
 	export interface TextInputProps extends Omit<HTMLInputAttributes, 'value' | 'onchange' | 'size' | keyof FieldProps>, FieldProps {
-		/** The text */
+		/** Text. */
 		value?: string | null;
-		/** The new text, once, when the user has finished: Enter, or leaving the field. For every letter there is `oninput`. */
+		/** Called with the new text on Enter or blur. */
 		onchange?: (value: string) => void;
 	}
 </script>

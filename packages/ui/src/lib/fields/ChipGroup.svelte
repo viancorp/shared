@@ -8,13 +8,13 @@
 	import type {ChoicesProps} from './Choices.svelte';
 
 	export interface ChipGroupProps<Value extends string | number = string> extends ChoicesProps {
-		/** The chosen ones */
+		/** Selected values. */
 		value?: Value[] | null;
-		/** What there is to choose from */
+		/** Options. */
 		items: readonly Choice<Value>[];
-		/** All that are chosen now */
+		/** Called with all selected values. */
 		onchange?: (value: Value[]) => void;
-		/** Of those that are chosen */
+		/** Colour of selected chips. */
 		color?: Color;
 	}
 </script>

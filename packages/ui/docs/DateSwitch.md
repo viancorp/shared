@@ -1,6 +1,6 @@
 # DateSwitch
 
-The day or the month a page is about, with arrows to the one before and the next.
+Day or month with previous and next buttons.
 
 ## Example
 
@@ -14,34 +14,32 @@ The day or the month a page is about, with arrows to the one before and the next
 <DateSwitch bind:value={day} max={new Date()}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: DateSwitchProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `Date` | **required** | The day that is shown. Also `bind:value`. |
-| `unit` | `'day'` \| `'month'` | `'day'` | What it goes through. A month is its first day. |
-| `format` | `(date: Date) => string` | | How the day is written. 31/12/26 or what the language makes of it, if not given, and a month as "December 2026". |
-| `min` | `Date` \| `null` | | The first day that can be chosen. |
-| `max` | `Date` \| `null` | | The last day that can be chosen. |
-| `marked` | `(date: Date) => boolean` | | Days that stand out, but can be chosen. |
-| `underlined` | `(date: Date) => boolean` | | Days with a line below, for a second reason to stand out. |
-| `locale` | `string` | | Language of the names. The page's own if not given. |
+| `value` | `Date` | **required** | Current day. Bindable. |
+| `unit` | `'day'` \| `'month'` | `'day'` | Switches days or months. A month is its first day. |
+| `format` | `(date: Date) => string` | | Date format. |
+| `min` | `Date` \| `null` | | First selectable day. |
+| `max` | `Date` \| `null` | | Last selectable day. |
+| `marked` | `(date: Date) => boolean` | | Highlights days. |
+| `underlined` | `(date: Date) => boolean` | | Underlines days. |
+| `locale` | `string` | | Language of month and day names. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(date: Date) => void` | The new day, at midnight. |
+| `onchange` | `(date: Date) => void` | Called with the new day. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Notes
 
-- A click on the day opens the calendar.
-- The left and right arrow keys do the same as its arrows.
-- With `unit="month"` it goes with a [MonthGrid](MonthGrid.md): an item that is held at one of its arrows turns the month.
+- The left and right arrow keys also switch.
 
 ---
 

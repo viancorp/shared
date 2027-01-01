@@ -4,15 +4,15 @@
 	import type {TextProps} from '../text/Text.svelte';
 
 	export interface FigureProps extends Omit<BoxProps, 'color' | 'children'>, Pick<TextProps, 'align' | 'color'> {
-		/** What the number is */
+		/** Label. */
 		label: string;
-		/** Keeps its room while it is not known */
+		/** Value. */
 		value?: string | number | null;
-		/** More about it, small: the same of the year before */
+		/** Small additional text. */
 		note?: string;
-		/** Of the value */
+		/** Font size of the value. */
 		size?: Length;
-		/** The value beside its label. Where there is more room it is at the right end: several of them line up, and so do their digits. */
+		/** Label and value on one line. */
 		oneLine?: boolean;
 	}
 </script>

@@ -1,6 +1,6 @@
 # SkeletonRows
 
-Stands in for the rows of a table while they load.
+Placeholder for table rows.
 
 ## Example
 
@@ -25,23 +25,21 @@ Stands in for the rows of a table while they load.
 </Table>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SkeletonRowsProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` | `SkeletonColumn[]` | **required** | What each column has in it: `text`, `number`, `box`, `picture`, or an empty text for one that is often empty. |
-| `rows` | `number` | `12` | How many stand in. |
-| `height` | `number` | `24` | Of what is in a cell, without its padding: as high as the controls of a row, or a line of text. |
+| `columns` | `SkeletonColumn[]` | **required** | Content of each column: `text`, `number`, `box`, `picture` or an empty string. |
+| `rows` | `number` | `12` | Number of rows. |
+| `height` | `number` | `24` | Content height in pixels, without padding. |
 
 <!-- end -->
 
 ## Notes
 
-- It goes into the `<tbody>`: titles and columns are there from the start.
-- For rows with controls `height` is that of the controls: 32, for example.
-- What is quick to load never shows them. They fade towards the last one, because how many there will be is not known.
+- Use inside `<tbody>`.
 
 ---
 

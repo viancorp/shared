@@ -1,6 +1,6 @@
 # MonthGrid
 
-A month over the whole width, with room in each day for what the app has there.
+Month view with custom content per day.
 
 ## Example
 
@@ -24,86 +24,84 @@ A month over the whole width, with room in each day for what the app has there.
 </MonthGrid>
 ```
 
-## Parameters
+## Props
 
 <!-- props: MonthGridProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `month` | `Date` | **required** | Any day of it. Also `bind:month`. |
-| `getState` | `(date: Date) => MonthDayState \| undefined` | | How a day looks. |
-| `adds` | `boolean` | `false` | A click on a day adds something: a plus shows under the mouse. |
-| `loading` | `boolean` | `false` | The days are there, what is in them is on its way. |
-| `lines` | `number` | `2` | So many items fit in a day. One more, and all of them are lower. What does not fit then is cut off. |
-| `fills` | `boolean` | `false` | Takes the height that is left on a page, in a window of the whole screen or in a `Stack fits`, but no less than its `lines` need. |
-| `today` | `Date` | now | The day that is marked as such, if the clock of this device is not the one that counts. |
-| `locale` | `string` | that of the page | Language of the names. The page's own if not given. |
-| `checkMove` | `(key: string, to: Date, from: Date) => boolean \| string \| string[]` | every day does | Whether a day takes it. A text, or several: it does, but this speaks against it. |
+| `month` | `Date` | **required** | Any day of the month. Bindable. |
+| `getState` | `(date: Date) => MonthDayState \| undefined` | | State of a day. |
+| `adds` | `boolean` | `false` | Shows a plus icon on hover. |
+| `loading` | `boolean` | `false` | Shows placeholders instead of items. |
+| `lines` | `number` | `2` | Number of items that fit in a day. |
+| `fills` | `boolean` | `false` | Takes the remaining height of the page, full-screen window or `Stack fits`. |
+| `today` | `Date` | today | Day marked as today. |
+| `locale` | `string` | page language | Language of month and day names. |
+| `checkMove` | `(key: string, to: Date, from: Date) => boolean \| string \| string[]` | | Whether an item can be moved to a day. Text: allowed, with a warning. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `day` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[date: Date]>` | What is in a day, below its number: a `MonthGrid.Item` for each thing. |
+| `day` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[date: Date]>` | Content of a day, `MonthGrid.Item` elements. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(month: Date) => void` | The first day of another month: with the keys, or when a move is taken back. |
-| `onselect` | `(date: Date, element: HTMLElement) => void` | A click on a day, not on something in it. The element is there for a `Menu` beside the day. |
-| `onmove` | `(key: string, to: Date, from: Date) => unknown` | An item with this `key` was dropped on another day. With a promise it waits there until that is over. If it fails, or gives `false`, the item goes back. |
+| `onchange` | `(month: Date) => void` | Called with the first day of the new month. |
+| `onselect` | `(date: Date, element: HTMLElement) => void` | Called with the clicked day and its element. |
+| `onmove` | `(key: string, to: Date, from: Date) => unknown` | Called when an item is moved to another day. `false` or a rejected promise moves it back. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ### MonthDayState
 
-What `getState` gives for a day.
-
 <!-- type: MonthDayState -->
 
-| Name | Type | What it does |
+| Property | Type | Description |
 | --- | --- | --- |
-| `hatched` | `boolean` | Closed, for whatever reason. It can still be clicked, and take what is moved. |
-| `warning` | `boolean` | Something needs a look: a sign and an orange frame. |
-| `chosen` | `boolean` | Chosen by the user: an accent frame. |
-| `faded` | `boolean` | Over, for example. |
-| `note` | `string` | Why, for a mouse that rests on it and for screen readers: "Closed: Christmas". |
+| `hatched` | `boolean` | Hatched background, e.g. for closed days. |
+| `warning` | `boolean` | Warning icon and orange border. |
+| `chosen` | `boolean` | Accent border. |
+| `faded` | `boolean` | Dimmed. |
+| `note` | `string` | Tooltip and accessible description. |
 
 <!-- end -->
 
 ## MonthGrid.Item
 
-One line in a day. Outside of a grid it is a sample, for a [Legend](Legend.md).
+Item in a day. Also usable as a sample in a [Legend](Legend.md).
 
 <!-- props: MonthItemProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | Its name. |
-| `short` | `string` | | In place of it where that does not fit, and always on a phone. |
-| `note` | `string` | | More about it, for a mouse that rests on it and for screen readers: "approved". |
-| `key` | `string` | | Its own among the items of a day. `MonthGrid` can move those that have one, if it has an `onmove`. |
-| `color` | [`Color`](shared.md#colours) | | Gray if not given. |
-| `variant` | `'filled'` \| `'light'` \| `'outline'` \| `'subtle'` | `'filled'` | How strong its colour is. `outline` is for what is not certain yet. |
+| `label` | `string` | **required** | Name. |
+| `short` | `string` | | Short name for narrow days and phones. |
+| `note` | `string` | | Tooltip and accessible description. |
+| `key` | `string` | | Unique key within the day. Required for moving. |
+| `color` | [`Color`](shared.md#color) | | Colour. Default: gray. |
+| `variant` | `'filled'` \| `'light'` \| `'outline'` \| `'subtle'` | `'filled'` | Style. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onclick` | `(event: MouseEvent) => void` | A click on it. The day does not hear of it. |
-| `onremove` | `() => void` | Shows a cross under the mouse. The Delete key does the same. A finger needs another way: `onclick` with a `Menu`, for example. |
+| `onclick` | `(event: MouseEvent) => void` | Called on click. |
+| `onremove` | `() => void` | Called on removal. Shows a remove button on hover. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<span>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<span>`.
 
 <!-- end -->
 
-## Moving things to another day
+## Moving items
 
-With an `onmove` each item that has a `key` can be taken to another day.
+Requires `onmove` on the grid and `key` on the item. Works with mouse, touch (long press) and keyboard (Space, arrow keys, Enter).
 
 ```svelte
 <MonthGrid
 	bind:month
 	checkMove={(key, to) => {
-		if (isClosed(to)) return false;                                  // this day does not take it
-		return othersOn(to).map(({name}) => `Same day: ${name}`);        // it does, but this speaks against it
+		if (isClosed(to)) return false;
+		return concertsOn(to).map(({name}) => `Same day: ${name}`);
 	}}
 	onmove={(key, to, from) => save(key, to, from)}
 >
@@ -113,22 +111,7 @@ With an `onmove` each item that has a `key` can be taken to another day.
 </MonthGrid>
 ```
 
-- **With a mouse** at once. **With a finger** after it was held for a moment: one that moves sooner scrolls the page. **With the keyboard** Tab leads to the items, Space lifts one, the arrows and Page up and down choose
-  the day, Enter drops it, Escape gives up. Enter lifts one too, if it has no `onclick`.
-- `checkMove` is asked for every day of the month, and again when the data changes. Days that take the item light up, the others step back. A text, or several, turns the day orange and travels along with the name.
-- Held at an arrow of a [DateSwitch](DateSwitch.md) with `unit="month"` the month turns. At the end of the screen the page scrolls.
-- Let go anywhere else, or after Escape, it slides back, and the month it came from is open again.
-- With a promise from `onmove` the item waits in its new day until that is over. If it fails or gives `false`, the item goes back. What to say about it is up to the app: a message with "Undo", or an error.
-- If the item disappears from its day meanwhile, it is let go.
-
-## Notes
-
-- It always has six weeks, so nothing moves from month to month or while it loads.
-- `lines` makes the days as high as so many items. What does not fit is cut off: let the last one say "+3" where there can be many.
-- `onselect` gives the day and its element, for a [Menu](Menu.md) beside it. With `adds` a plus shows under the mouse.
-- Several days are chosen by the app: `onselect` tells of each click, and `chosen` shows them. An [ActionBar](ActionBar.md) is there for what comes next.
-- `short` of an item stands there where its `label` does not fit, and always on a phone. The cross of `onremove` needs a mouse: a finger needs another way, an `onclick` with a `Menu`, for example.
-- To choose a day there is the small [Calendar](Calendar.md).
+To move an item to another month, hold it over a button of a [DateSwitch](DateSwitch.md) with `unit="month"`.
 
 ---
 

@@ -3,11 +3,11 @@
 	import type {HTMLLiAttributes} from 'svelte/elements';
 
 	export interface ListItemProps extends Omit<HTMLLiAttributes, 'onclick'> {
-		/** Opens something: then all of it is one button. */
+		/** Called on click. Renders the line as a button. */
 		onclick?: (event: MouseEvent & {currentTarget: HTMLButtonElement}) => void;
-		/** Something small before the text: an icon, a colour */
+		/** Content before the text. */
 		start?: Snippet;
-		/** At the right end: a number, a `Badge`, an arrow */
+		/** Content at the right end. */
 		end?: Snippet;
 	}
 </script>

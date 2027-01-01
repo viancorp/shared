@@ -5,25 +5,25 @@
 	import type {Color, Length, Size, SpacingProps} from '../style.js';
 
 	export interface ButtonProps extends Omit<HTMLButtonAttributes, 'color'>, SpacingProps {
-		/** `text` looks like the text it stands in, and has no `size`. */
+		/** Style. `text` looks like plain text and ignores `size`. */
 		variant?: 'filled' | 'light' | 'subtle' | 'outline' | 'text';
-		/** `accent` if not given. A `text` has the colour of its place then. */
+		/** Colour. Default: `accent`, inherited with `variant="text"`. */
 		color?: Color;
-		/** A size, or the height in pixels */
+		/** Size, or height in pixels. */
 		size?: Size | number;
-		/** Of its corners */
+		/** Corner radius. */
 		radius?: Length;
-		/** Lower, and with less room at its sides */
+		/** Smaller height and padding. */
 		compact?: boolean;
-		/** In capitals */
+		/** Uppercase text. */
 		uppercase?: boolean;
-		/** As wide as its place */
+		/** Full width. */
 		fullSize?: boolean;
-		/** A ring in place of its text: it stays as large as it is. It can't be pressed then, and does not send a form. */
+		/** Shows a spinner and disables the button. */
 		loading?: boolean;
-		/** Before the text */
+		/** Icon before the text. */
 		leftIcon?: Snippet;
-		/** After the text */
+		/** Icon after the text. */
 		rightIcon?: Snippet;
 	}
 </script>

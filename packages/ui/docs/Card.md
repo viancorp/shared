@@ -1,6 +1,6 @@
 # Card
 
-A ground with round corners for things that belong together.
+Container with background, title and sections.
 
 ## Example
 
@@ -18,62 +18,58 @@ A ground with round corners for things that belong together.
 </Card>
 ```
 
-## Parameters
+## Props
 
 <!-- props: CardProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `p` | [`Length`](shared.md#sizes-and-lengths) | `'md'` | The room around what is in it. A `Card.Section` reaches over it. |
-| `withBorder` | `boolean` | `false` | A line around it. |
+| `p` | [`Length`](shared.md#size-and-length) | `'md'` | Padding. |
+| `withBorder` | `boolean` | `false` | Border. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Card.Title
 
-The first line of a card. It is as high without a [Badge](Badge.md) at its `end`, so nothing below it moves when one comes.
+Title row.
 
 <!-- props: CardTitleProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `order` | `1` \| `2` \| `3` \| `4` \| `5` \| `6` | `4` | Level of the heading, 1 to 6. It sets the size too. |
-| `size` | [`Length`](shared.md#sizes-and-lengths) | | Of its letters. |
-| `weight` | `'normal'` \| `'medium'` \| `'semibold'` \| `'bold'` \| `number` | | How bold it is. |
-| `color` | `'dimmed'` \| `'strong'` \| [`Color`](shared.md#colours) | | `strong` stands out, `dimmed` steps back. |
+| `order` | `1` \| `2` \| `3` \| `4` \| `5` \| `6` | `4` | Heading level. Sets the font size. |
+| `size` | [`Length`](shared.md#size-and-length) | | Font size. |
+| `weight` | `'normal'` \| `'medium'` \| `'semibold'` \| `'bold'` \| `number` | | Font weight. |
+| `color` | `'dimmed'` \| `'strong'` \| [`Color`](shared.md#color) | | Text colour. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `end` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | At the right end. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `end` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content at the right end. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Card.Section
 
-A part that reaches to the edges of the card, for a picture for example.
+Full-width section without padding.
 
 <!-- props: CardSectionProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- A card that opens something is a [ListCard](ListCard.md). A ground without these parts is a [Paper](Paper.md).
 
 ---
 

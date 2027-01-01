@@ -1,6 +1,6 @@
 # Space
 
-Nothing, of a certain size.
+Empty space of a given size.
 
 ## Example
 
@@ -14,22 +14,18 @@ Nothing, of a certain size.
 <Text>Below</Text>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SpaceProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | `0` | A size, pixels, or any CSS length. |
-| `height` | [`Length`](shared.md#sizes-and-lengths) | `0` | The same. |
+| `width` | [`Length`](shared.md#size-and-length) | `0` | Width. |
+| `height` | [`Length`](shared.md#size-and-length) | `0` | Height. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- Most things take a margin of their own: `mt="xl"`.
 
 ---
 

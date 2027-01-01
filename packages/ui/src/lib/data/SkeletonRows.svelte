@@ -7,11 +7,11 @@
 	export type SkeletonColumn = 'text' | 'number' | 'box' | 'picture' | '';
 
 	export interface SkeletonRowsProps {
-		/** What each column has in it: `text`, `number`, `box`, `picture`, or an empty text for one that is often empty */
+		/** Content of each column: `text`, `number`, `box`, `picture` or an empty string. */
 		columns: SkeletonColumn[];
-		/** How many stand in */
+		/** Number of rows. */
 		rows?: number;
-		/** Of what is in a cell, without its padding: as high as the controls of a row, or a line of text */
+		/** Content height in pixels, without padding. */
 		height?: number;
 	}
 

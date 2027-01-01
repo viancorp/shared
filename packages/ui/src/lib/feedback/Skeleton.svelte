@@ -2,15 +2,15 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface SkeletonProps extends BoxProps {
-		/** Covers the content. When it is false only the content is there. */
+		/** Covers the content. */
 		visible?: boolean;
-		/** A size, pixels, or any CSS length */
+		/** Width. */
 		width?: Length;
-		/** The same. As high as what is in it if not given. */
+		/** Height. */
 		height?: Length;
-		/** Its width to its height, `3 / 2`, in place of a `height` */
+		/** Aspect ratio, e.g. `3 / 2`. */
 		ratio?: number | string;
-		/** Of its corners */
+		/** Corner radius. */
 		radius?: Length;
 	}
 </script>

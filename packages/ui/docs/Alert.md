@@ -1,6 +1,6 @@
 # Alert
 
-A message that stands on the page.
+Message box.
 
 ## Example
 
@@ -17,31 +17,26 @@ A message that stands on the page.
 </Alert>
 ```
 
-## Parameters
+## Props
 
 <!-- props: AlertProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | | A first line, in bold. |
-| `variant` | `'light'` \| `'filled'` | `'light'` | A shade of the colour, or all of it. |
-| `color` | [`Color`](shared.md#colours) | `'red'` | Of its ground and its text. |
-| `align` | `'left'` \| `'center'` \| `'right'` | `'left'` | Of its text. |
+| `title` | `string` | | Title. |
+| `variant` | `'light'` \| `'filled'` | `'light'` | Style. |
+| `color` | [`Color`](shared.md#color) | `'red'` | Colour. |
+| `align` | `'left'` \| `'center'` \| `'right'` | `'left'` | Text alignment. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `icon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | At its left end. |
-| `end` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | At the right end: a compact `Button`. It makes the alert no higher. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `icon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Icon at the left end. |
+| `end` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content at the right end. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- A screen reader reads it as soon as it comes.
-- What comes and goes by itself is a [notification](Notifications.md).
 
 ---
 

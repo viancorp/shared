@@ -4,11 +4,11 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface SwitchProps extends Omit<HTMLInputAttributes, 'checked' | 'onchange' | 'type' | 'size' | 'role' | 'children' | 'width'>, SpacingProps {
-		/** Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. */
+		/** Checked state. */
 		checked?: boolean | null;
-		/** Whether it is on now */
+		/** Called with the new state. */
 		onchange?: (checked: boolean) => void;
-		/** Beside it. A click on it counts too. */
+		/** Label. */
 		label?: string;
 	}
 </script>

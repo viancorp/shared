@@ -4,13 +4,13 @@
 	import type {RowOrder} from './row-order.svelte.js';
 
 	export interface RowPlaceProps extends Omit<BoxProps, 'children'> {
-		/** The same one for all rows */
+		/** Shared by all rows of the table. */
 		order: RowOrder;
-		/** Of this row, as in the `getKeys` of `order` */
+		/** Key of the row, as in `getKeys`. */
 		key: string | number;
-		/** What the row is about, for screen readers */
+		/** Accessible name of the row. */
 		label: string;
-		/** The arrows beside each other, for the low rows of a table */
+		/** Arrows side by side. */
 		low?: boolean;
 	}
 </script>

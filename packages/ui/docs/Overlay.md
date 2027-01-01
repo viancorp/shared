@@ -1,6 +1,6 @@
 # Overlay
 
-Covers its parent while that can't be used.
+Covers its parent.
 
 ## Example
 
@@ -18,23 +18,23 @@ Covers its parent while that can't be used.
 </div>
 ```
 
-## Parameters
+## Props
 
 <!-- props: OverlayProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `color` | [`Color`](shared.md#colours) | | `--ui-overlay` if not given. |
-| `opacity` | `number` | `.6` | From 0, nothing to see, to 1. |
-| `zIndex` | `number` | | Above the page and below windows, if not given. |
+| `color` | [`Color`](shared.md#color) | | Colour. Default: `--ui-overlay`. |
+| `opacity` | `number` | `.6` | Opacity, 0 to 1. |
+| `zIndex` | `number` | | `z-index`. Default: above the page, below windows. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Notes
 
-- The parent has to be positioned: `position: relative`.
+- The parent needs `position: relative`.
 
 ---
 

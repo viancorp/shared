@@ -1,7 +1,6 @@
 /*
- * The readmes of the components. What they say about each parameter comes from the code: its name, its type, its default and the comment above it.
- * `pnpm readmes` writes that into docs/*.md, between `<!-- props: ButtonProps -->` and `<!-- end -->`, and the list of all components into the README.
- * tests/unit/readmes.test.ts fails as long as something there is not as in the code.
+ * Generates the component docs: prop tables in docs/*.md from the types, defaults and comments in the source, the component list in README.md, and
+ * the README.md in the repository root. Run with `pnpm readmes`. tests/unit/readmes.test.ts fails if the files are outdated.
  */
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {basename, dirname, join} from 'node:path';
@@ -10,7 +9,7 @@ import ts from 'typescript';
 
 const LIB = 'src/lib';
 
-/** The groups of the list, each a folder of src/lib. */
+/** Groups of the component list, by folder of src/lib. */
 const GROUPS: Record<string, string> = {
 	layout: 'Layout',
 	text: 'Text',
@@ -26,33 +25,34 @@ const GROUPS: Record<string, string> = {
 	press: 'Touch',
 };
 
-/** Defaults that are easier to read in words. */
+/** Readable text for computed defaults. */
 const PLAIN_DEFAULTS: Record<string, string> = {
-	'pageLanguage()': 'that of the page',
-	'value => value.toLocaleString(pageLanguage())': 'as the page\'s language does',
-	'new Date()': 'now',
-	'() => true': 'every day does',
+	'pageLanguage()': 'page language',
+	'value => value.toLocaleString(pageLanguage())': 'page language',
+	'new Date()': 'today',
+	'() => true': '',
 	'[null, null]': '',
 	'fits ? \'var(--ui-gap)\' : \'md\'': '`\'md\'`',
-	'fits ? \'flex-start\' : \'center\'': '`\'center\'`, `\'flex-start\'` with `fits`',
+	'fits ? \'flex-start\' : \'center\'': '`\'center\'`',
 	'start ? \'3px 10px\' : \'sm\'': '`\'sm\'`',
 };
 
-/** Where the types that many components share are explained. */
+/** Links for shared types. */
 const SHARED_TYPES: Record<string, string> = {
-	Color: 'shared.md#colours',
-	Length: 'shared.md#sizes-and-lengths',
-	Size: 'shared.md#sizes-and-lengths',
-	Choice: 'shared.md#things-to-choose-from',
+	Color: 'shared.md#color',
+	Length: 'shared.md#size-and-length',
+	Size: 'shared.md#size-and-length',
+	Choice: 'shared.md#choice',
 	TableColumn: 'Table.md#widths-of-columns',
 	RowOrder: 'RowPlace.md#roworder',
 	Snippet: 'https://svelte.dev/docs/svelte/snippet',
 };
 
-/** Types that are easier to read than as the code has them. */
+/** Readable names for types. */
 const PLAIN_TYPES: Record<string, string> = {
 	'Answer<IsNumber, Nullable>': 'string | number | null',
 	'FieldProps[\'rightSection\']': 'Snippet',
+	'HTMLDetailsAttributes[\'open\']': 'boolean',
 	'HTMLImgAttributes[\'src\']': 'string',
 	'HTMLImgAttributes[\'alt\']': 'string',
 	'HTMLImgAttributes[\'onclick\']': '(event: MouseEvent) => void',
@@ -64,7 +64,7 @@ const PLAIN_TYPES: Record<string, string> = {
 
 export interface Member {
 	name: string;
-	/** As in the code, or as in `PLAIN_TYPES` */
+	/** Members of the union */
 	types: string[];
 	required: boolean;
 	bindable: boolean;
@@ -75,11 +75,11 @@ export interface Member {
 
 export interface Props {
 	members: Map<string, Member>;
-	/** Takes margins and widths */
+	/** Accepts `SpacingProps` */
 	hasSpacing: boolean;
-	/** Takes what its element takes */
+	/** Accepts all attributes of its element */
 	hasRest: boolean;
-	/** Some attributes of its element, and no others */
+	/** Single attributes of its element, from `Pick` */
 	picked: string[];
 }
 
@@ -87,7 +87,7 @@ interface Source {
 	file: string;
 	code: string;
 	ast: ts.SourceFile;
-	/** What `$props()` is taken apart into, with the defaults */
+	/** Destructured `$props()`, with defaults */
 	given: Map<string, {default?: string, bindable: boolean}>;
 }
 
@@ -130,7 +130,7 @@ function declarations({ast}: Source): Declaration[] {
 	return ast.statements.filter(node => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node));
 }
 
-/** First in the same file: several have a `Props` of their own. */
+/** Prefers a declaration in the same file. */
 function find(name: string, near?: Source): {node: Declaration, source: Source} | undefined {
 	for (const source of near ? [near, ...sources] : sources) {
 		const node = declarations(source).find(declaration => declaration.name.text === name);
@@ -148,17 +148,17 @@ function commentOf(node: ts.Node): string {
 	return squeeze(ts.getTextOfJSDocComment(doc?.comment) ?? '');
 }
 
-/** What a type parameter stands for, `boolean` for `Nullable extends boolean`. */
+/** Constraints of type parameters, e.g. `boolean` for `Nullable extends boolean`. */
 function constraintsOf(node: Declaration): Map<string, string> {
 	return new Map(node.typeParameters?.flatMap(({name, constraint}) => constraint ? [[name.text, constraint.getText()] as const] : []));
 }
 
-/** The members of a union, each as a text. */
+/** Members of a union type, as text. */
 function typesOf(type: ts.TypeNode, constraints: Map<string, string>): string[] {
 	if (ts.isUnionTypeNode(type)) return [...new Set(type.types.flatMap(part => typesOf(part, constraints)))];
 	if (ts.isParenthesizedTypeNode(type)) return typesOf(type.type, constraints);
 
-	// `Side` says less than what it can be.
+	// Aliases of unions are written out.
 	const named = ts.isTypeReferenceNode(type) && !SHARED_TYPES[type.getText()] ? find(type.getText())?.node : undefined;
 	if (named && ts.isTypeAliasDeclaration(named) && ts.isUnionTypeNode(named.type)) return typesOf(named.type, constraints);
 
@@ -174,13 +174,13 @@ function typesOf(type: ts.TypeNode, constraints: Map<string, string>): string[] 
 
 	for (const [name, constraint] of constraints) text = text.replace(new RegExp(`\\b${name}\\b`, 'g'), constraint);
 
-	// A type parameter can stand for a union.
+	// A constraint can be a union.
 	return /^[\w ]+( \| [\w ]+)+$/.test(text) ? text.split(' | ') : [text];
 }
 
 const nothing = (): Props => ({members: new Map(), hasSpacing: false, hasRest: false, picked: []});
 
-/** The names in `'a' | 'b' | keyof C` */
+/** Names in `'a' | 'b' | keyof C`. */
 function namesIn(type: ts.TypeNode, source: Source): string[] {
 	if (ts.isUnionTypeNode(type)) return type.types.flatMap(part => namesIn(part, source));
 	if (ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal)) return [type.literal.text];
@@ -202,7 +202,7 @@ function mergeProps(all: Props[]): Props {
 	return joined;
 }
 
-/** One of several shapes: what only some of them have is not required. `undefined` says that a shape has it not. */
+/** Merges the members of a union of objects. Required only if required in all of them. */
 function eitherOf(shapes: Props[]): Props {
 	const joined = mergeProps(shapes);
 
@@ -270,7 +270,7 @@ function resolveMembers(nodes: ts.NodeArray<ts.TypeElement>, constraints: Map<st
 		if (!ts.isPropertySignature(node) || !node.type) continue;
 
 		const name = node.name.getText().replaceAll('\'', '');
-		// Every component has them.
+		// Documented in shared.md
 		if (name === 'class' || name === 'style') continue;
 
 		props.members.set(name, {
@@ -292,7 +292,7 @@ function resolveDeclaration(node: Declaration, source: Source): Props {
 		.map(({expression, typeArguments}) => resolveReference(expression.getText(), typeArguments ?? [], source));
 	const props = mergeProps([...inherited, resolveMembers(node.members, constraintsOf(node))]);
 
-	// Its own ones come first, then what it has from others.
+	// Own props first, then inherited ones.
 	const own = node.members.flatMap(member => member.name ? [member.name.getText().replaceAll('\'', '')] : []);
 	const order = (name: string) => own.includes(name) ? own.indexOf(name) : own.length;
 	props.members = new Map([...props.members].sort(([a], [b]) => order(a) - order(b)));
@@ -300,28 +300,28 @@ function resolveDeclaration(node: Declaration, source: Source): Props {
 	return props;
 }
 
-/** What belongs to a component: `Card.Title` is in CardTitle.svelte, `Card` in CardRoot.svelte. */
+/** Source of a component: CardTitle.svelte for `CardTitleProps`, CardRoot.svelte for `CardProps`. */
 function componentOf(type: string): Source | undefined {
 	const name = type.replace(/Props$/, '');
 
 	return type.endsWith('Props') ? sourceOf(name) ?? sourceOf(`${name}Root`) : undefined;
 }
 
-/** All about the props of a component, or the members of another type. */
+/** Props of a component, or members of another type. */
 export function propsOf(type: string): Props {
 	const component = componentOf(type);
 	const found = find(type, component);
-	// Without props of its own it is a plain box.
+	// Components without a props type use `BoxProps`.
 	const isBox = component?.code.includes('$props()');
 	const props = found ? resolveDeclaration(found.node, found.source) : isBox ? resolveReference('BoxProps', [], component!) : nothing();
 
 	if (!component) return props;
 
 	if (component.given.has('children') && !props.members.has('children')) {
-		props.members.set('children', {name: 'children', types: ['Snippet'], required: false, bindable: false, text: 'What is in it'});
+		props.members.set('children', {name: 'children', types: ['Snippet'], required: false, bindable: false, text: 'Content.'});
 	}
 
-	// What it hands on to another component has the default of that one.
+	// Props passed on to another component have its defaults.
 	const others = [...component.code.matchAll(/<(Field|Choices|TextInput|Skeleton)\b[^>]*\{\.\.\./g)].flatMap(([, name]) => sourceOf(name) ?? []);
 
 	for (const member of props.members.values()) {
@@ -335,14 +335,14 @@ export function propsOf(type: string): Props {
 	return props;
 }
 
-/** The element that gets what the component does not know. */
+/** Tag that receives the rest props. */
 function elementOf(type: string): string | undefined {
-	// A <div> while it is disabled
+	// `<div>` while disabled
 	if (type === 'EditableTextProps') return 'button';
 
 	const code = componentOf(type)?.code.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 
-	// An arrow function in an attribute has a `>`, too.
+	// `=>` in attributes is not the end of the tag.
 	const element = code?.match(/<(\w+)\s(?:=>|[^>])*?\{\.\.\.(?:box\.)?(?:rest|props)\}/)?.[1];
 
 	return element && /^[A-Z]/.test(element) ? elementOf(`${element}Props`) : element;
@@ -372,36 +372,36 @@ function table(title: string, members: Member[], from: string): string[] {
 		`\`${member.name}\``,
 		typeCell(member.types, from),
 		...hasDefaults ? [member.required ? '**required**' : member.default?.replaceAll('|', '\\|') ?? ''] : [],
-		[member.text.replaceAll('|', '\\|').replace(/([^.!?:])$/, '$1.'), member.bindable && `Also \`bind:${member.name}\`.`].filter(Boolean).join(' '),
+		[member.text.replaceAll('|', '\\|').replace(/([^.!?:])$/, '$1.'), member.bindable && 'Bindable.'].filter(Boolean).join(' '),
 	]);
 
 	return [
-		`| ${[title, 'Type', ...hasDefaults ? ['Default'] : [], 'What it does'].join(' | ')} |`,
+		`| ${[title, 'Type', ...hasDefaults ? ['Default'] : [], 'Description'].join(' | ')} |`,
 		`|${' --- |'.repeat(hasDefaults ? 4 : 3)}`,
 		...rows.map(row => `|${row.map(cell => cell ? ` ${cell} ` : ' ').join('|')}|`),
 		'',
 	];
 }
 
-/** What stands between the marks for a type. */
+/** Generated content for a type. */
 export function tablesOf(type: string, from: string): string {
 	const {members, hasSpacing, hasRest, picked} = propsOf(type);
 	const all = [...members.values()];
 
-	if (!componentOf(type)) return table('Name', all, from).join('\n').trim();
+	if (!componentOf(type)) return table('Property', all, from).join('\n').trim();
 
 	const element = elementOf(type);
-	const others = hasRest && `everything else goes to its ${element ? `\`<${element}>\`` : 'element'}`;
-	const spacing = hasSpacing && '[margins, paddings and widths](shared.md#margins-paddings-and-widths)';
-	const shared = [spacing && `It also takes ${spacing}`, others && (spacing ? others : `E${others.slice(1)}`)].filter(Boolean).join(', and ');
+	const others = hasRest && `attributes of ${element ? `\`<${element}>\`` : 'the element'}`;
+	const spacing = hasSpacing && '[spacing and width props](shared.md#spacing-and-width)';
+	const attributes = picked.length > 0 && picked.map(name => `\`${name}\``).join(', ');
+	const shared = [spacing, others, attributes].filter(Boolean).join(', ');
 
 	return [
-		...table('Parameter', all.filter(member => !isSnippet(member) && !isEvent(member)), from),
+		...table('Prop', all.filter(member => !isSnippet(member) && !isEvent(member)), from),
 		...table('Snippet', all.filter(isSnippet), from),
 		...table('Event', all.filter(isEvent), from),
-		shared && `${shared}.`,
-		picked.length > 0 && `Of its element it takes ${picked.map(name => `\`${name}\``).join(', ')}.`,
-		!all.length && !shared && 'It takes no parameters.',
+		shared && `Also: ${shared}.`,
+		!all.length && !shared && 'None.',
 	].filter(line => line !== false && line !== undefined).join('\n').trim();
 }
 
@@ -411,7 +411,7 @@ const docs = () => readdirSync('docs').filter(file => file.endsWith('.md')).sort
 
 let links: Map<string, string> | undefined;
 
-/** Types that have a heading and a table of their own in one of the readmes. */
+/** Types with their own heading in the docs. */
 function typeLinks(): Map<string, string> {
 	links ??= new Map(docs().flatMap(file => [...readFileSync(join('docs', file), 'utf8').matchAll(/^#+ `?(\w+)`?\n(?:(?!#)[\s\S])*?<!-- type: (\w+) -->/gm)]
 		.filter(([, heading, type]) => heading === type)
@@ -424,7 +424,7 @@ export function fillReadme(file: string, text: string): string {
 	return text.replace(MARKED, (_, kind: string, type: string) => `<!-- ${kind}: ${type} -->\n\n${tablesOf(type, file)}\n\n<!-- end -->`);
 }
 
-/** All public components: `Card` with its folder and its parts. */
+/** Public components with folder and parts. */
 export function components(): {name: string, folder: string, parts: string[]}[] {
 	const index = readFileSync(`${LIB}/index.ts`, 'utf8');
 
@@ -439,7 +439,7 @@ export function components(): {name: string, folder: string, parts: string[]}[] 
 	return [...single, ...withParts].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The first line of a readme, below its title, says what the component is. */
+/** Description of a component: first line below the title. */
 const aboutOf = (name: string) => existsSync(`docs/${name}.md`) ? readFileSync(`docs/${name}.md`, 'utf8').split('\n')[2] : '';
 
 function listOfComponents(): string {
@@ -448,7 +448,7 @@ function listOfComponents(): string {
 	return Object.entries(GROUPS).map(([folder, title]) => [
 		`### ${title}`,
 		'',
-		'| Component | What it is |',
+		'| Component | Description |',
 		'| --- | --- |',
 		...all.filter(component => component.folder === folder).map(({name}) => `| [${name}](docs/${name}.md) | ${aboutOf(name)} |`),
 	].join('\n')).join('\n\n');
@@ -456,10 +456,10 @@ function listOfComponents(): string {
 
 const fillList = (text: string) => text.replace(/<!-- components -->[\s\S]*?<!-- end -->/, () => `<!-- components -->\n\n${listOfComponents()}\n\n<!-- end -->`);
 
-/** The front page of the repository is the same README, seen from two folders above. */
+/** Adapts relative links for the README in the repository root. */
 const fromRoot = (text: string) => text.replace(/\]\((?!https?:|#)([^)]+)\)/g, '](packages/ui/$1)');
 
-/** Every file that is written here, as it should be. */
+/** All generated files with their content. */
 export function readmes(): Map<string, string> {
 	const readme = fillList(readFileSync('README.md', 'utf8'));
 

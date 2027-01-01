@@ -6,9 +6,9 @@
 	export type TableColumn = Length | {atLeast: Length};
 
 	export interface TableProps extends Omit<HTMLTableAttributes, 'width'>, SpacingProps {
-		/** Rows close together, and a rule between the columns: a sheet with many cells, a line for each day for example */
+		/** Less padding and lines between columns. */
 		dense?: boolean;
-		/** All columns, from the first on. They stay as they are whatever is in them, and a table they make too wide goes into a `Scrollable sideways`. */
+		/** Fixed column widths. */
 		columns?: TableColumn[];
 	}
 </script>

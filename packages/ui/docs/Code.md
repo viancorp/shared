@@ -1,6 +1,6 @@
 # Code
 
-A short code, or a number that is read letter by letter.
+Inline code.
 
 ## Example
 
@@ -12,19 +12,19 @@ A short code, or a number that is read letter by letter.
 <Text>Press <Code>F2</Code> to search</Text>
 ```
 
-## Parameters
+## Props
 
 <!-- props: CodeProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `color` | [`Color`](shared.md#colours) | `'gray'` | Of its ground and its text. |
+| `color` | [`Color`](shared.md#color) | `'gray'` | Colour. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<code>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<code>`.
 
 <!-- end -->
 

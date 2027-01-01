@@ -1,6 +1,6 @@
 # Press
 
-Makes everything that is touched answer at once, on a phone.
+Touch feedback for all buttons on phones.
 
 ## Example
 
@@ -13,19 +13,17 @@ Makes everything that is touched answer at once, on a phone.
 <Press/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: PressProps -->
 
-It takes no parameters.
+None.
 
 <!-- end -->
 
 ## Notes
 
-- Once, in the root layout. It is for every `<button>`, also the app's own.
-- What is touched lights up and shrinks a little, and lets go when the finger moves on.
-- On a screen that is not a phone the components answer by themselves. See [Phones](phones.md).
+- Use once, in the root layout.
 
 ---
 

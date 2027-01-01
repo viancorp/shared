@@ -2,7 +2,7 @@
 	import type {ComponentProps} from 'svelte';
 
 	export interface TitleProps extends Omit<ComponentProps<typeof Text>, 'element'> {
-		/** Level of the heading, 1 to 6. It sets the size too. */
+		/** Heading level. Sets the font size. */
 		order?: 1 | 2 | 3 | 4 | 5 | 6;
 	}
 </script>

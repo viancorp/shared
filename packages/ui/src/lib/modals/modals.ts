@@ -16,13 +16,13 @@ warnAboutSecondCopy();
 export type ModalSize = Size | 'full' | 'auto' | number;
 
 export interface ModalOptions {
-	/** Name of the window for screen readers. It is not shown. */
+	/** Accessible name. Not visible. */
 	title?: string;
-	/** How wide it is: `auto` as its contents, `full` the whole screen, a number in pixels */
+	/** Width: size or pixels. `auto`: width of the content. `full`: full screen. */
 	size?: ModalSize;
-	/** In the middle of the screen. Otherwise at the top. */
+	/** Vertically centred. */
 	centered?: boolean;
-	/** The cross lies over the top right corner of the contents. `above` gives it a row of its own, for contents that have something there. */
+	/** Close button. `above`: in its own row. */
 	withCloseButton?: boolean | 'above';
 }
 
@@ -54,52 +54,52 @@ type OpenArguments<Props, Options> = {} extends OwnProps<Props>
 	: [props: OwnProps<Props>, options?: Options];
 
 export interface AlertOptions {
-	/** Below the title */
+	/** Text below the title. */
 	message?: string;
-	/** Of the title and the button. Green if not given. */
+	/** Colour of title and button. Default: green. */
 	color?: Color;
-	/** On its button */
+	/** Button text. */
 	okText?: string;
 }
 
 export interface ConfirmOptions {
-	/** Below the title */
+	/** Text below the title. */
 	message?: string;
-	/** A red button, for what can't be undone */
+	/** Red button. */
 	danger?: boolean;
-	/** On the button that says yes */
+	/** Text of the confirm button. */
 	yesText?: string;
-	/** On the button that says no */
+	/** Text of the cancel button. */
 	noText?: string;
-	/** Takes the question away when there is nothing to ask any more. That is a no. */
+	/** Closes the question on abort. */
 	signal?: AbortSignal;
 }
 
 interface QuestionOptions {
-	/** Below the title */
+	/** Text below the title. */
 	message?: string;
-	/** Of the field */
+	/** Label of the field. */
 	label?: string;
-	/** On the button that takes the answer */
+	/** Text of the confirm button. */
 	confirmText?: string;
-	/** On the button that cancels */
+	/** Text of the cancel button. */
 	cancelText?: string;
 }
 
 export interface PromptOptions extends QuestionOptions {
-	/** What is in the field at the start */
+	/** Initial value. */
 	initialValue?: string | number | null;
-	/** Asks for a code: a scanner may type it. See `onScan`. */
+	/** Accepts barcode scanner input. See `onScan`. */
 	isCode?: boolean;
 }
 
 export interface NumberPromptOptions extends PromptOptions, NumberLimits {
-	/** May be left empty: that is `null`. */
+	/** Allows an empty value, returned as `null`. */
 	nullable?: boolean;
 }
 
 export interface SelectOptions<Value> extends QuestionOptions {
-	/** The first one if not given */
+	/** Initial value. Default: the first item. */
 	initialValue?: Value | null;
 }
 

@@ -1,6 +1,6 @@
 # Notifications
 
-Shows what `notifications` has to say, at the edge of the screen.
+Renders notifications sent with `notifications`.
 
 ## Example
 
@@ -13,13 +13,13 @@ Shows what `notifications` has to say, at the edge of the screen.
 <Notifications/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: NotificationsProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | A line that stays at the bottom for as long as it is there: a `Notification`. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Persistent notification at the bottom centre. |
 
 <!-- end -->
 
@@ -30,28 +30,28 @@ import {notifications} from '@viancorp/ui';
 
 notifications.success('Saved');
 notifications.success('Removed', {action: {label: 'Undo', onclick: undo}, duration: 8000});
-notifications.warn('The last one');
+notifications.warn('Last copy');
 
-const {success, error} = notifications.loading('Saving the cover');
+const {success, error} = notifications.loading('Saving');
 save().then(() => success('Saved')).catch(error);
 ```
 
-| Function | What it does |
+| Function | Description |
 | --- | --- |
-| `success(message, options)` | Something worked |
-| `warn(message, options)` | Stays until someone closes it |
-| `error(messageOrReason, options)` | Something failed. What is not a text, the reason of a promise for example, goes to the console, and people see the text `error` of [`setTexts`](functions.md#settexts) |
-| `loading(message)` | Stays until one of what it gives is called: `success`, `error`, or `close` if there is nothing to say |
-| `closeAll()` | Closes all |
+| `success(message, options)` | Success message |
+| `warn(message, options)` | Warning |
+| `error(messageOrReason, options)` | Error message. Other values than strings are logged to the console |
+| `loading(message)` | Message with spinner. Returns `success`, `error` and `close` to replace or close it |
+| `closeAll()` | Closes all notifications |
 
 ### NotificationOptions
 
 <!-- type: NotificationOptions -->
 
-| Name | Type | What it does |
+| Property | Type | Description |
 | --- | --- | --- |
-| `action` | [`NotificationAction`](#notificationaction) | One button, to undo for example. |
-| `duration` | `number` | Milliseconds, or `Infinity` until someone closes it. If not given: 3 seconds, an error 5, one with an action 6. A warning stays. |
+| `action` | [`NotificationAction`](#notificationaction) | Action button. |
+| `duration` | `number` | Milliseconds. `Infinity`: until closed. Default: 3000, errors 5000, with an action 6000, warnings `Infinity`. |
 
 <!-- end -->
 
@@ -59,28 +59,25 @@ save().then(() => success('Saved')).catch(error);
 
 <!-- type: NotificationAction -->
 
-| Name | Type | Default | What it does |
+| Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | What the button says. |
-| `onclick` | `() => void` | **required** | What it does. |
+| `label` | `string` | **required** | Button text. |
+| `onclick` | `() => void` | **required** | Called on click. Closes the notification. |
 
 <!-- end -->
 
-## A line that stays
-
-What is in `<Notifications>` stays at the bottom, in the middle, for as long as the app has it there:
+## Persistent notification
 
 ```svelte
 <Notifications>
-	{#if isLost}<Notification action={{label: 'Try again', onclick: load}} color="red" title="The list is not live"/>{/if}
+	{#if isOffline}<Notification action={{label: 'Retry', onclick: load}} color="red" title="Offline"/>{/if}
 </Notifications>
 ```
 
 ## Notes
 
-- `<Notifications/>` stands once, in the root layout.
-- On a phone they stand above the keyboard, the [BottomMenu](BottomMenu.md) and an [ActionBar](ActionBar.md).
-- Don't show one while rendering on a server: they are kept once per page, not per user.
+- Use once, in the root layout.
+- Browser only: do not send notifications during server-side rendering.
 
 ---
 

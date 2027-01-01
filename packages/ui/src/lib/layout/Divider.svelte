@@ -3,7 +3,7 @@
 	import type {Color, SpacingProps} from '../style.js';
 
 	export interface DividerProps extends HTMLAttributes<HTMLHRElement>, SpacingProps {
-		/** `--ui-divider` if not given */
+		/** Colour. Default: `--ui-divider`. */
 		color?: Color;
 	}
 </script>

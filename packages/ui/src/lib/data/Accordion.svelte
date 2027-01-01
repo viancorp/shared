@@ -8,10 +8,12 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface AccordionProps extends HTMLDetailsAttributes, SpacingProps {
-		/** The line that is always there */
+		/** Header. Always visible. */
 		control: Snippet;
-		/** `filled` has a background while it is open, `default` a line below */
+		/** `filled`: background while open. `default`: border below. */
 		variant?: 'default' | 'filled';
+		/** Open state. */
+		open?: HTMLDetailsAttributes['open'];
 	}
 </script>
 

@@ -8,9 +8,9 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface ActionBarProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'onclose'>, SpacingProps {
-		/** In one line with the cross: a `Title`, and what belongs beside it */
+		/** Title. */
 		title?: Snippet;
-		/** With it there is a cross, and Escape closes too. */
+		/** Called on close. Shows a close button. */
 		onclose?: () => void;
 	}
 </script>

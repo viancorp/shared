@@ -4,18 +4,18 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface ChartTable {
-		/** Titles of the columns */
+		/** Column titles. */
 		columns: readonly string[];
-		/** The first cell names the row. */
+		/** Cells as text. The first cell names the row. */
 		rows: readonly (readonly string[])[];
-		/** The sum, below the others */
+		/** Total row. */
 		footer?: readonly string[];
 	}
 
 	export interface ChartFrameProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>, SpacingProps {
-		/** The question that the chart answers */
+		/** Title. */
 		title: string;
-		/** The same numbers, written as texts */
+		/** Chart data for the table view. */
 		table: ChartTable;
 	}
 </script>

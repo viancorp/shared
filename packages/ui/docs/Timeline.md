@@ -1,6 +1,6 @@
 # Timeline
 
-What happened, one after the other, along a line.
+Vertical list of events.
 
 ## Example
 
@@ -15,33 +15,33 @@ What happened, one after the other, along a line.
 </Timeline>
 ```
 
-## Parameters
+## Props
 
 <!-- props: TimelineProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<ol>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<ol>`.
 
 <!-- end -->
 
 ## Timeline.Item
 
-One thing that happened.
+Event.
 
 <!-- props: TimelineItemProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | **required** | Its first line. |
+| `title` | `string` | **required** | Title. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<li>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<li>`.
 
 <!-- end -->
 

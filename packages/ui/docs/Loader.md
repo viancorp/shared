@@ -1,6 +1,6 @@
 # Loader
 
-A ring that turns while something loads.
+Spinner.
 
 ## Example
 
@@ -12,24 +12,19 @@ A ring that turns while something loads.
 <Loader centered/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: LoaderProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | [`Size`](shared.md#sizes-and-lengths) \| `number` | `'md'` | A size, or pixels. |
-| `color` | [`Color`](shared.md#colours) | `'accent'` | Of the ring. |
-| `centered` | `boolean` | `false` | The only thing on a page: in the middle, as far down as a CenterTitle. |
+| `size` | [`Size`](shared.md#size-and-length) \| `number` | `'md'` | Size or pixels. |
+| `color` | [`Color`](shared.md#color) | `'accent'` | Colour. |
+| `centered` | `boolean` | `false` | Centred on the page. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<svg>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<svg>`.
 
 <!-- end -->
-
-## Notes
-
-- `centered` is for a page with nothing else on it.
-- A list that loads has [SkeletonRows](SkeletonRows.md), [SkeletonCards](SkeletonCards.md) or a [List](List.md) with `loading`. A [Button](Button.md) has its own ring.
 
 ---
 

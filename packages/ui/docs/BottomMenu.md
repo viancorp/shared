@@ -1,6 +1,6 @@
 # BottomMenu
 
-The main pages of an app on a phone, along the lower edge.
+Navigation bar for phones.
 
 ## Example
 
@@ -23,46 +23,42 @@ The main pages of an app on a phone, along the lower edge.
 </AppFrame>
 ```
 
-## Parameters
+## Props
 
 <!-- props: BottomMenuProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | [`BottomMenuItem`](#bottommenuitem)`[]` | **required** | The pages, from left to right. |
-| `value` | `string` \| `null` | | The one that is lit. Also on the pages below it, a search for example. |
+| `items` | [`BottomMenuItem`](#bottommenuitem)`[]` | **required** | Menu items. |
+| `value` | `string` \| `null` | | Active item. |
 
-| Snippet | Type | Default | What it does |
+| Snippet | Type | Default | Description |
 | --- | --- | --- | --- |
-| `icon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[item: BottomMenuItem]>` | **required** | Draws the icon of an item, above its name. |
+| `icon` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[item: BottomMenuItem]>` | **required** | Icon of an item. |
 
-| Event | Type | Default | What it does |
+| Event | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onselect` | `(value: string) => void` | **required** | Also for the one that is lit: from a page below it, it leads back. |
+| `onselect` | `(value: string) => void` | **required** | Called with the value of the clicked item. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<nav>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<nav>`.
 
 <!-- end -->
 
 ### BottomMenuItem
 
-An item may have more than that, for its icon for example.
-
 <!-- type: BottomMenuItem -->
 
-| Name | Type | Default | What it does |
+| Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | What `value` and `onselect` have. |
-| `label` | `string` | **required** | Its name. |
-| `count` | `number` | | What waits there, in a small sign. None for 0. |
+| `value` | `string` | **required** | Value. |
+| `label` | `string` | **required** | Label. |
+| `count` | `number` | | Number in a badge. Hidden for 0. |
 
 <!-- end -->
 
 ## Notes
 
-- It goes into the `footer` of [AppFrame](AppFrame.md), and is as high as `--ui-bottom-bar`, which the app sets.
-- A `count` moves nothing when it comes.
-- On a PC there is [SideMenu](SideMenu.md), which takes the same `items`.
+- Height: `--ui-bottom-bar`.
 
 ---
 

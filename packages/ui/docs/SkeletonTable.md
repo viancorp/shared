@@ -1,6 +1,6 @@
 # SkeletonTable
 
-Stands in for a whole table or list while it loads.
+Placeholder for a table or list.
 
 ## Example
 
@@ -12,27 +12,22 @@ Stands in for a whole table or list while it loads.
 <SkeletonTable rows={5}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SkeletonTableProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `rows` | `number` | `10` | How many stand in. |
-| `visible` | `boolean` | `true` | Covers the content. When it is false only the content is there. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | `'100%'` | A size, pixels, or any CSS length. |
-| `height` | [`Length`](shared.md#sizes-and-lengths) | `40` | The same. As high as what is in it if not given. |
-| `ratio` | `number` \| `string` | | Its width to its height, `3 / 2`, in place of a `height`. |
-| `radius` | [`Length`](shared.md#sizes-and-lengths) | `'sm'` | Of its corners. |
+| `rows` | `number` | `10` | Number of rows. |
+| `visible` | `boolean` | `true` | Covers the content. |
+| `width` | [`Length`](shared.md#size-and-length) | `'100%'` | Width. |
+| `height` | [`Length`](shared.md#size-and-length) | `40` | Height. |
+| `ratio` | `number` \| `string` | | Aspect ratio, e.g. `3 / 2`. |
+| `radius` | [`Length`](shared.md#size-and-length) | `'sm'` | Corner radius. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- What it takes goes to each of its rows, which are a [Skeleton](Skeleton.md).
-- Where the titles and columns are known, [SkeletonRows](SkeletonRows.md) is better: nothing moves when the data comes.
 
 ---
 

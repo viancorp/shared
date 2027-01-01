@@ -1,6 +1,6 @@
 # Table
 
-A table whose titles stay in view, for ordinary rows and cells.
+Table with sticky header.
 
 ## Example
 
@@ -25,53 +25,51 @@ A table whose titles stay in view, for ordinary rows and cells.
 </Table>
 ```
 
-## Parameters
+## Props
 
 <!-- props: TableProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `dense` | `boolean` | `false` | Rows close together, and a rule between the columns: a sheet with many cells, a line for each day for example. |
-| `columns` | [`TableColumn`](#widths-of-columns)`[]` | | All columns, from the first on. They stay as they are whatever is in them, and a table they make too wide goes into a `Scrollable sideways`. |
+| `dense` | `boolean` | `false` | Less padding and lines between columns. |
+| `columns` | [`TableColumn`](#widths-of-columns)`[]` | | Fixed column widths. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<table>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<table>`.
 
 <!-- end -->
 
-## Rows and cells
+## Attributes
 
-Attributes say what a row or a cell is:
-
-| Attribute | What it says |
+| Attribute | Description |
 | --- | --- |
-| `<td data-number>`, and its `<th>` | Numbers: at the right, on one line |
-| `<tr data-opens>` | A click opens something. The row answers more clearly to the mouse. The click itself, and a button for the keyboard, are up to the app |
-| `<tr data-strong>`, `<td data-strong>` | Its text stands out: a name, a total |
-| `<tr data-faded>` | All of it steps back: what is hidden, or over |
-| `<tr data-chosen={id === chosen}>` | The one that is open beside the table, or about to be changed |
-| `<tr data-moved={order.isMoved(id)}>` | The one that was moved last, see [RowPlace](RowPlace.md) |
-| `<tr data-fields>` | Its values are changed where they stand, see below |
-| `<td data-stays>`, and its `<th>` | Stays at the left when the table is moved sideways |
-| `<td data-stays="tick">`, and its `<th>` | The same for a first column with nothing but a box to tick. The next one with `data-stays` stays beside it |
-| `<tfoot data-stays>` | Totals that stay in view while the rows pass |
-| `<td colspan={4} data-empty>` | "No orders", when there is nothing to show |
-
-A row or a cell has the `background-color` the app gives it, also under the mouse. A row in `<tfoot>` is the total.
+| `<th data-number>`, `<td data-number>` | Right-aligned, no wrapping |
+| `<tr data-opens>` | Clickable row: hover style only, add `onclick` and a button for the keyboard |
+| `<tr data-strong>`, `<td data-strong>` | Bold text |
+| `<tr data-faded>` | Dimmed row |
+| `<tr data-chosen>` | Selected row |
+| `<tr data-moved>` | Row moved last, see [RowPlace](RowPlace.md) |
+| `<tr data-fields>` | Editable row, see [Editable rows](#editable-rows) |
+| `<th data-stays>`, `<td data-stays>` | Sticky column |
+| `<th data-stays="tick">`, `<td data-stays="tick">` | Sticky first column with a checkbox |
+| `<tfoot data-stays>` | Sticky footer |
+| `<td data-empty>` | Text of an empty table |
 
 ## Widths of columns
 
-Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again `columns` gives them a width, all of them from the first on:
+Values of `columns`:
 
-| Width | What it means |
+| Value | Description |
 | --- | --- |
 | `110` | Pixels |
-| `'30%'` | A share, or any CSS length |
-| `'auto'` | What the others leave |
-| `{atLeast: 120}` | The same, but never less |
+| `'30%'` | Any CSS length |
+| `'auto'` | Remaining width |
+| `{atLeast: 120}` | Remaining width with a minimum |
+
+Wide tables: wrap them in a `Scrollable sideways`.
 
 ```svelte
 <Scrollable sideways height={400}>
@@ -79,12 +77,9 @@ Columns are as wide as what is in them, and move when that changes. In a list th
 </Scrollable>
 ```
 
-A table that is too wide goes into a [Scrollable](Scrollable.md) that is `sideways`. It then moves sideways below its titles, and the columns with `data-stays` stay.
+## Editable rows
 
-## Rows with fields
-
-The fields in a `<tr data-fields>` look like texts, in line with the titles, and show their frames when the mouse is on the row. Enter ends an entry, Escape takes it back. Any field can be in it, without a `label` but with an
-`aria-label`. [RowText](RowText.md) is a text on as many lines as it takes, and for numbers there is `format`:
+Fields in an element with `data-fields` look like text until hovered or focused. Enter saves, Escape cancels. Use `aria-label` instead of `label`.
 
 ```svelte
 <tr data-fields>
@@ -93,24 +88,19 @@ The fields in a `<tr data-fields>` look like texts, in line with the titles, and
 </tr>
 ```
 
-`data-fields` is not only for a `<tr>`: a row can be any element, with columns of the app's own.
-
-| In such a row | What it does |
+| Attribute or variable | Description |
 | --- | --- |
-| `<button data-field>` | An app's own element stands like a field: its text in line with the others, its ground around it, as high as they are. The colours are the app's |
-| `<div data-field="group">` | The fields in it are one frame: a day and its hour, for example |
-| `--ui-row-field-rest` | The ground of fields while the mouse is elsewhere. On a cell it lights it up, under the mouse as well: `<td style="--ui-row-field-rest: var(--ui-yellow-4); color: ...">` |
-| `--ui-row-field-line` | Their frame meanwhile |
-| `--ui-row-field-arrows` | `flex`: the arrows of a choice or a number are there meanwhile, too |
-| `--ui-row-field-space` | The room between a text and its frame, for narrow columns |
-
-A field that is `disabled` stays a text under the mouse. `data-fields="shown"` is a row whose fields always show, for example one above the titles that changes all rows.
+| `data-fields="shown"` | Always shows the field borders |
+| `<button data-field>` | Aligns a custom element with the fields |
+| `<div data-field="group">` | Groups several fields in one border |
+| `--ui-row-field-rest` | Background while not hovered |
+| `--ui-row-field-line` | Border while not hovered |
+| `--ui-row-field-arrows` | `flex`: shows the arrows while not hovered |
+| `--ui-row-field-space` | Space between text and border |
 
 ## Notes
 
-- `<thead>` and `<tbody>` have to be written out: the browser adds them otherwise, and Svelte does not find its rows.
-- The titles stay below a [TopBar](TopBar.md), if there is one.
-- While the data is on its way [SkeletonRows](SkeletonRows.md) stands in the `<tbody>`.
+- Write `<thead>` and `<tbody>` explicitly.
 
 ---
 

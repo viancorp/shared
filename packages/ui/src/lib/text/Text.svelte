@@ -2,21 +2,21 @@
 	import type {BoxProps, Color, Length} from '../style.js';
 
 	export interface TextProps extends BoxProps {
-		/** Tag to draw it as */
+		/** HTML tag. */
 		element?: string;
-		/** Of its letters */
+		/** Font size. */
 		size?: Length;
-		/** How bold it is */
+		/** Font weight. */
 		weight?: 'normal' | 'medium' | 'semibold' | 'bold' | number;
-		/** `strong` stands out, `dimmed` steps back */
+		/** Text colour. */
 		color?: 'dimmed' | 'strong' | Color;
-		/** In its width */
+		/** Text alignment. */
 		align?: 'left' | 'center' | 'right';
-		/** On one line, also when there is too little room */
+		/** Disables wrapping. */
 		noWrap?: boolean;
-		/** All digits equally wide: for what is counted, or stands below one another */
+		/** Digits of equal width. */
 		digits?: boolean;
-		/** Of the size of its letters. 1 if not given */
+		/** Line height. Default: 1. */
 		lineHeight?: number;
 	}
 </script>

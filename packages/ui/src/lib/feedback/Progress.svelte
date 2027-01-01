@@ -3,11 +3,11 @@
 	import type {BoxProps, Color} from '../style.js';
 
 	export interface ProgressProps extends Omit<BoxProps, 'color' | 'children'> {
-		/** 0 to 100 */
+		/** Progress, 0 to 100. */
 		value: number;
-		/** What it says: `3 of 10` */
+		/** Text on the bar. */
 		label: string;
-		/** Of the part that is done */
+		/** Colour. */
 		color?: Color;
 	}
 </script>

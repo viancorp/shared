@@ -2,17 +2,13 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface StackProps extends BoxProps {
-		/** Between what is in it. With `fits` it is the one of a page, where nobody says it. */
+		/** Gap. */
 		spacing?: Length;
-		/** How they stand from left to right, as `align-items`: `center`, for example */
+		/** Horizontal alignment, as `align-items`. */
 		align?: string;
-		/** Where they stand when there is more height than they need, as `justify-content` */
+		/** Vertical alignment, as `justify-content`. */
 		justify?: string;
-		/**
-		 * As high as there is room on the page or in the window of the whole screen, in a smaller window at most that. A `Scrollable fills` in it takes what
-		 * the rest leaves. It has everything that is in its place in it, but for a `TopBar` above it. A window at the bottom of a phone is as high as what
-		 * is in it, and scrolls as a whole.
-		 */
+		/** Takes the height of the page or window. */
 		fits?: boolean;
 	}
 </script>

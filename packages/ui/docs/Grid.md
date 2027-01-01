@@ -1,6 +1,6 @@
 # Grid
 
-Columns of different widths, on a grid of twelve.
+Grid with columns of different widths.
 
 ## Example
 
@@ -15,49 +15,43 @@ Columns of different widths, on a grid of twelve.
 </Grid>
 ```
 
-## Parameters
+## Props
 
 <!-- props: GridProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `cols` | `number` | `12` | Into how many columns the width is divided. |
-| `spacing` | [`Length`](shared.md#sizes-and-lengths) | `'md'` | Between columns and rows. The grid is wider than its parent by this much, so that the outer columns line up with it: `m={0}` stops that. |
-| `align` | `string` | `'stretch'` | `flex-end` puts a button level with the fields beside it. |
+| `cols` | `number` | `12` | Number of grid columns. |
+| `spacing` | [`Length`](shared.md#size-and-length) | `'md'` | Gap between columns and rows. |
+| `align` | `string` | `'stretch'` | Vertical alignment, as `align-items`. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 
 ## Grid.Col
 
-One column.
+Column.
 
 <!-- props: GridColProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `span` | `number` \| `'auto'` | | How many of the grid's columns it takes. All of them if not given. `auto` takes what the others leave. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | | As wide as that on every screen, in place of a `span`: a list beside something that takes the rest. `max-content` is as wide as what is in it. |
-| `stays` | `boolean` | `false` | Stays in view while the others scroll. For what is not higher than the screen. |
+| `span` | `number` \| `'auto'` | | Number of grid columns. `auto`: remaining width. Default: full width. |
+| `width` | [`Length`](shared.md#size-and-length) | | Fixed width, instead of `span`. |
+| `stays` | `boolean` | `false` | Sticky while other columns scroll. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- `<Grid.Col width={340}>` is as wide on every screen, and `span="auto"` takes the rest.
-- `align="flex-end"` puts a button level with the fields beside it.
-- For columns that are all equally wide there is [SimpleGrid](SimpleGrid.md).
 
 ---
 

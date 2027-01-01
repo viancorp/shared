@@ -3,7 +3,7 @@
 	import type {SkeletonProps} from './Skeleton.svelte';
 
 	export interface SkeletonTableProps extends SkeletonProps {
-		/** How many stand in */
+		/** Number of rows. */
 		rows?: number;
 	}
 </script>

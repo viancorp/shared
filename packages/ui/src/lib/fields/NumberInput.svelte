@@ -7,22 +7,19 @@
 		Omit<HTMLInputAttributes, 'value' | 'onchange' | 'min' | 'max' | 'step' | 'type' | 'size' | keyof FieldProps>,
 		FieldProps,
 		NumberLimits {
-		/** The number, `null` for none */
+		/** Number. */
 		value?: number | null;
-		/** The new number, once, when the user has finished: Enter, leaving the field, or a step. Not if it is the same as before. */
+		/** Called with the new number on Enter, blur or step. */
 		onchange?: (value: Nullable extends true ? number | null : number) => void;
-		/** May be left empty: that is `null`. Otherwise an emptied field gets its number back. */
+		/** Allows an empty field, returned as `null`. */
 		nullable?: Nullable;
-		/** How far an arrow goes */
+		/** Step size. */
 		step?: number;
-		/**
-		 * Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. On a phone the arrows are buttons too.
-		 * `large` is for the one number a page is about: it stands big between two wide buttons.
-		 */
+		/** `arrows` in the field, `sides`: one button on each side, `large`: large number between two buttons. */
 		buttons?: 'arrows' | 'sides' | 'large' | 'none';
-		/** What it shows while nobody types in it, "28,00 €" for example */
+		/** Display format while not focused. */
 		format?: (value: number) => string;
-		/** How decimals are written. The language of the page if not given. */
+		/** Language of the number format. */
 		locale?: string;
 	}
 </script>

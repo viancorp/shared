@@ -1,6 +1,6 @@
 # Skeleton
 
-Stands in for something that loads, or covers it meanwhile.
+Placeholder while loading.
 
 ## Example
 
@@ -16,31 +16,25 @@ Stands in for something that loads, or covers it meanwhile.
 </Skeleton>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SkeletonProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `visible` | `boolean` | `true` | Covers the content. When it is false only the content is there. |
-| `width` | [`Length`](shared.md#sizes-and-lengths) | `'100%'` | A size, pixels, or any CSS length. |
-| `height` | [`Length`](shared.md#sizes-and-lengths) | `'auto'` | The same. As high as what is in it if not given. |
-| `ratio` | `number` \| `string` | | Its width to its height, `3 / 2`, in place of a `height`. |
-| `radius` | [`Length`](shared.md#sizes-and-lengths) | `'sm'` | Of its corners. |
+| `visible` | `boolean` | `true` | Covers the content. |
+| `width` | [`Length`](shared.md#size-and-length) | `'100%'` | Width. |
+| `height` | [`Length`](shared.md#size-and-length) | `'auto'` | Height. |
+| `ratio` | `number` \| `string` | | Aspect ratio, e.g. `3 / 2`. |
+| `radius` | [`Length`](shared.md#size-and-length) | `'sm'` | Corner radius. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- Around its content it is as large as that.
-- Nobody can use what it covers.
-- For rows of a table there is [SkeletonRows](SkeletonRows.md), for cards [SkeletonCards](SkeletonCards.md).
 
 ---
 

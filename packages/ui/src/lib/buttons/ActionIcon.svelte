@@ -4,13 +4,13 @@
 	import type {Color, Size, SpacingProps} from '../style.js';
 
 	export interface ActionIconProps extends Omit<HTMLButtonAttributes, 'color' | 'aria-label'>, SpacingProps {
-		/** What it does, for screen readers */
+		/** Accessible name. Not visible. */
 		label: string;
-		/** `hover` has a background only under the mouse */
+		/** Style. `hover`: background on hover only. */
 		variant?: 'hover' | 'filled' | 'light' | 'subtle';
-		/** Of the icon, or of its background with `filled` */
+		/** Colour of the icon. With `filled`, of the background. */
 		color?: Color;
-		/** A size, or pixels */
+		/** Size or pixels. */
 		size?: Size | number;
 	}
 </script>

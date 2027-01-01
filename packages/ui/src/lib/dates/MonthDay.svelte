@@ -2,15 +2,15 @@
 <script lang="ts" module>
 	/** How a day looks, and what is to be known about it */
 	export interface MonthDayState {
-		/** Closed, for whatever reason. It can still be clicked, and take what is moved. */
+		/** Hatched background, e.g. for closed days. */
 		hatched?: boolean;
-		/** Something needs a look: a sign and an orange frame */
+		/** Warning icon and orange border. */
 		warning?: boolean;
-		/** Chosen by the user: an accent frame */
+		/** Accent border. */
 		chosen?: boolean;
-		/** Over, for example */
+		/** Dimmed. */
 		faded?: boolean;
-		/** Why, for a mouse that rests on it and for screen readers: "Closed: Christmas" */
+		/** Tooltip and accessible description. */
 		note?: string;
 	}
 </script>

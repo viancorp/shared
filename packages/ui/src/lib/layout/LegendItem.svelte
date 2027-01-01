@@ -2,7 +2,7 @@
 	import type {HTMLLiAttributes} from 'svelte/elements';
 
 	export interface LegendItemProps extends HTMLLiAttributes {
-		/** What its sample means. The sample is what is in it: a `Swatch`, an icon, a `MonthGrid.Item`. */
+		/** Label. */
 		label: string;
 	}
 </script>

@@ -1,6 +1,6 @@
 # Switch
 
-Something that is on or off, and counts at once.
+Toggle switch.
 
 ## Example
 
@@ -14,27 +14,26 @@ Something that is on or off, and counts at once.
 <Switch bind:checked={isPublic} label="Visible for all"/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: SwitchProps -->
 
-| Parameter | Type | What it does |
+| Prop | Type | Description |
 | --- | --- | --- |
-| `checked` | `boolean` \| `null` | Changes only when someone clicks. To be able to refuse: `bind:checked={() => checked, ask}`. Also `bind:checked`. |
-| `label` | `string` | Beside it. A click on it counts too. |
+| `checked` | `boolean` \| `null` | Checked state. Bindable. |
+| `label` | `string` | Label. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(checked: boolean) => void` | Whether it is on now. |
+| `onchange` | `(checked: boolean) => void` | Called with the new state. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<input>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<input>`.
 
 <!-- end -->
 
 ## Notes
 
-- Without a `label` it needs an `aria-label`.
-- For what is saved later with a form there is [Checkbox](Checkbox.md).
+- Set `aria-label` if there is no `label`.
 
 ---
 

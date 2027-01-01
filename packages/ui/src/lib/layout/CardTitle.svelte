@@ -8,7 +8,7 @@
 	import type {TitleProps} from '../text/Title.svelte';
 
 	export interface CardTitleProps extends Omit<BoxProps, 'color'>, Pick<TitleProps, 'order' | 'size' | 'weight' | 'color'> {
-		/** At the right end */
+		/** Content at the right end. */
 		end?: Snippet;
 	}
 </script>

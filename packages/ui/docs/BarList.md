@@ -1,6 +1,6 @@
 # BarList
 
-Compares things that have a name: a bar for each, with its number beside it.
+Horizontal bar chart with values.
 
 ## Example
 
@@ -18,23 +18,23 @@ Compares things that have a name: a bar for each, with its number beside it.
 />
 ```
 
-## Parameters
+## Props
 
 <!-- props: BarListProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | What it shows, for screen readers. |
-| `items` | [`BarListItem`](#barlistitem)`[]` | **required** | A bar for each, in this order. |
-| `headings` | `string[]` | **required** | Titles of the numbers: of the value, and of the one before if there is any. |
-| `format` | `(value: number) => string` | as the page's language does | How a number is written. |
-| `max` | `number` | `0` | The end of the scale. The largest value goes beyond it if it must. |
+| `label` | `string` | **required** | Accessible name. |
+| `items` | [`BarListItem`](#barlistitem)`[]` | **required** | Bars, in order. |
+| `headings` | `string[]` | **required** | Column titles of the value and the comparison value. |
+| `format` | `(value: number) => string` | page language | Number format. |
+| `max` | `number` | `0` | End of the scale. Extended for larger values. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onselect` | `(index: number) => void` | Makes the rows something to click, with their index. |
+| `onselect` | `(index: number) => void` | Called with the index of the clicked row. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<table>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<table>`.
 
 <!-- end -->
 
@@ -42,20 +42,15 @@ It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widt
 
 <!-- type: BarListItem -->
 
-| Name | Type | Default | What it does |
+| Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | Its name, and what tells it from the others. |
-| `value` | `number` \| `null` | **required** | `null` where there is none. |
-| `before` | `number` \| `null` | | What to compare it with: a thin bar below, and the last number of the row. |
-| `color` | [`Color`](shared.md#colours) | | The thing's own colour, as a small square. The bars all have one: they say how much, not what. |
-| `muted` | `boolean` | | Not what this is about. |
+| `label` | `string` | **required** | Name. Must be unique. |
+| `value` | `number` \| `null` | **required** | Value. `null`: no value. |
+| `before` | `number` \| `null` | | Comparison value, shown as a thin bar below. |
+| `color` | [`Color`](shared.md#color) | | Colour of a square beside the name. |
+| `muted` | `boolean` | | Dimmed. |
 
 <!-- end -->
-
-## Notes
-
-- It is a table, also for a screen reader. The number stands beside each bar, so there is nothing to point at.
-- All bars have one colour: their length is what they say.
 
 ---
 

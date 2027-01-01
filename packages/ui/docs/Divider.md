@@ -1,6 +1,6 @@
 # Divider
 
-A line between two things.
+Horizontal line.
 
 ## Example
 
@@ -12,15 +12,15 @@ A line between two things.
 <Divider my="md"/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: DividerProps -->
 
-| Parameter | Type | What it does |
+| Prop | Type | Description |
 | --- | --- | --- |
-| `color` | [`Color`](shared.md#colours) | `--ui-divider` if not given. |
+| `color` | [`Color`](shared.md#color) | Colour. Default: `--ui-divider`. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<hr>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<hr>`.
 
 <!-- end -->
 

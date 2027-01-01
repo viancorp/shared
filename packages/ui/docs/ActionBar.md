@@ -1,6 +1,6 @@
 # ActionBar
 
-Comes up at the bottom of a page while there is something to do.
+Bar at the bottom of the page for actions on a selection.
 
 ## Example
 
@@ -20,29 +20,26 @@ Comes up at the bottom of a page while there is something to do.
 {/if}
 ```
 
-## Parameters
+## Props
 
 <!-- props: ActionBarProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `title` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | In one line with the cross: a `Title`, and what belongs beside it. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `title` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Title. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onclose` | `() => void` | With it there is a cross, and Escape closes too. |
+| `onclose` | `() => void` | Called on close. Shows a close button. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<section>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<section>`.
 
 <!-- end -->
 
 ## Notes
 
-- It stands in an `{#if}`, anywhere on the page.
-- It lies over the page, above the [BottomMenu](BottomMenu.md), and moves nothing on it. The page can be scrolled further by as much, and notifications stand above it.
-- In a window there is the [TopBar](TopBar.md) for that.
-- A page on a PC may get a scrollbar with it: `--ui-page-scrollbar: stable` keeps the room for one.
+- Render it in an `{#if}`, anywhere on the page.
 
 ---
 

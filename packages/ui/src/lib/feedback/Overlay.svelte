@@ -3,11 +3,11 @@
 	import type {BoxProps, Color} from '../style.js';
 
 	export interface OverlayProps extends Omit<BoxProps, 'color' | 'children'> {
-		/** `--ui-overlay` if not given */
+		/** Colour. Default: `--ui-overlay`. */
 		color?: Color;
-		/** From 0, nothing to see, to 1 */
+		/** Opacity, 0 to 1. */
 		opacity?: number;
-		/** Above the page and below windows, if not given */
+		/** `z-index`. Default: above the page, below windows. */
 		zIndex?: number;
 	}
 </script>

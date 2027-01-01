@@ -1,6 +1,6 @@
 # ChipGroup
 
-Any number of things to choose, all in sight.
+Multiple selection as chips.
 
 ## Example
 
@@ -14,32 +14,27 @@ Any number of things to choose, all in sight.
 <ChipGroup bind:value={formats} items={[{value: 'lp', label: 'LP'}, {value: 'cd', label: 'CD'}, {value: 'tape', label: 'Tape'}]} label="Formats"/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ChipGroupProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | [`Choice`](shared.md#things-to-choose-from)`[]` | **required** | What there is to choose from. |
-| `value` | `string \| number[]` \| `null` | | The chosen ones. Also `bind:value`. |
-| `color` | [`Color`](shared.md#colours) | `'accent'` | Of those that are chosen. |
-| `label` | `string` | | Above them. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) | `'sm'` | Of each of them. |
-| `spacing` | [`Length`](shared.md#sizes-and-lengths) | | Between the choices. |
-| `disabled` | `boolean` | `false` | None of them can be chosen. A single one says so in `items`. |
+| `items` | [`Choice`](shared.md#choice)`[]` | **required** | Options. |
+| `value` | `string \| number[]` \| `null` | | Selected values. Bindable. |
+| `color` | [`Color`](shared.md#color) | `'accent'` | Colour of selected chips. |
+| `label` | `string` | | Label. |
+| `size` | [`Size`](shared.md#size-and-length) | `'sm'` | Size. |
+| `spacing` | [`Length`](shared.md#size-and-length) | | Gap between options. |
+| `disabled` | `boolean` | `false` | Disables all options. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onchange` | `(value: string \| number[]) => void` | All that are chosen now. |
+| `onchange` | `(value: string \| number[]) => void` | Called with all selected values. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- `onchange` gives all that are chosen.
-- For one of several there are [RadioGroup](RadioGroup.md) and [SegmentedControl](SegmentedControl.md).
 
 ---
 

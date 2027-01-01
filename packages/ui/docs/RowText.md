@@ -1,6 +1,6 @@
 # RowText
 
-A text in a table row that is changed where it stands.
+Editable text in a table row.
 
 ## Example
 
@@ -27,32 +27,27 @@ A text in a table row that is changed where it stands.
 </Table>
 ```
 
-## Parameters
+## Props
 
 <!-- props: RowTextProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | The text. |
-| `oneLine` | `boolean` | `false` | On one line. What has no room is cut off, and its tooltip says it. |
-| `isCode` | `boolean` | `false` | Asks for a code: a scanner may type it, and the next one takes its place. See `onScan`. |
+| `value` | `string` | **required** | Text. |
+| `oneLine` | `boolean` | `false` | Single line, truncated. |
+| `isCode` | `boolean` | `false` | Accepts barcode scanner input. See `onScan`. |
 
-| Event | Type | Default | What it does |
+| Event | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onchange` | `(value: string) => void \| Promise<void>` | **required** | The new text without spaces around it, once, when the user has finished. It stays until the promise ends. Then `value` is shown again: a text that was refused is gone. |
+| `onchange` | `(value: string) => void \| Promise<void>` | **required** | Called with the new text on Enter or blur. |
 
-
-Of its element it takes `aria-label`, `disabled`, `placeholder`, `title`.
+Also: `aria-label`, `disabled`, `placeholder`, `title`.
 
 <!-- end -->
 
 ## Notes
 
-- It needs a row with `data-fields`. See [Table](Table.md#rows-with-fields).
-- While the promise of `onchange` is not over it shows the new text, then `value`. So the app can ask, or refuse.
-- Enter ends an entry, Escape takes it back.
-- It has no margins and widths: it is a part of its cell.
-- With `isCode` a scanner may type the text: the first click chooses all of it, so that the next code takes its place.
+- Only inside an element with `data-fields`. See [Table](Table.md#editable-rows).
 
 ---
 

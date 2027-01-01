@@ -5,15 +5,15 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface OrderedListProps<Item> extends Omit<HTMLOlAttributes, 'children'>, SpacingProps {
-		/** In the order they have now */
+		/** Items, in order. */
 		items: readonly Item[];
-		/** Tells the rows apart. It does not change with the order. */
+		/** Unique key of an item. */
 		getKey: (item: Item) => string | number;
-		/** What the row is about, for screen readers */
+		/** Accessible name of an item. */
 		getLabel: (item: Item) => string;
-		/** From one index to another. The rows move when `items` does. */
+		/** Called with the old and the new index. Has to update `items`. */
 		onmove: (from: number, to: number) => void;
-		/** What is in a row, beside its place and its arrows */
+		/** Content of a row. */
 		children: Snippet<[Item]>;
 	}
 </script>

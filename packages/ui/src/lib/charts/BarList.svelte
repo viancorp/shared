@@ -4,30 +4,30 @@
 	import type {Color, SpacingProps} from '../style.js';
 
 	export interface BarListItem {
-		/** Its name, and what tells it from the others */
+		/** Name. Must be unique. */
 		label: string;
-		/** `null` where there is none */
+		/** Value. `null`: no value. */
 		value: number | null;
-		/** What to compare it with: a thin bar below, and the last number of the row */
+		/** Comparison value, shown as a thin bar below. */
 		before?: number | null;
-		/** The thing's own colour, as a small square. The bars all have one: they say how much, not what. */
+		/** Colour of a square beside the name. */
 		color?: Color;
-		/** Not what this is about */
+		/** Dimmed. */
 		muted?: boolean;
 	}
 
 	export interface BarListProps extends Omit<HTMLTableAttributes, 'onselect' | 'width'>, SpacingProps {
-		/** What it shows, for screen readers */
+		/** Accessible name. */
 		label: string;
-		/** A bar for each, in this order */
+		/** Bars, in order. */
 		items: readonly BarListItem[];
-		/** Titles of the numbers: of the value, and of the one before if there is any */
+		/** Column titles of the value and the comparison value. */
 		headings: readonly string[];
-		/** How a number is written */
+		/** Number format. */
 		format?: (value: number) => string;
-		/** The end of the scale. The largest value goes beyond it if it must. */
+		/** End of the scale. Extended for larger values. */
 		max?: number;
-		/** Makes the rows something to click, with their index */
+		/** Called with the index of the clicked row. */
 		onselect?: (index: number) => void;
 	}
 </script>

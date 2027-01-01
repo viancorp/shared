@@ -4,7 +4,7 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface ListProps extends HTMLAttributes<HTMLUListElement>, SpacingProps {
-		/** What is in it is on its way. So many lines stand in for it. */
+		/** Number of placeholder lines while loading. */
 		loading?: number | false;
 	}
 

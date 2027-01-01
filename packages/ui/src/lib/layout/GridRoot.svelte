@@ -2,11 +2,11 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface GridProps extends BoxProps {
-		/** Into how many columns the width is divided */
+		/** Number of grid columns. */
 		cols?: number;
-		/** Between columns and rows. The grid is wider than its parent by this much, so that the outer columns line up with it: `m={0}` stops that. */
+		/** Gap between columns and rows. */
 		spacing?: Length;
-		/** `flex-end` puts a button level with the fields beside it. */
+		/** Vertical alignment, as `align-items`. */
 		align?: string;
 	}
 </script>

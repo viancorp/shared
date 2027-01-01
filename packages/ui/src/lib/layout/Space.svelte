@@ -3,9 +3,9 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface SpaceProps extends Omit<BoxProps, 'children'> {
-		/** A size, pixels, or any CSS length */
+		/** Width. */
 		width?: Length;
-		/** The same */
+		/** Height. */
 		height?: Length;
 	}
 </script>

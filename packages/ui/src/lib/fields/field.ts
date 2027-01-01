@@ -4,15 +4,15 @@ import {type Length, type Size, type SpacingProps, styles, takeSpacing} from '..
 
 /** What all fields with a frame have in common. `class`, `style` and the widths go to the frame, margins to the whole, everything else to the real element. */
 export interface FieldProps extends SpacingProps {
-	/** Above the field */
+	/** Label. */
 	label?: string;
-	/** The text below the field that says what is wrong. `true` only colours the field. */
+	/** Error message. `true` only marks the field. */
 	error?: string | boolean | null;
-	/** How high it is, and how large its text */
+	/** Size. */
 	size?: Size;
-	/** As wide as that. Otherwise it fills its place, and a day is as wide as it is written. */
+	/** Width of the field. */
 	width?: Length;
-	/** Inside the frame, at its right end */
+	/** Content at the right end of the field. */
 	rightSection?: Snippet;
 	class?: ClassValue | null;
 	style?: string | null;

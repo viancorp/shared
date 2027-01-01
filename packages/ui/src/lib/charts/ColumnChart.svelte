@@ -6,39 +6,39 @@
 	import type {BoxProps, Color} from '../style.js';
 
 	export interface ColumnChartPoint {
-		/** Title of the box with its numbers: `Sat 15 August 2026` */
+		/** Title in the tooltip. */
 		label: string;
-		/** Below the axis. Where they have no room some are left out. */
+		/** Axis label. Omitted if there is no room. */
 		tick?: string;
-		/** Something to know about it, for the box. The column has a shade behind it. */
+		/** Extra line in the tooltip. Shades the column. */
 		note?: string;
 	}
 
 	export interface ColumnChartSeries {
-		/** In the legend, and in the box with the numbers */
+		/** Name in the legend and the tooltip. */
 		name: string;
-		/** One for each point, `null` where there is none */
+		/** One value per point. `null`: no value. */
 		values: readonly (number | null)[];
-		/** `column` if not given. An `area` lies behind the columns, to compare them with. A `line` is for what goes up and down, such as a stock. */
+		/** `column` (default), `area` behind the columns, or `line`. */
 		kind?: 'column' | 'area' | 'line';
-		/** From the variables `--ui-chart-...`, if not given */
+		/** Colour. Default: `--ui-chart-...` variables. */
 		color?: Color;
 	}
 
 	export interface ColumnChartProps extends Omit<BoxProps, 'onselect'> {
-		/** What it shows, for screen readers */
+		/** Accessible name. */
 		label: string;
-		/** One for each column, from left to right */
+		/** Points, from left to right. */
 		points: readonly ColumnChartPoint[];
-		/** What is shown: one on top of the other, the first at the bottom */
+		/** Data series, stacked from the bottom. */
 		series: readonly ColumnChartSeries[];
-		/** How a number is written */
+		/** Number format. */
 		format?: (value: number) => string;
-		/** Pixels, with everything */
+		/** Total height in pixels. */
 		height?: number;
-		/** Index of the point that stands out */
+		/** Index of the highlighted point. */
 		selected?: number;
-		/** Makes the points something to click, with their index */
+		/** Called with the index of the selected point. */
 		onselect?: (index: number) => void;
 	}
 </script>

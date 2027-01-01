@@ -7,19 +7,19 @@
 	import type {BottomMenuItem} from './BottomMenu.svelte';
 
 	export interface SideMenuProps<Item extends BottomMenuItem = BottomMenuItem> extends Omit<BoxProps, 'onselect'> {
-		/** The pages, from top to bottom */
+		/** Menu items. */
 		items: readonly Item[];
-		/** The same at the lower end: "Sign out", for example */
+		/** Menu items at the bottom. */
 		itemsAtEnd?: readonly Item[];
-		/** The one that is lit. Also on the pages below it, a search for example. */
+		/** Active item. */
 		value?: Item['value'] | null;
-		/** Also for the one that is lit: from a page below it, it leads back. */
+		/** Called with the value of the clicked item. */
 		onselect: (value: Item['value']) => void;
-		/** Draws the icon of an item, before its name */
+		/** Icon of an item. */
 		icon?: Snippet<[item: Item]>;
-		/** Above the items: the name of the app, or its logo */
+		/** Content above the items. */
 		header?: Snippet;
-		/** Below the items */
+		/** Content below the items. */
 		children?: Snippet;
 	}
 </script>

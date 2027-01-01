@@ -7,17 +7,17 @@
 		Omit<HTMLButtonAttributes, 'value' | 'onchange' | keyof FieldProps>,
 		Omit<FieldProps, 'rightSection'>,
 		CalendarLimits {
-		/** The chosen day */
+		/** Selected day. */
 		value?: Date | null;
-		/** The new day, at midnight. Not if the value is that already. The same day counts if the value has a time: it is midnight now. */
+		/** Called with the new day, at midnight. */
 		onchange?: (date: Nullable extends true ? Date | null : Date) => void;
-		/** May be emptied: in the calendar, or with a right click */
+		/** Allows an empty value, returned as `null`. */
 		nullable?: Nullable;
-		/** With `month` a month is chosen, and the value is its first day. */
+		/** Selects a day or a month. A month is its first day. */
 		unit?: 'day' | 'month';
-		/** How it is written. 31/12/26 or what the language makes of it, if not given, and a month as "December 2026". */
+		/** Date format. */
 		format?: (date: Date) => string;
-		/** `title` shows the day as a heading */
+		/** `title`: date as a heading. */
 		mode?: 'input' | 'title';
 	}
 </script>

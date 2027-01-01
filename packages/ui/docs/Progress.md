@@ -1,6 +1,6 @@
 # Progress
 
-How much of something is done, with a text on it.
+Progress bar with text.
 
 ## Example
 
@@ -14,17 +14,17 @@ How much of something is done, with a text on it.
 <Progress color={count === 10 ? 'green' : 'accent'} label="{count} of 10" value={count * 10}/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ProgressProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `number` | **required** | 0 to 100. |
-| `label` | `string` | **required** | What it says: `3 of 10`. |
-| `color` | [`Color`](shared.md#colours) | `'accent'` | Of the part that is done. |
+| `value` | `number` | **required** | Progress, 0 to 100. |
+| `label` | `string` | **required** | Text on the bar. |
+| `color` | [`Color`](shared.md#color) | `'accent'` | Colour. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 

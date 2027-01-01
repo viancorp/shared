@@ -1,6 +1,6 @@
 # OrderedList
 
-Rows in an order that the user sets, with arrows or by the number of the place.
+List that the user can reorder.
 
 ## Example
 
@@ -22,34 +22,27 @@ Rows in an order that the user sets, with arrows or by the number of the place.
 </OrderedList>
 ```
 
-## Parameters
+## Props
 
 <!-- props: OrderedListProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `Item[]` | **required** | In the order they have now. |
-| `getKey` | `(item: Item) => string \| number` | **required** | Tells the rows apart. It does not change with the order. |
-| `getLabel` | `(item: Item) => string` | **required** | What the row is about, for screen readers. |
+| `items` | `Item[]` | **required** | Items, in order. |
+| `getKey` | `(item: Item) => string \| number` | **required** | Unique key of an item. |
+| `getLabel` | `(item: Item) => string` | **required** | Accessible name of an item. |
 
-| Snippet | Type | Default | What it does |
+| Snippet | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[Item]>` | **required** | What is in a row, beside its place and its arrows. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet)`<[Item]>` | **required** | Content of a row. |
 
-| Event | Type | Default | What it does |
+| Event | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onmove` | `(from: number, to: number) => void` | **required** | From one index to another. The rows move when `items` does. |
+| `onmove` | `(from: number, to: number) => void` | **required** | Called with the old and the new index. Has to update `items`. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<ol>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<ol>`.
 
 <!-- end -->
-
-## Notes
-
-- It moves nothing itself: the rows follow when the app changes `items`.
-- A click on the number asks for the new place, for a long way.
-- A few quick clicks on an arrow all move the same row, although another one is under the finger after the first.
-- For the rows of a table there is [RowPlace](RowPlace.md).
 
 ---
 

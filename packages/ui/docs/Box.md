@@ -1,6 +1,6 @@
 # Box
 
-A plain `<div>` that takes margins, paddings and widths.
+`<div>` with spacing and width props.
 
 ## Example
 
@@ -12,15 +12,15 @@ A plain `<div>` that takes margins, paddings and widths.
 <Box mt="md" p="sm" width={240}>Blue Train</Box>
 ```
 
-## Parameters
+## Props
 
 <!-- props: BoxProps -->
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
 

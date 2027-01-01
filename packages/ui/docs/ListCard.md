@@ -1,6 +1,6 @@
 # ListCard
 
-A card of a list that opens something: all of it is one button.
+Clickable card for lists.
 
 ## Example
 
@@ -18,32 +18,32 @@ A card of a list that opens something: all of it is one button.
 </ListCard>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ListCardProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `p` | [`Length`](shared.md#sizes-and-lengths) | `'sm'` | The room around its text. |
-| `startOpens` | `boolean` | `false` | The `start` is a part of the button: only a text, no button of its own. |
+| `p` | [`Length`](shared.md#size-and-length) | `'sm'` | Padding. |
+| `startOpens` | `boolean` | `false` | Makes `start` part of the button. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `start` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | At the left end, as high as the card: a code, for example. A button in it fills it. The card is a low row then. |
-| `actions` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | `ActionIcon`s, below one another, or side by side in a low row. A tap beside them does nothing. |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `start` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content at the left end. Renders a low card. |
+| `actions` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | `ActionIcon` elements at the right end. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-| Event | Type | What it does |
+| Event | Type | Description |
 | --- | --- | --- |
-| `onhold` | `() => void` | A finger that stays on it for half a second, anywhere but on the `actions`. Letting go does nothing more. |
+| `onhold` | `() => void` | Called on long press, after 0.5 s. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<button>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<button>`.
 
 <!-- end -->
 
-## A low row
+## Low card
 
-With a `start` it is one line high, for a list of many: a code at its left end, its text, and the `actions` side by side.
+With `start`, e.g. for a code.
 
 ```svelte
 <ListCard onclick={open} style="--ui-card-color: teal; --ui-card-edge: orange">
@@ -53,15 +53,15 @@ With a `start` it is one line high, for a list of many: a code at its left end, 
 </ListCard>
 ```
 
-`--ui-card-color` is behind the `start`, and a shade of it behind the rest. `--ui-card-edge` is a line down its left end. With `startOpens` a tap on the `start` opens the card as well, for a code that is only a text.
+| Variable | Description |
+| --- | --- |
+| `--ui-card-color` | Background colour |
+| `--ui-card-edge` | Colour of a line at the left edge |
 
 ## Notes
 
-- What is in it can't be a button itself, but for what is in its `start`: a button there fills it.
-- For names that stand in line below one another give what is in each `start` the same width.
-- A state is a `style="background-color: ..."`.
-- `onhold` is a finger that stays for half a second. Nobody sees that it is there: it should never be the only way.
-- While they load there is [SkeletonCards](SkeletonCards.md).
+- No interactive elements in the content. Use `actions` or `start`.
+- `onhold` needs a visible alternative.
 
 ---
 

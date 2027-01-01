@@ -1,6 +1,6 @@
 # Group
 
-Things side by side, on a new line where there is no room.
+Horizontal layout, wraps.
 
 ## Example
 
@@ -15,29 +15,25 @@ Things side by side, on a new line where there is no room.
 </Group>
 ```
 
-## Parameters
+## Props
 
 <!-- props: GroupProps -->
 
-| Parameter | Type | Default | What it does |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `position` | `'left'` \| `'center'` \| `'right'` \| `'apart'` | `'left'` | Where they stand in the line. `apart` puts the first at the left end and the last at the right. |
-| `align` | `string` | `'center'` | How they stand to one another in height, as `align-items`: `flex-end`, for example. |
-| `spacing` | [`Length`](shared.md#sizes-and-lengths) | `'md'` | Between them. |
-| `grow` | `boolean` | `false` | Children share the whole width equally. |
-| `noWrap` | `boolean` | `false` | All on one line, also when there is too little room. |
+| `position` | `'left'` \| `'center'` \| `'right'` \| `'apart'` | `'left'` | Horizontal alignment. |
+| `align` | `string` | `'center'` | Vertical alignment, as `align-items`. |
+| `spacing` | [`Length`](shared.md#size-and-length) | `'md'` | Gap. |
+| `grow` | `boolean` | `false` | Equal widths, full width in total. |
+| `noWrap` | `boolean` | `false` | Disables wrapping. |
 
-| Snippet | Type | What it does |
+| Snippet | Type | Description |
 | --- | --- | --- |
-| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | What is in it. |
+| `children` | [`Snippet`](https://svelte.dev/docs/svelte/snippet) | Content. |
 
-It also takes [margins, paddings and widths](shared.md#margins-paddings-and-widths), and everything else goes to its `<div>`.
+Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<div>`.
 
 <!-- end -->
-
-## Notes
-
-- Things below one another: [Stack](Stack.md).
 
 ---
 

@@ -4,7 +4,7 @@
 	import type {SpacingProps} from '../style.js';
 
 	export interface TimelineItemProps extends Omit<HTMLLiAttributes, 'title'>, SpacingProps {
-		/** Its first line */
+		/** Title. */
 		title: string;
 	}
 </script>

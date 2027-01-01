@@ -1,6 +1,6 @@
 # Modals
 
-Shows the windows that `modals` opens, and the questions it asks.
+Renders windows opened with `modals`.
 
 ## Example
 
@@ -13,11 +13,11 @@ Shows the windows that `modals` opens, and the questions it asks.
 <Modals/>
 ```
 
-## Parameters
+## Props
 
 <!-- props: ModalsProps -->
 
-It takes no parameters.
+None.
 
 <!-- end -->
 
@@ -26,47 +26,45 @@ It takes no parameters.
 ```ts
 import {modals} from '@viancorp/ui';
 
-await modals.alert('Not found', {message: 'There is no such album', color: 'red'});
+await modals.alert('Not found', {message: 'No album with this code', color: 'red'});
 
 if (await modals.confirm('Remove the album?', {danger: true})) remove();
 
 const name = await modals.prompt('Name', {initialValue: 'Blue Train'});
-const count = await modals.prompt('How many', {isNumber: true, min: 1});
+const count = await modals.prompt('Quantity', {isNumber: true, min: 1});
 const size = await modals.select('Size', ['7', '12']);
 
 const album = await modals.open(AlbumWindow, {id}, {title: 'Album', size: 'sm'}).onClose;
 ```
 
-| Function | What it does |
+| Function | Description |
 | --- | --- |
-| `alert(title, options)` | Tells something |
-| `confirm(title, options)` | Asks yes or no: `true` or `false` |
-| `prompt(title, options)` | Asks for a text, or for a number with `isNumber`. Then it closes only with a number |
-| `select(title, items, options)` | Asks for one of [several](shared.md#things-to-choose-from) |
-| `open(component, props, options)` | Opens a window of the app. Its `onClose` is a promise of the answer, its `close` closes it |
-| `full(component, props, options)` | The same over the whole screen |
-| `beforeClose(mayClose)` | In a window, while it starts: asks before the user closes it |
-| `close(id, answer)` | Closes a window without asking |
-| `closeAll()` | Closes all, from the top, without asking |
-| `any()`, `count()` | Whether a window is open, and how many |
-| `autoFillPrompt(text)` | Answers the question on top, for a code read by the camera for example |
+| `alert(title, options)` | Shows a message |
+| `confirm(title, options)` | Asks for confirmation. Returns `true` or `false` |
+| `prompt(title, options)` | Asks for a text or number |
+| `select(title, items, options)` | Asks for one of several [options](shared.md#choice) |
+| `open(component, props, options)` | Opens a component in a window. Returns `close` and the promise `onClose` |
+| `full(component, props, options)` | Same, full screen |
+| `beforeClose(mayClose)` | Called before the user closes the window. `false` keeps it open |
+| `close(id, answer)` | Closes a window, without `beforeClose` |
+| `closeAll()` | Closes all windows, without `beforeClose` |
+| `any()`, `count()` | Whether a window is open, number of open windows |
+| `autoFillPrompt(text)` | Answers the open prompt |
 
-**Cancelled is `undefined`**, for all of them: the cross, Escape, Back, a click beside the window, or "Cancel". Only `confirm` gives `false`.
+If cancelled, `prompt`, `select` and `onClose` return `undefined`, `confirm` returns `false`.
 
-[`pickPeriod`](Calendar.md#a-period) asks for a first and a last day.
+`$modals` contains the open windows with `id` and `kind` (`message`, `question` or `window`), the top one last.
 
 ### ModalOptions
 
-Of `open` and `full`.
-
 <!-- type: ModalOptions -->
 
-| Name | Type | What it does |
+| Property | Type | Description |
 | --- | --- | --- |
-| `title` | `string` | Name of the window for screen readers. It is not shown. |
-| `size` | [`Size`](shared.md#sizes-and-lengths) \| `'full'` \| `'auto'` \| `number` | How wide it is: `auto` as its contents, `full` the whole screen, a number in pixels. |
-| `centered` | `boolean` | In the middle of the screen. Otherwise at the top. |
-| `withCloseButton` | `boolean` \| `'above'` | The cross lies over the top right corner of the contents. `above` gives it a row of its own, for contents that have something there. |
+| `title` | `string` | Accessible name. Not visible. |
+| `size` | [`Size`](shared.md#size-and-length) \| `'full'` \| `'auto'` \| `number` | Width: size or pixels. `auto`: width of the content. `full`: full screen. |
+| `centered` | `boolean` | Vertically centred. |
+| `withCloseButton` | `boolean` \| `'above'` | Close button. `above`: in its own row. |
 
 <!-- end -->
 
@@ -74,11 +72,11 @@ Of `open` and `full`.
 
 <!-- type: AlertOptions -->
 
-| Name | Type | What it does |
+| Property | Type | Description |
 | --- | --- | --- |
-| `message` | `string` | Below the title. |
-| `color` | [`Color`](shared.md#colours) | Of the title and the button. Green if not given. |
-| `okText` | `string` | On its button. |
+| `message` | `string` | Text below the title. |
+| `color` | [`Color`](shared.md#color) | Colour of title and button. Default: green. |
+| `okText` | `string` | Button text. |
 
 <!-- end -->
 
@@ -86,34 +84,34 @@ Of `open` and `full`.
 
 <!-- type: ConfirmOptions -->
 
-| Name | Type | What it does |
+| Property | Type | Description |
 | --- | --- | --- |
-| `message` | `string` | Below the title. |
-| `danger` | `boolean` | A red button, for what can't be undone. |
-| `yesText` | `string` | On the button that says yes. |
-| `noText` | `string` | On the button that says no. |
-| `signal` | `AbortSignal` | Takes the question away when there is nothing to ask any more. That is a no. |
+| `message` | `string` | Text below the title. |
+| `danger` | `boolean` | Red button. |
+| `yesText` | `string` | Text of the confirm button. |
+| `noText` | `string` | Text of the cancel button. |
+| `signal` | `AbortSignal` | Closes the question on abort. |
 
 <!-- end -->
 
 ### PromptOptions
 
-`isNumber` asks for a number. `min`, `max`, `precision` and `nullable` go with it.
+`min`, `max`, `precision` and `nullable` require `isNumber: true`.
 
 <!-- type: NumberPromptOptions -->
 
-| Name | Type | What it does |
+| Property | Type | Description |
 | --- | --- | --- |
-| `nullable` | `boolean` | May be left empty: that is `null`. |
-| `initialValue` | `string` \| `number` \| `null` | What is in the field at the start. |
-| `isCode` | `boolean` | Asks for a code: a scanner may type it. See `onScan`. |
-| `message` | `string` | Below the title. |
-| `label` | `string` | Of the field. |
-| `confirmText` | `string` | On the button that takes the answer. |
-| `cancelText` | `string` | On the button that cancels. |
-| `min` | `number` | The smallest number it takes. Below 0 phones show the keyboard with letters: the one with numbers has no minus on an iPhone. |
-| `max` | `number` | The largest number it takes. |
-| `precision` | `number` | Digits after the point. Only whole numbers if not given. |
+| `nullable` | `boolean` | Allows an empty value, returned as `null`. |
+| `initialValue` | `string` \| `number` \| `null` | Initial value. |
+| `isCode` | `boolean` | Accepts barcode scanner input. See `onScan`. |
+| `message` | `string` | Text below the title. |
+| `label` | `string` | Label of the field. |
+| `confirmText` | `string` | Text of the confirm button. |
+| `cancelText` | `string` | Text of the cancel button. |
+| `min` | `number` | Minimum. |
+| `max` | `number` | Maximum. |
+| `precision` | `number` | Number of decimals. Default: 0. |
 
 <!-- end -->
 
@@ -121,19 +119,19 @@ Of `open` and `full`.
 
 <!-- type: SelectOptions -->
 
-| Name | Type | What it does |
+| Property | Type | Description |
 | --- | --- | --- |
-| `initialValue` | `Value` \| `null` | The first one if not given. |
-| `message` | `string` | Below the title. |
-| `label` | `string` | Of the field. |
-| `confirmText` | `string` | On the button that takes the answer. |
-| `cancelText` | `string` | On the button that cancels. |
+| `initialValue` | `Value` \| `null` | Initial value. Default: the first item. |
+| `message` | `string` | Text below the title. |
+| `label` | `string` | Label of the field. |
+| `confirmText` | `string` | Text of the confirm button. |
+| `cancelText` | `string` | Text of the cancel button. |
 
 <!-- end -->
 
-## A window of the app
+## Custom window
 
-It is a component that takes `close`. TypeScript knows its props and its answer:
+Receives `close` as a prop. `WindowProps<Answer>` sets the type of the answer.
 
 ```svelte
 <script lang="ts">
@@ -145,29 +143,18 @@ It is a component that takes `close`. TypeScript knows its props and its answer:
 
 	let next = $state('');
 
-	// Asks before the user closes it. `close(next)` from code does not ask.
-	modals.beforeClose(() => !next || modals.confirm('Leave without saving?'));
+	modals.beforeClose(() => !next || modals.confirm('Discard changes?'));
 </script>
 
 <TextInput autofocus bind:value={next} label={title}/>
 <Button mt="md" onclick={() => close(next)}>Save</Button>
 ```
 
-A window of the whole screen has its name, or its button to save, in a [TopBar](TopBar.md): that is one line with the cross.
-
 ## Notes
 
-- `<Modals/>` stands once, in the root layout.
-- `$modals` is the list of the open windows, the one on top comes last. Each has its `id`, and its `kind`: a `message` (`alert`), a `question` (`confirm`, `prompt`, `select`, calendars), or a `window` of the app.
-- A window takes the focus: the field with `autofocus`, its text selected, or else the window itself, never a button. A scanner ends with Enter and would press it. Nothing behind the window can take the focus.
-- **The second click of a double click does nothing**: a window that has just opened takes no clicks for 0.4 seconds, and a click at the place where one has just closed is dropped. The keyboard works at once.
-- The cross stays in view while a window scrolls. It lies over the top right corner; `withCloseButton: 'above'` gives it a row of its own.
-- A field in a window that closes loses the cursor first, so `onblur`, `onchange` and `bind:` have the last word that was typed.
-- **Back** closes the window on top, each has its own step in the history. That works with SvelteKit 3.
-- **When the page changes, windows stay open.** If they should go with the page, call `modals.closeAll()` in `beforeNavigate`.
-- A window that throws an error shows the text `crashed` in place of its contents, closes without a question, and counts as cancelled. The page and the other windows live on. The error goes to `handleError` of SvelteKit.
-- On a phone a window that is not the whole screen lies at the bottom, above the keyboard, and a finger pulls it down to close it.
-- Don't open one while rendering on a server: windows are kept once per page, not per user.
+- Use once, in the root layout.
+- Windows stay open on navigation. Call `modals.closeAll()` in `beforeNavigate` to close them.
+- Browser only: do not open windows during server-side rendering.
 
 ---
 

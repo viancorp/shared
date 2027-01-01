@@ -2,7 +2,7 @@ import {getContext, onMount} from 'svelte';
 import {getTopModal, WINDOW_ID} from '../modals/modals.js';
 
 export interface HotkeyOptions {
-	/** Also while the cursor is in a field. For keys that write nothing, such as F2. */
+	/** Also active while a field is focused. */
 	inFields?: boolean;
 }
 

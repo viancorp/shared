@@ -168,6 +168,11 @@
 			border-radius: 20px;
 			background-color: var(--ui-scrollbar);
 		}
+
+		/* Where the two of one that is `sideways` meet. The browser's own is white. */
+		.scrollable::-webkit-scrollbar-corner {
+			background-color: transparent;
+		}
 	}
 
 	@media (pointer: coarse) and (max-width: 600px) {

@@ -44,6 +44,8 @@ Changed:
 - What lies over the contents of a `Scrollable`, the reason below a refused number for example, scrolls with them.
 - `Skeleton`: what an app puts over it stays above it.
 
+Fixed: the corner between the two scrollbars of a `Scrollable sideways` was white.
+
 ## 0.4.1
 
 Fixed on a phone:

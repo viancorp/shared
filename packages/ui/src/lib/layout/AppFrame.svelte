@@ -116,6 +116,7 @@
 		--edge-end: var(--ui-page-padding);
 		--edge-bottom: calc(var(--ui-page-padding) + var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px));
 		--bar-above: var(--edge-top);
+		--bar-below: var(--ui-gap);
 		--bar-end: var(--edge-end);
 		--bar-top: calc(var(--menu-top) - var(--ui-bar-hides));
 		--room: calc(var(--ui-screen) - var(--menu-top) - var(--bar-height, var(--edge-top)) - var(--edge-bottom));
@@ -125,11 +126,20 @@
 		--stay-top: calc(var(--menu-top) + var(--edge-top));
 		--stay-bottom: var(--edge-bottom);
 		--ui-table-header-top: var(--menu-top);
+		--ui-column-gap: var(--ui-gap);
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
+		gap: var(--ui-column-gap);
 		min-height: var(--ui-screen);
 		padding: calc(var(--menu-top) + var(--edge-top)) var(--edge-end) calc(var(--edge-bottom) + var(--ui-action-bar)) calc(var(--ui-side-bar) + var(--edge-side));
+	}
+
+	/* Half of what is above a TopBar scrolls away there: then it has as much above it as below it. */
+	@media (pointer: coarse) and (max-width: 600px) {
+		main {
+			--bar-below: var(--ui-bar-below);
+		}
 	}
 
 	/* That one has the line of an iPhone above it. */

@@ -124,7 +124,7 @@
 	<Stack spacing="sm">{@render calendar()}{@render list()}</Stack>
 {:else}
 	<Grid>
-		<Grid.Col span={9}><Stack fits spacing="sm">{@render calendar()}</Stack></Grid.Col>
+		<Grid.Col span={9}><Stack fits>{@render calendar()}</Stack></Grid.Col>
 		<Grid.Col span={3}><Stack fits><Scrollable fills><Stack spacing="sm">{@render list()}</Stack></Scrollable></Stack></Grid.Col>
 	</Grid>
 {/if}

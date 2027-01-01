@@ -149,6 +149,10 @@ that belongs here.
 **`AppFrame`** is the main menu and the page beside it, once, in the root layout. It takes `side`, `header` or `footer`, and `banner` for something over all of it, windows too. The app says how large its menu
 is, in its CSS after `theme.css`: `:root { --ui-side-bar: 230px; }`, `--ui-top-bar` or `--ui-bottom-bar`. The padding of the page is `--ui-page-padding`, 16 pixels. What is not a prop goes to `<main>`.
 
+What stands right on a page or in a window, one below the other, has `--ui-gap` between it, 16 pixels: a `Grid` of fields, a `Group` of buttons, a title, an `Alert`, a list. So has a `Stack fits`. An app writes
+no `mt`, `mb` or `spacing` there: on a page and in a window of the whole screen it would be added. A `TopBar` has its own room below it in place of that, on a page the same 16 pixels. Labels of fields in
+the first line of a page begin at the edge of its padding, so there is as much room above that line as below it. A `PageSelector` beside fields takes a `label` like them.
+
 `SideMenu` goes into `side`, `BottomMenu` into `footer`. Both take the same `items`: `{value, label, count}`. A `count` says how much waits on a page, and moves nothing when it comes.
 
 ```svelte

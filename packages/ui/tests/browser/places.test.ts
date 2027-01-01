@@ -30,27 +30,64 @@ const covered = (page: Page, below = 0) => page.evaluate(below => {
 
 test.use({viewport: {width: 1100, height: 700}});
 
+test.describe('what stands below one another on a page', () => {
+	/** From the edge of the page or the menu above it to the letters or the frame of the first thing, and from its lower edge to the table */
+	const distances = async (page: Page, menu: number) => {
+		const edges = await page.locator('main :is(label, .frame, button, h3):not(.scrollable *)').evaluateAll(all => all.map(each => each.getBoundingClientRect()).map(({top, bottom}) => ({top, bottom})));
+		const table = (await box(page.getByRole('columnheader', {name: 'Note'}))).y;
+
+		return [Math.min(...edges.map(({top}) => top)) - menu, table - Math.max(...edges.map(({bottom}) => bottom))].map(Math.round);
+	};
+
+	for (const [menu, height] of [['side', 0], ['header', 70]] as const) {
+		for (const above of ['fields', 'buttons', 'title', 'bar', '']) {
+			test(`${above || 'a bar with a button'}, menu at the ${menu}: as much above it as below it`, async ({page, open}) => {
+				await open(`/places?page=list&menu=${menu}&above=${above}`);
+				expect(await distances(page, height)).toEqual([16, 16]);
+			});
+		}
+	}
+
+	test('something between them has the same distance to both, and nothing is added to a bar in a column', async ({page, open}) => {
+		await open('/places?page=list&above=buttons&alert&below');
+		const [buttons, alert, list, next] = [await box(page.getByRole('button', {name: 'Print'})), await box(page.getByRole('alert')), await box(page.locator('main .scrollable')), await box(page.getByRole('button', {name: 'Next page'}))];
+		expect([alert.y - buttons.y - buttons.height, list.y - alert.y - alert.height, next.y - list.y - list.height]).toEqual([16, 16, 16]);
+
+		await open('/places?page=long');
+		expect((await box(page.getByRole('columnheader', {name: 'Note'}))).y).toBe(68);
+	});
+
+	test('labels of one line are on one line, and the page number in the middle beside the fields', async ({page, open}) => {
+		await open('/places?page=list&above=fields');
+		const tops = await page.locator('main label').evaluateAll(all => all.map(label => label.getBoundingClientRect()).map(({top, bottom}) => [top, bottom]));
+		expect(tops).toEqual([tops[0], tops[0], tops[0]]);
+
+		const [frame, number] = [await box(page.locator('main .frame').first()), await box(page.getByRole('button', {name: 'Page 1/3'}))];
+		expect(number.y + number.height / 2).toBe(frame.y + frame.height / 2);
+	});
+});
+
 test.describe('a page that scrolls', () => {
 	for (const [menu, top, left] of [['side', 0, 180], ['header', 70, 0]] as const) {
 		test(`${menu}: the bar reaches to its edges and stays, the titles of the table and what stays come right below it`, async ({page, open}) => {
 			await open(`/places?page=long&menu=${menu}`);
 			const width = await page.evaluate(() => document.documentElement.clientWidth);
-			expect(await box(bar(page))).toEqual({x: left, y: top, width: width - left, height: 64});
+			expect(await box(bar(page))).toEqual({x: left, y: top, width: width - left, height: 68});
 			await expect(page.getByRole('heading', {name: 'Songs'})).toBeInViewport({ratio: 1});
 			expect((await box(page.getByText('Preview'))).x).toBeGreaterThan(left + 200);
 
 			await page.evaluate(() => scrollTo(0, 500));
 			expect((await box(bar(page))).y).toBe(top);
-			expect((await box(page.getByRole('columnheader', {name: 'Note'}))).y).toBe(top + 64);
-			expect(await box(page.getByText('Preview').locator('xpath=ancestor-or-self::*[contains(@class, "stays")]'))).toMatchObject({y: top + 56});
-			expect(await covered(page, top + 64)).toEqual([]);
+			expect((await box(page.getByRole('columnheader', {name: 'Note'}))).y).toBe(top + 68);
+			expect(await box(page.getByText('Preview').locator('xpath=ancestor-or-self::*[contains(@class, "stays")]'))).toMatchObject({y: top + 60});
+			expect(await covered(page, top + 68)).toEqual([]);
 		});
 	}
 
 	test('the titles stay below a bar that takes two lines', async ({page, open}) => {
 		await open('/places?page=long&fields=4');
 		const {height} = await box(bar(page));
-		expect(height).toBe(64 + 36 + 12);
+		expect(height).toBe(68 + 36 + 12);
 
 		await page.evaluate(() => scrollTo(0, 500));
 		expect((await box(page.getByRole('columnheader', {name: 'Note'}))).y).toBe(height);

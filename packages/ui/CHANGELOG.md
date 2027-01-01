@@ -17,6 +17,8 @@ New, for the layout:
 - `Grid.Col stays`, `width={340}`, and `span="auto"` for what takes the rest.
 - `Loader centered`.
 - `Notifications` takes a line that stays.
+- `--ui-gap`, 16 pixels between what stands right on a page or in a window. Nobody writes it on a page.
+- `PageSelector label`, for one that stands beside fields.
 - `onPhone`, for an app that is one for PC and phone.
 - `--ui-page-scrollbar`, and the distances of bars and windows as variables: see "Layout" in theme.css.
 
@@ -51,6 +53,7 @@ Changed:
 | `--ui-page-padding` 0 | 16 |
 | `--ui-table-header-top` for a bar of the page | nothing: a `TopBar` sets it |
 | `--ui-table-background` | `--ui-ground`, also for a `TopBar` |
+| `mt`, `mb` on what stands right on a page or in a window | nothing: `--ui-gap` is there, and a margin is added to it on a page and in a window of the whole screen |
 | `style="left: 40px"` on the second column with `data-stays` | `data-stays="tick"` on the first |
 
 - A `Button` that is `loading` has a ring in place of its text, and no longer beside it: nothing in it moves. It is no darker meanwhile.

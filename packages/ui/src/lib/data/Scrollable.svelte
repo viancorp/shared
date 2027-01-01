@@ -91,6 +91,7 @@
 		--edge-end: var(--ui-space-xs);
 		--edge-bottom: 0px;
 		--bar-above: var(--ui-bar-below);
+		--bar-below: var(--ui-bar-below);
 		--bar-end: var(--edge-end);
 		--bar-top: 0px;
 		--room: none;

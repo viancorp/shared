@@ -6,6 +6,7 @@
 	import type {Snippet} from 'svelte';
 	import type {HTMLAttributes} from 'svelte/elements';
 	import type {FrameProps} from './field.js';
+	import Label from './Label.svelte';
 
 	interface Props extends FrameProps {
 		/** A grey field without border */
@@ -44,7 +45,7 @@
 
 <div class={['field', size]} style={spacing}>
 	{#if label}
-		<label for={controlID}>{label}{#if required}<span class="required" aria-hidden="true">&nbsp;*</span>{/if}</label>
+		<Label for={controlID}>{label}{#if required}<span class="required" aria-hidden="true">&nbsp;*</span>{/if}</Label>
 	{/if}
 
 	{#if around}
@@ -89,16 +90,6 @@
 	.xl {
 		--height: var(--ui-control-xl);
 		--label: var(--ui-font-size-xl);
-	}
-
-	label {
-		display: inline-block;
-		margin-bottom: 4px;
-		color: var(--ui-text);
-		font-size: var(--label);
-		font-weight: 500;
-		overflow-wrap: anywhere;
-		-webkit-tap-highlight-color: transparent;
 	}
 
 	.required {

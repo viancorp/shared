@@ -7,6 +7,7 @@ import {getContext, setContext} from 'svelte';
  *   --edge-top, --edge-side, --edge-end, --edge-bottom   how far the edge of the place is: above, at the left, at the right, below. With the
  *                                                        lines of an iPhone and the menu at the bottom
  *   --bar-above                what a TopBar has above it
+ *   --bar-below                and below it, in place of the gap of what it stands in
  *   --bar-end                  what it has at its right end: the cross of a window and a gap, or `--edge-end`
  *   --bar-top                  where it stays while the rest scrolls, as `position: sticky` counts: from below the padding of what scrolls
  *   --bar-height               of the TopBar that is there. Not set if there is none
@@ -17,6 +18,8 @@ import {getContext, setContext} from 'svelte';
  *   --fill, --fill-least       for `Scrollable fills`: how high it is before it takes what is left, and how low it gets
  *
  * An element with `data-column` is a column of a certain height, in which a `Scrollable` can take what is left.
+ *
+ * `--ui-column-gap` (theme.css) is what a column has between what stands right in it. It is not inherited.
  */
 export interface Place {
 	/** `list` is a Scrollable, `column` a `Stack fits`. */

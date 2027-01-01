@@ -120,7 +120,7 @@
 		transition:showWindow|global
 	>
 		{#if withCloseButton || isCrashed}
-			<div class="corner">
+			<div class="corner" data-corner>
 				<button type="button" class="cross" aria-label={getTexts().close} onclick={() => dismiss(id)}>
 					<Icon name="close" size={20}/>
 				</button>
@@ -151,6 +151,7 @@
 		--edge-end: var(--ui-window-side);
 		--edge-bottom: var(--ui-window-padding);
 		--bar-above: var(--line);
+		--bar-below: var(--ui-bar-below);
 		--bar-end: var(--edge-end);
 		--bar-top: calc(-1 * var(--around));
 		--room: calc(var(--ui-screen) - 2 * var(--around) - var(--bar-height, var(--edge-top)) - var(--edge-bottom));
@@ -250,10 +251,19 @@
 	}
 
 	.window.isFull {
+		--ui-column-gap: var(--ui-gap);
 		display: flex;
 		flex-direction: column;
+		gap: var(--ui-column-gap);
 		min-height: 100%;
 		border-radius: 0;
+	}
+
+	/*
+	 * The same distance in the others. There margins merge, so an app's own one that is larger stays, and its `mt` has the last word.
+	 */
+	:global(:where([role='dialog']:not([data-column]) > :not([data-corner], [data-top-bar]) + *)) {
+		margin-top: var(--ui-gap);
 	}
 
 	.scrim .window.isSheet {
@@ -295,11 +305,13 @@
 
 	/* Takes no room, and stays in view while the window scrolls, on the line of a TopBar. Above whatever the content puts there. */
 	.corner {
+		--ui-column-gap: inherit;
 		position: sticky;
 		z-index: 1000;
 		flex: none;
 		top: calc(var(--bar-top) + var(--edge-top));
 		height: 0;
+		margin-bottom: calc(-1 * var(--ui-column-gap));
 	}
 
 	/* In the middle of a line with buttons */

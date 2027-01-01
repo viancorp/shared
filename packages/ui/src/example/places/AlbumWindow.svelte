@@ -9,7 +9,7 @@
 	let isOpen = $state(true);
 </script>
 
-<Stack fits spacing={0}>
+<Stack fits>
 	<TopBar><Title order={3}>Album</Title></TopBar>
 
 	<Scrollable aria-label="Songs" fills role="region" toEdge>

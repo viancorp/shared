@@ -25,7 +25,7 @@
 	{@render bar()}
 	<Scrollable aria-label="List" fills role="region" toEdge><SongTable {rows}/></Scrollable>
 {:else}
-	<Stack fits spacing="xs">
+	<Stack fits>
 		{@render bar()}
 		<Scrollable aria-label="List" fills role="region"><SongTable {rows}/></Scrollable>
 	</Stack>

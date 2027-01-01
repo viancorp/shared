@@ -2,6 +2,7 @@
 	import type {BoxProps, Length} from '../style.js';
 
 	export interface StackProps extends BoxProps {
+		/** With `fits` it is the one of a page, where nobody says it. */
 		spacing?: Length;
 		align?: string;
 		justify?: string;
@@ -20,7 +21,7 @@
 	import {checkRoom, getPlace, setPlace} from './place.js';
 
 	let {
-		spacing = 'md', align = 'stretch', fits = false, justify = fits ? 'flex-start' : 'center',
+		align = 'stretch', fits = false, spacing = fits ? 'var(--ui-gap)' : 'md', justify = fits ? 'flex-start' : 'center',
 		class: className, style, children, ...props
 	}: StackProps = $props();
 
@@ -50,7 +51,7 @@
 	bind:this={element}
 	class={['stack', {fits}, className]}
 	data-column={fits ? '' : undefined}
-	style={styles(`align-items:${align}`, `justify-content:${justify}`, `gap:${length(spacing)}`, box.spacing, style)}
+	style={styles(`align-items:${align}`, `justify-content:${justify}`, `--ui-column-gap:${length(spacing)}`, box.spacing, style)}
 >
 	{@render children?.()}
 </div>
@@ -59,6 +60,7 @@
 	.stack {
 		display: flex;
 		flex-direction: column;
+		gap: var(--ui-column-gap);
 	}
 
 	/* A list in it is as high as its contents, and gives way when there is no room for that: in a smaller window nothing is empty. */

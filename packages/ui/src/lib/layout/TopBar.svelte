@@ -37,7 +37,7 @@
 	$effect(() => () => place.setBar(undefined));
 </script>
 
-<div {...rest} bind:offsetHeight={height} class={['bar', {isSticky, centered, fills}, className]} style={styles(spacing, style)}>
+<div {...rest} data-top-bar bind:offsetHeight={height} class={['bar', {isSticky, centered, fills}, className]} style={styles(spacing, style)}>
 	{@render children?.()}
 
 	{#if end}
@@ -48,6 +48,7 @@
 <style>
 	/* As wide as its place, so that nothing passes by beside it. As high as with a button from the start: nothing moves when one comes. */
 	.bar {
+		--ui-column-gap: inherit; /* of the column it stands in: what it has below it is enough */
 		position: relative;
 		box-sizing: border-box;
 		display: flex;
@@ -55,9 +56,9 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--ui-bar-gap);
-		min-height: calc(var(--bar-above) + var(--ui-control-sm) + var(--ui-bar-below));
-		margin: calc(-1 * var(--edge-top)) calc(-1 * var(--edge-end)) 0 calc(-1 * var(--edge-side));
-		padding: var(--bar-above) var(--bar-end) var(--ui-bar-below) var(--edge-side);
+		min-height: calc(var(--bar-above) + var(--ui-control-sm) + var(--bar-below));
+		margin: calc(-1 * var(--edge-top)) calc(-1 * var(--edge-end)) calc(-1 * var(--ui-column-gap)) calc(-1 * var(--edge-side));
+		padding: var(--bar-above) var(--bar-end) var(--bar-below) var(--edge-side);
 		background-color: var(--ui-ground, var(--ui-background));
 	}
 

@@ -2,6 +2,14 @@
  * All colours, sizes and radii, then the page reset. An app changes the look by setting variables again after this file.
  * Sizes from svelteui, shades from Open Color and Mantine, reset from normalize.css, all MIT. See THIRD-PARTY.md.
  */
+
+/* What a column has between its children. Each says its own. A child that needs to know it says `--ui-column-gap: inherit`, as a TopBar does. */
+@property --ui-column-gap {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
 :root {
 	--ui-color-scheme: dark;
 	color-scheme: var(--ui-color-scheme);
@@ -158,6 +166,7 @@
 	 */
 	--ui-screen: 100vh; /* the height of the screen */
 	--ui-page-padding: 16px;
+	--ui-gap: 16px; /* between what stands right on a page or in a window, one below the other */
 	--ui-page-scrollbar: auto; /* `stable` keeps the room of the page's scrollbar, so that nothing moves when it comes */
 
 	/* What is around the page, see AppFrame. The app sets the size of each one it has. Notifications stay above the one at the bottom. */
@@ -169,7 +178,7 @@
 	--ui-window-padding: 16px;
 	--ui-window-side: 20px;
 
-	/* A TopBar: above it in a window, below it, between what is in it, and how much of it scrolls away. On a page there is the page's padding above it. */
+	/* A TopBar: above it in a window, below it, between what is in it, and how much of it scrolls away. On a page it has the page's padding above it, and `--ui-gap` below it. */
 	--ui-bar-above: 8px;
 	--ui-bar-below: 12px;
 	--ui-bar-gap: 12px;

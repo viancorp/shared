@@ -4,6 +4,8 @@
 	export interface PageSelectorProps extends Omit<BoxProps, 'onchange' | 'children'> {
 		/** The first is 0 */
 		page: number;
+		/** Above it, as above the fields beside it */
+		label?: string;
 		totalPages: number;
 		onchange?: (page: number) => void;
 	}
@@ -11,15 +13,18 @@
 
 <script lang="ts">
 	import ActionIcon from '../buttons/ActionIcon.svelte';
+	import Label from '../fields/Label.svelte';
 	import Icon from '../icons/Icon.svelte';
+	import Box from '../layout/Box.svelte';
 	import {Card} from '../layout/card.js';
 	import Group from '../layout/Group.svelte';
 	import {modals} from '../modals/modals.js';
 	import {styles} from '../style.js';
 	import {getTexts} from '../texts.svelte.js';
 
-	let {page = $bindable(), totalPages, onchange, style, ...rest}: PageSelectorProps = $props();
+	let {page = $bindable(), totalPages, label, onchange, style, ...rest}: PageSelectorProps = $props();
 
+	const uid = $props.id();
 	const texts = $derived(getTexts());
 
 	function go(to: number) {
@@ -34,23 +39,39 @@
 	}
 </script>
 
-<Group align="end" {...rest} style={styles('height:100%', style)}>
+{#snippet selector()}
 	<Card p={0}>
 		<Group noWrap spacing="xs">
 			<ActionIcon disabled={page <= 0} label={texts.previousPage} onclick={() => go(page - 1)} variant="filled">
 				<Icon name="minus"/>
 			</ActionIcon>
 
-			<button type="button" aria-label="{texts.page} {page + 1}/{totalPages}" onclick={ask}>{page + 1}/{totalPages}</button>
+			<button type="button" id={uid} aria-label="{texts.page} {page + 1}/{totalPages}" onclick={ask}>{page + 1}/{totalPages}</button>
 
 			<ActionIcon disabled={page >= totalPages - 1} label={texts.nextPage} onclick={() => go(page + 1)} variant="filled">
 				<Icon name="plus"/>
 			</ActionIcon>
 		</Group>
 	</Card>
-</Group>
+{/snippet}
+
+{#if label}
+	<Box {...rest} {style}>
+		<Label for={uid}>{label}</Label>
+		<div class="line">{@render selector()}</div>
+	</Box>
+{:else}
+	<Group align="end" {...rest} style={styles('height:100%', style)}>{@render selector()}</Group>
+{/if}
 
 <style>
+	/* As high as the fields beside it */
+	.line {
+		display: flex;
+		align-items: center;
+		height: var(--ui-control-sm);
+	}
+
 	button {
 		-webkit-appearance: none;
 		appearance: none;

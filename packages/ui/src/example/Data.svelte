@@ -185,6 +185,7 @@
 
 	<Example name="PageSelector">
 		<PageSelector bind:page totalPages={5}/>
+		<PageSelector bind:page label="Page" totalPages={5}/>
 	</Example>
 
 	<Example name="OrderedList">

@@ -12,6 +12,7 @@ New, for the layout:
 - `TopBar`: what stays at the top of a page, a window or a `Scrollable`. `fills` for a field to search with, which takes the line beside the buttons.
 - `ActionBar`: comes up at the bottom of a page when there is something to save or to do.
 - `Scrollable fills` takes the height that is left on a page or in a window, in place of `height="calc(100vh - ...)"`. `toEdge`, and `atLeast` for a list that gives way.
+  After Back and Forward such a list is where it was, and the mouse wheel moves it also from the menu and the `TopBar`.
 - `Stack fits`: as high as there is room, for columns and smaller windows.
 - `Grid.Col stays`, `width={340}`, and `span="auto"` for what takes the rest.
 - `Loader centered`.

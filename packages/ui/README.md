@@ -214,6 +214,9 @@ It has to stand right in it, not in a `div`: while an app is written it throws a
 - `toEdge` puts its scrollbar at the edge of the screen or window, and if it is the last thing there also its end. What is in it stays in line with the rest.
 - `height="auto" atLeast={200}`, for the last one in a `Stack fits`: as high as its contents. When there is no room it gives way before the others, down to so many pixels. What one sees in it stays under the mouse
   meanwhile: a button that adds a line above can be clicked again and again. Without `atLeast` it does not give way.
+- On a page a list that fills does what the page did when it scrolled. After Back and Forward, and when the page is loaded again, it is where it was, as soon as its rows are there (where the browser has the
+  Navigation API). The mouse wheel moves it from the menu, the `TopBar` and anything else that does not scroll itself. With two lists it is the one that is alone in its part of the page: in the
+  column under the mouse, and none from the menu.
 - On a page a list that fills gets no lower than `--ui-list-least`, 120 pixels. Then the page scrolls too.
 - It can have a `TopBar` of its own, and the titles of a `Table` stay at its top.
 

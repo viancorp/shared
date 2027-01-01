@@ -3,6 +3,7 @@
 -->
 <script lang="ts">
 	import {onMount} from 'svelte';
+	import {beforeNavigate, goto} from '$app/navigation';
 	import {page} from '$app/state';
 	import AskPage from '../../example/places/AskPage.svelte';
 	import ColumnsPage from '../../example/places/ColumnsPage.svelte';
@@ -40,13 +41,24 @@
 
 	const Page = $derived(pages[name]);
 	const items = $derived(monthNames.some(({value}) => value === name) ? monthNames : names);
-	const open = (next: string) => location.search = `?page=${next}&menu=${menu}`;
+	const open = (next: string) => goto(`?page=${next}&menu=${menu}`);
+
+	// A page with something that is not saved: the first time it stays.
+	let hasAsked = false;
+
+	beforeNavigate(({type, cancel}) => {
+		if (!params.has('asks') || hasAsked || type !== 'popstate') return;
+
+		hasAsked = true;
+		cancel();
+	});
 
 	onMount(() => {
 		const [variable, size] = sizes[menu];
 		document.documentElement.style.setProperty(variable, size);
-		if (name === 'ask') document.documentElement.style.setProperty('--ui-page-scrollbar', 'stable');
 	});
+
+	$effect(() => document.documentElement.style.setProperty('--ui-page-scrollbar', name === 'ask' ? 'stable' : 'auto'));
 </script>
 
 {#snippet list()}

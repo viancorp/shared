@@ -12,7 +12,7 @@
 	<Grid.Col span={4}>
 		<Stack fits spacing="sm">
 			<TextInput aria-label="Search"/>
-			<Scrollable aria-label="Few" fills role="region"><SongTable rows={3}/></Scrollable>
+			<Scrollable aria-label="Few" fills role="region"><SongTable rows={Number(params.few ?? 3)}/></Scrollable>
 		</Stack>
 	</Grid.Col>
 

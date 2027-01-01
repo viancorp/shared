@@ -61,7 +61,6 @@
 		height: 100%;
 		padding: var(--ui-page-padding) var(--ui-space-xs);
 		overflow-y: auto;
-		overscroll-behavior: contain;
 		color: var(--ui-text);
 		font-family: var(--ui-font);
 	}

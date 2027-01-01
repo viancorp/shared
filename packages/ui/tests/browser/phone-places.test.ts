@@ -81,21 +81,21 @@ test('notifications stand above the keyboard, and at the menu again when it goes
 	await open('/places?page=search&menu=footer&line');
 	await button(page, 'So What').tap();
 	const line = page.getByRole('alert'), saved = page.getByRole('status').last();
-	const at = async (hidden: number) => {
-		await page.evaluate(hidden => {
+	const places = () => Promise.all([bottom(line), bottom(saved)]);
+	const hide = (hidden: number) =>
+		page.evaluate(hidden => {
 			Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => innerHeight - hidden});
 			visualViewport!.dispatchEvent(new Event('resize'));
 		}, hidden);
 
-		return Promise.all([bottom(line), bottom(saved)]);
-	};
-
-	const [atMenu, above] = await at(0);
+	const [atMenu, above] = await places();
 	expect(atMenu).toBe(HEIGHT - MENU - 20);
-	expect(await at(300)).toEqual([HEIGHT - 300 - 20, above - 300 + MENU]);
-	// Lower than the menu, a bar of the browser for example
-	expect(await at(40)).toEqual([atMenu, above]);
-	expect(await at(0)).toEqual([atMenu, above]);
+
+	// 40 is lower than the menu, a bar of the browser for example.
+	for (const [hidden, higher] of [[300, 300 - MENU], [40, 0], [0, 0]]) {
+		await hide(hidden);
+		await expect.poll(places).toEqual([atMenu - higher, above - higher]);
+	}
 });
 
 test.describe('windows', () => {

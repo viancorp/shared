@@ -218,24 +218,6 @@
 		background-image: linear-gradient(var(--ui-table-hover), var(--ui-table-hover));
 	}
 
-	/* In a `Scrollable toEdge` what passes would come out again at their left, in the padding there. */
-	.table :global([data-stays]:first-child::before) {
-		left: calc(-1 * var(--edge-side, 0px));
-	}
-
-	.table :global(th[data-stays]:first-child::before) {
-		content: '';
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		width: var(--edge-side, 0px);
-		background-color: var(--ui-ground, var(--ui-background));
-	}
-
-	.table :global(tfoot[data-stays] > tr:last-child > [data-stays]:first-child::before) {
-		bottom: calc(-1 * var(--edge-bottom, 0px));
-	}
-
 	/* A line behind the last of these columns, once something is below it */
 	@supports (animation-timeline: scroll()) {
 		.table :global([data-stays]:not(:has(+ [data-stays]))) { /* newer: without it there is no line */

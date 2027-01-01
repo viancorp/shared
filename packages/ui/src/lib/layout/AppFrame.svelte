@@ -22,6 +22,7 @@
 
 <script lang="ts">
 	import {styles, takeSpacing} from '../style.js';
+	import {wheelsList} from './page-lists.js';
 	import {type Bar, setPlace} from './place.js';
 
 	let {side, header, footer, banner, class: className, style, children, ...props}: AppFrameProps = $props();
@@ -43,15 +44,16 @@
 </script>
 
 {#if header}
-	<header>{@render header()}</header>
+	<header {@attach wheelsList}>{@render header()}</header>
 {/if}
 
 {#if side}
-	<nav>{@render side()}</nav>
+	<nav {@attach wheelsList}>{@render side()}</nav>
 {/if}
 
 <main
 	{...rest}
+	{@attach wheelsList}
 	class={[{hasHeader: header, hasStickyBar: bar?.isSticky}, className]}
 	data-column
 	style={styles(bar && `--bar-height:${bar.height}px`, spacing, style)}
@@ -60,7 +62,7 @@
 </main>
 
 {#if footer}
-	<div class="footer">{@render footer()}</div>
+	<div class="footer" {@attach wheelsList}>{@render footer()}</div>
 {/if}
 
 {#if banner}

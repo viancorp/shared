@@ -152,6 +152,176 @@ test.describe('a page on which only the list scrolls', () => {
 	});
 });
 
+test.describe('a list that fills its page does what the page did', () => {
+	const scrollable = (page: Page) => page.locator('main .scrollable');
+	const top = (target: Locator) => target.evaluate(element => Math.round(element.scrollTop));
+	const menu = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', {name});
+	const rows = (page: Page) => page.getByRole('row');
+	/** Without loading the app again */
+	const visit = (page: Page, path: string, attribute = 'data-to') => page.evaluate(([path, attribute]) => {
+		const link = document.body.appendChild(document.createElement('a'));
+		link.href = path;
+		link.setAttribute(attribute, '');
+		link.click();
+		link.remove();
+	}, [path, attribute]);
+	/** Until nothing moves any more */
+	const rest = (page: Page) => page.waitForTimeout(400);
+
+	test('after Back and Forward it is where it was, once its rows are there. A new visit begins at the top', async ({page, open}) => {
+		await open('/places?page=list&rows=200&later');
+		await expect(rows(page)).toHaveCount(201);
+		await scroll(scrollable(page), 1500);
+		await menu(page, 'Columns').click();
+		await scroll(list(page, 'Many'), 700);
+
+		await page.goBack();
+		await expect(rows(page)).toHaveCount(1);
+		await expect(rows(page)).toHaveCount(201);
+		expect(await top(scrollable(page))).toBe(1500);
+
+		await page.goForward();
+		expect(await top(list(page, 'Many'))).toBe(700);
+		expect(await top(list(page, 'Few'))).toBe(0);
+
+		await menu(page, 'List').click();
+		expect(await top(scrollable(page))).toBe(0);
+	});
+
+	test('the same when the page is loaded again, and when one leaves before the rows are there', async ({page, open}) => {
+		await open('/places?page=list&rows=200&later');
+		await expect(rows(page)).toHaveCount(201);
+		await scroll(scrollable(page), 1500);
+
+		await page.reload();
+		await expect(rows(page)).toHaveCount(201);
+		expect(await top(scrollable(page))).toBe(1500);
+
+		await menu(page, 'Columns').click();
+		await page.goBack();
+		await expect(rows(page)).toHaveCount(1);
+		await page.goForward();
+		await expect(list(page, 'Many')).toBeVisible();
+		await page.goBack();
+		await expect(rows(page)).toHaveCount(201);
+		expect(await top(scrollable(page))).toBe(1500);
+	});
+
+	test('who does something meanwhile is not taken elsewhere', async ({page, open}) => {
+		await open('/places?page=list&rows=200&later');
+		await expect(rows(page)).toHaveCount(201);
+		await scroll(scrollable(page), 1500);
+		await menu(page, 'Columns').click();
+		await page.goBack();
+		await expect(rows(page)).toHaveCount(1);
+		await page.keyboard.press('Shift');
+
+		await expect(rows(page)).toHaveCount(201);
+		expect(await top(scrollable(page))).toBe(0);
+	});
+
+	test('later rows leave it alone', async ({page, open}) => {
+		await open('/places?page=list&rows=200');
+		await scroll(scrollable(page), 1500);
+		await menu(page, 'Columns').click();
+		await page.goBack();
+		await expect.poll(() => top(scrollable(page))).toBe(1500);
+
+		await scroll(scrollable(page), 300);
+		await page.locator('tbody').evaluate(body => body.append(document.createElement('tr')));
+		await rest(page);
+		expect(await top(scrollable(page))).toBe(300);
+	});
+
+	test('a page that asks before it is left does not take the place of the one before', async ({page, open}) => {
+		await open('/places?page=list&rows=200');
+		await scroll(scrollable(page), 1500);
+		await visit(page, '/places?page=columns&few=40&asks');
+		await scroll(list(page, 'Few'), 200);
+
+		await page.evaluate(() => history.back());
+		await rest(page);
+		await expect(list(page, 'Few')).toBeVisible();
+
+		await page.evaluate(() => history.back());
+		await expect.poll(() => top(scrollable(page).first())).toBe(1500);
+	});
+
+	test('a page in place of another, in the same entry, begins at the top', async ({page, open}) => {
+		await open('/places?page=list&rows=200');
+		await scroll(scrollable(page), 1500);
+		await menu(page, 'Columns').click();
+		await page.goBack();
+		await expect.poll(() => top(scrollable(page).first())).toBe(1500);
+
+		await visit(page, '/places?page=columns&few=40', 'data-sveltekit-replacestate');
+		await expect(list(page, 'Few')).toBeVisible();
+		expect(await top(list(page, 'Few'))).toBe(0);
+	});
+
+	test('the wheel moves it from the menu, the bar and beside it, and once where it is itself', async ({page, open}) => {
+		await open('/places?page=list&rows=200&alert&below');
+		const {y, height} = await box(scrollable(page));
+		let moved = 0;
+
+		for (const [x, from] of [[90, 500], [500, 30], [500, y - 20], [190, 400], [500, y + height + 20], [500, y + 200]]) {
+			await page.mouse.move(x, from);
+			await page.mouse.wheel(0, 100);
+			await page.mouse.wheel(0, 20);
+			await expect.poll(() => top(scrollable(page)), `from ${x}, ${from}`).toBe(moved += 120);
+			await rest(page);
+			expect(await top(scrollable(page))).toBe(moved);
+		}
+
+		await page.mouse.move(90, 500);
+		await page.mouse.wheel(0, -5000);
+		await expect.poll(() => top(scrollable(page))).toBe(0);
+	});
+
+	test('with two lists it moves the one in the column under the mouse, and none from the menu', async ({page, open}) => {
+		await open('/places?page=columns&bar&few=40');
+		const [few, many] = [list(page, 'Few'), list(page, 'Many')];
+		const title = await box(page.getByRole('heading', {name: 'All'}));
+
+		await page.mouse.move(title.x + 20, title.y + 5);
+		await page.mouse.wheel(0, 100);
+		await expect.poll(() => top(many)).toBe(100);
+
+		for (const [x, y] of [[90, 500], [500, 20]]) {
+			await page.mouse.move(x, y);
+			await page.mouse.wheel(0, 100);
+			await rest(page);
+			expect([await top(few), await top(many)]).toEqual([0, 100]);
+		}
+	});
+
+	test('a page that scrolls is left to the browser, and so is what scrolls in the menu', async ({page, open}) => {
+		await open('/places?page=long');
+		await page.mouse.move(90, 500);
+		await page.mouse.wheel(0, 100);
+		await rest(page);
+		expect(await page.evaluate(() => scrollY)).toBe(100);
+
+		// So low that the page scrolls, too
+		await page.setViewportSize({width: 1100, height: 200});
+		await open('/places?page=list&rows=200&alert');
+		expect(await pageHides(page)).toBeGreaterThan(30);
+		await page.mouse.move(500, 30);
+		await page.mouse.wheel(0, 30);
+		await rest(page);
+		expect([await page.evaluate(() => scrollY), await top(scrollable(page))]).toEqual([30, 0]);
+
+		await page.setViewportSize({width: 1100, height: 300});
+		await open('/places?page=list&rows=200');
+		const items = page.getByRole('navigation').locator('.menu');
+		expect(await hidden(items)).toBeGreaterThan(60);
+		await page.mouse.move(90, 200);
+		await page.mouse.wheel(0, 60);
+		await rest(page);
+		expect([await top(items), await top(scrollable(page))]).toEqual([60, 0]);
+	});
+});
+
 test.describe('columns with a list each', () => {
 	for (const [name, query, top] of [['alone', '', 16], ['below a bar', '&bar', 64]] as const) {
 		test(`${name}: as high as there is room`, async ({page, open}) => {
@@ -316,13 +486,14 @@ test.describe('totals that stay', () => {
 	test('moved sideways, titles, first column and totals stay', async ({page, open}) => {
 		await open('/places?page=hours&columns=20');
 		const total = page.locator('tfoot th').first();
-		const before = [await box(total), await box(page.locator('thead th').first())];
-		await page.locator('main .scrollable').evaluate(element => element.scrollTo(700, 300));
+		const list = page.locator('main .scrollable');
+		const corners = [await box(total), await box(page.locator('thead th').first())].map(corner => ({...corner, x: corner.x - 16}));
+		expect(corners[0].x).toBe((await box(list)).x);
+		await list.evaluate(element => element.scrollTo(700, 300));
 
-		expect([await box(total), await box(page.locator('thead th').first())]).toEqual(before);
-		// They lie over the cells that pass, also in the padding beside them.
-		for (const {x, y} of before) expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-stays]') !== null, [x - 8, y + 15])).toBe(true);
-		for (const at of before) {
+		// At the edge, over the cells that pass
+		expect([await box(total), await box(page.locator('thead th').first())]).toEqual(corners);
+		for (const at of corners) {
 			expect(await page.evaluate(({x, y}) => document.elementFromPoint(x + 5, y + 5)?.closest('tbody'), at)).toBeNull();
 		}
 	});

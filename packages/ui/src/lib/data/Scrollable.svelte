@@ -11,7 +11,10 @@
 	}
 
 	interface Filling {
-		/** Takes the height that is left on a page, in a window of the whole screen or in a `Stack fits` */
+		/**
+		 * Takes the height that is left on a page, in a window of the whole screen or in a `Stack fits`. On a page it is where it was after Back and
+		 * Forward, and the mouse wheel moves it also from the menu and the `TopBar`.
+		 */
 		fills: true;
 		height?: undefined;
 		atLeast?: undefined;
@@ -39,6 +42,7 @@
 
 <script lang="ts">
 	import {onMount} from 'svelte';
+	import {keepsPlace} from '../layout/page-lists.js';
 	import {type Bar, needsColumn, setPlace} from '../layout/place.js';
 	import {length, styles, takeSpacing} from '../style.js';
 
@@ -72,7 +76,9 @@
 	{...rest}
 	bind:this={element}
 	bind:offsetHeight
+	{@attach fills && keepsPlace}
 	class={['scrollable', {fills, givesWay: atLeast, toEdge, noScrollbars, sideways, hasStickyBar: bar?.isSticky}, className]}
+	data-list={fills ? '' : undefined}
 	style={styles(height !== undefined && `height:${length(height)}`, !!atLeast && `--at-least:${atLeast}px`, bar && `--bar-height:${bar.height}px`, spacing, style)}
 >
 	{@render children?.()}

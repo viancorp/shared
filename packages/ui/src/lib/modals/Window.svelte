@@ -156,6 +156,7 @@
 		--room: calc(var(--ui-screen) - 2 * var(--around) - var(--bar-height, var(--edge-top)) - var(--edge-bottom));
 		--room-height: auto;
 		--stay-top: calc(var(--bar-top) + var(--edge-top));
+		--stay-bottom: calc(var(--edge-bottom) - var(--around));
 		--ui-table-header-top: 0px;
 		position: fixed;
 		z-index: var(--ui-z-modal);
@@ -190,6 +191,7 @@
 		--edge-bottom: calc(var(--ui-window-padding) + env(safe-area-inset-bottom, 0px));
 		--bar-top: calc(-1 * var(--edge-top));
 		--room: none;
+		--stay-bottom: 0px;
 		align-items: flex-end;
 		padding: 0;
 		overflow: hidden;

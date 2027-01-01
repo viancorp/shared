@@ -1,6 +1,6 @@
 <script lang="ts">
 	import {
-		Accordion, ActionIcon, Checkbox, Code, DatePicker, EditableText, Group, Image, NativeSelect, NumberInput, OrderedList, PageSelector, RowOrder, RowPlace,
+		Accordion, ActionIcon, Badge, Checkbox, Code, DatePicker, EditableText, Group, Image, List, NativeSelect, NumberInput, OrderedList, PageSelector, RowOrder, RowPlace,
 		RowText, Scrollable, SkeletonRows, Switch, Table, Text, Timeline, Title,
 	} from '../lib/index.js';
 	import Example from './Example.svelte';
@@ -222,6 +222,38 @@
 			{#snippet control()}<Title order={4} weight="bold">Closed</Title>{/snippet}
 			Content
 		</Accordion>
+	</Example>
+
+	<Example name="List">
+		<List>
+			{#each songs as song, index (song)}
+				<List.Item onclick={() => note = song}>
+					{#snippet start()}<Code>{index + 1}</Code>{/snippet}
+					{song}
+					{#snippet end()}<Badge color="green">New</Badge>{/snippet}
+				</List.Item>
+			{/each}
+			<List.Item>Opens nothing</List.Item>
+		</List>
+	</Example>
+
+	<Example name="List, loading"><List loading={3}/></Example>
+
+	<Example name="Table: dense, with fields">
+		<Table dense style="table-layout: fixed">
+			<colgroup><col/><col/><col/></colgroup>
+			<thead><tr><th>Day</th><th>Ada</th><th>Grace</th></tr></thead>
+			<tbody>
+				{#each [1, 2, 3] as day (day)}
+					<tr data-fields>
+						<td>{day}</td>
+						{#each ['Ada', 'Grace'] as name (name)}
+							<td style:background-color={day === 2 ? 'var(--ui-green-tint)' : undefined}><NumberInput aria-label="{name}, {day}" buttons="none" nullable precision={2} value={day}/></td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</Table>
 	</Example>
 
 	<Example name="Timeline">

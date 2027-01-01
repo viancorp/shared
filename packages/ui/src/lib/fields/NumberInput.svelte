@@ -13,8 +13,11 @@
 		/** May be left empty: that is `null`. Otherwise an emptied field gets its number back. */
 		nullable?: Nullable;
 		step?: number;
-		/** Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. On a phone the arrows are buttons too. */
-		buttons?: 'arrows' | 'sides' | 'none';
+		/**
+		 * Small arrows inside the field, a button on each side, or none: then the arrow keys don't step either. On a phone the arrows are buttons too.
+		 * `large` is for the one number a page is about: it stands big between two wide buttons.
+		 */
+		buttons?: 'arrows' | 'sides' | 'large' | 'none';
 		/** What it shows while nobody types in it, "28,00 €" for example */
 		format?: (value: number) => string;
 		/** How decimals are written. The language of the page if not given. */
@@ -143,6 +146,18 @@
 	</div>
 {/snippet}
 
+{#snippet large(frame: Snippet)}
+	<div class="large">
+		{@render wideButton('minus', texts.decrease, -1, isLowest)}
+		<div class="number">{@render frame()}</div>
+		{@render wideButton('plus', texts.increase, 1, isHighest)}
+	</div>
+{/snippet}
+
+{#snippet wideButton(name: 'minus' | 'plus', label: string, direction: 1 | -1, isAtLimit: boolean)}
+	<button type="button" aria-label={label} class="step" disabled={locked || isAtLimit} onclick={() => stepBy(direction)}><Icon {name}/></button>
+{/snippet}
+
 {#snippet side(name: 'minus' | 'plus', label: string, direction: 1 | -1, isAtLimit: boolean)}
 	<ActionIcon
 		color="dark"
@@ -164,7 +179,7 @@
 
 <Field
 	{...field}
-	around={place === 'sides' ? sides : undefined}
+	around={place === 'sides' ? sides : place === 'large' ? large : undefined}
 	error={fault ?? field.error}
 	filled={place === 'sides' && !onPhone.current}
 	rightSection={hasArrows ? arrows : rightSection}
@@ -212,6 +227,82 @@
 		align-items: center;
 		gap: 5px;
 		text-align: center;
+	}
+
+	.large {
+		display: flex;
+		align-items: stretch;
+		gap: 8px;
+	}
+
+	.number {
+		flex: 1;
+		min-width: 0;
+		text-align: center;
+	}
+
+	/* A number on the page, until someone types in it */
+	.number > :global(.frame) {
+		min-height: var(--ui-control-xl);
+		color: var(--ui-text-strong);
+		font-size: 38px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+	}
+
+	.number > :global(.frame:not(:focus-within, .invalid)) {
+		border-color: transparent;
+		background-color: transparent;
+	}
+
+	.number > :global(.frame.invalid) {
+		color: var(--ui-error);
+	}
+
+	.number > :global(.frame > input) {
+		padding: 0;
+		font-weight: inherit;
+	}
+
+	.step {
+		-webkit-appearance: none;
+		appearance: none;
+		-webkit-tap-highlight-color: transparent;
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 64px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background-color: var(--ui-gray-fill);
+		color: var(--ui-gray-on);
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.step:focus-visible {
+		outline: 2px solid var(--ui-focus);
+		outline-offset: 2px;
+	}
+
+	/* It does not show at once: what is saved or loaded quickly makes nothing flicker. */
+	.step:disabled {
+		background-color: transparent;
+		color: var(--ui-text-faint);
+		cursor: default;
+		animation: rest .2s;
+	}
+
+	@keyframes rest {
+		from,
+		to {
+			background-color: var(--ui-gray-fill);
+			color: var(--ui-gray-on);
+		}
 	}
 
 	.own {
@@ -281,6 +372,10 @@
 	}
 
 	@media (hover: hover) {
+		.step:not(:disabled):hover {
+			background-color: var(--ui-gray-fill-hover);
+		}
+
 		.arrows button:not(:disabled):hover {
 			background-color: var(--ui-surface);
 		}

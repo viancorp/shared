@@ -47,6 +47,10 @@ const english = {
 	/** What the month and the year above the days do, for screen readers */
 	chooseMonth: 'Choose a month',
 	chooseYear: 'Choose a year',
+	/** In a `MonthGrid`, for screen readers: the cross on an item, how to move one, and a day that does not take it */
+	remove: 'Remove',
+	spaceMoves: 'Space bar to move it',
+	notPossible: 'Not possible',
 	/** Empties a `DatePicker` that may be empty */
 	clear: 'No date',
 	/** Empties an `Autocomplete` */

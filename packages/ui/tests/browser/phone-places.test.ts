@@ -41,6 +41,20 @@ test('a list that scrolls goes below the menu, and its last row comes out above 
 	expect((await box(page.getByRole('table'))).width).toBe(360 - 2 * 16);
 });
 
+test('totals that stay are above the menu, and nothing passes between the two', async ({page, open}) => {
+	await open('/places?page=hours&menu=footer');
+	await page.locator('main .scrollable').evaluate(element => element.scrollTo(100, 200));
+	const total = await box(page.locator('tfoot th', {hasText: 'Total'}));
+	expect(total.y + total.height).toBeCloseTo(HEIGHT - MENU - 16, 0);
+
+	const passing = await page.evaluate(([from, to]) => {
+		const found = [];
+		for (let y = from; y < to; y += 3) for (const x of [4, 60, 200, 350]) if (document.elementFromPoint(x, y)?.closest('tbody')) found.push([x, y]);
+		return found;
+	}, [total.y + 1, HEIGHT - MENU]);
+	expect(passing).toEqual([]);
+});
+
 test('an empty page', async ({page, open}) => {
 	await open('/places?page=empty&menu=footer');
 	expect((await box(page.getByRole('heading', {name: 'No songs'}))).y).toBeCloseTo(16 + HEIGHT * .3, 0);

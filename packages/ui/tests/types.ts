@@ -2,7 +2,7 @@
 import type {Component} from 'svelte';
 import {
 	type ActionIconProps, type ButtonProps, type DatePickerProps, modals, type NativeSelectProps, notifications, type NumberInputProps, onScan, pickPeriod, type ScrollableProps,
-	setTexts, type Texts, type WindowProps,
+	setTexts, type Texts, type WindowProps, type DropdownProps, type MenuProps, type MonthGridProps,
 } from '../src/lib/index.js';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
@@ -75,3 +75,17 @@ setTexts({yess: 'Si'});
 ({fills: true, height: 200}) satisfies ScrollableProps;
 // @ts-expect-error a list with a height does not give way
 ({height: 300, atLeast: 200}) satisfies ScrollableProps;
+
+declare const button: MenuProps['control'];
+declare const element: HTMLElement | undefined;
+
+({control: button!}) satisfies MenuProps;
+({at: element, title: 'Add', onclose: () => undefined}) satisfies MenuProps;
+({at: null, title: 'Filters', onclose: () => undefined, role: 'dialog'}) satisfies DropdownProps;
+// @ts-expect-error without its button it needs a title
+({at: element, onclose: () => undefined}) satisfies MenuProps;
+// @ts-expect-error either a button or an element
+({control: button!, at: element, title: 'Add', onclose: () => undefined}) satisfies MenuProps;
+
+({month: new Date(), checkMove: key => key !== 'a' && ['Closed']}) satisfies MonthGridProps;
+({month: new Date(), onmove: async (key, to, from) => key.length > to.getDay() - from.getDay()}) satisfies MonthGridProps;

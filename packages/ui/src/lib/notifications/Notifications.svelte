@@ -50,20 +50,21 @@
 </div>
 
 <style>
-	/* The oldest at the bottom. Above a bar at the bottom or the keyboard, which covers that, and out of the way of clicks beside it. */
+	/* The oldest at the bottom. Above the bars at the bottom or the keyboard, which covers those, and out of the way of clicks beside it. */
 	.notifications {
 		--edge: var(--ui-space-lg);
 		--width: calc(100vw - 2 * var(--edge));
 		position: fixed;
 		z-index: var(--ui-z-notification);
 		right: var(--edge);
-		bottom: calc(var(--edge) + max(var(--hidden), var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px)));
+		bottom: calc(var(--edge) + max(var(--hidden), var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px) + var(--ui-action-bar)));
 		display: flex;
 		flex-direction: column-reverse;
 		align-items: flex-end;
 		gap: 2px;
 		max-width: min(480px, var(--width));
 		pointer-events: none;
+		transition: bottom .2s;
 	}
 
 	.item,

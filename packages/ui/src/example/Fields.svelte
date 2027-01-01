@@ -92,6 +92,7 @@ of text"/>
 			<Grid.Col span={6}><NumberInput bind:value={pieces} buttons="sides" max={4} min={0} size="xs"/></Grid.Col>
 			<Grid.Col span={6}><NumberInput bind:value={pieces} buttons="sides" max={4} min={0} size="md"/></Grid.Col>
 			<Grid.Col span={6}><NumberInput buttons="none" label="Without buttons" value={5}/></Grid.Col>
+			<Grid.Col span={6}><NumberInput aria-label="Hours" buttons="large" format={value => value.toFixed(1)} max={8} min={-8} precision={2} step={.5} value={1.5}/></Grid.Col>
 			<Grid.Col span={6}>
 				<NumberInput buttons="none" label="Without buttons, with a sign" value={5}>
 					{#snippet rightSection()}%{/snippet}

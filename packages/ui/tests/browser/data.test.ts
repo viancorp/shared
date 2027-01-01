@@ -457,3 +457,56 @@ test('a table wider than its place moves sideways, and its first columns stay in
 	expect(onTop).toBe(true);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('a List is as wide as its place, and a line that opens something is one button', async ({page, open}) => {
+	await open('/');
+	const list = page.getByRole('group', {name: 'List', exact: true}).getByRole('list');
+	const lines = list.getByRole('listitem');
+
+	await expect(lines).toHaveCount(5);
+	await expect(lines.last().getByRole('button')).toHaveCount(0);
+
+	// The button reaches further, its text does not.
+	const text = (await lines.nth(0).locator('.text').boundingBox())!;
+	const code = (await lines.nth(0).locator('code').boundingBox())!;
+	const plain = (await lines.last().locator('.text').boundingBox())!;
+	const own = (await list.boundingBox())!;
+	expect(code.x).toBeCloseTo(own.x, 0);
+	expect(plain.x).toBeCloseTo(own.x, 0);
+	expect(text.x).toBeGreaterThan(code.x);
+	expect((await lines.nth(0).getByRole('button').boundingBox())!.width).toBeCloseTo(own.width + 16, 0);
+	expect((await lines.last().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+	await lines.nth(1).getByRole('button').press('Enter');
+	await expect(page.getByRole('group', {name: 'Table and EditableText'}).getByRole('button', {name: 'Naima'}).first()).toBeVisible();
+});
+
+test('a List that loads has lines as high as those that come', async ({page, open}) => {
+	await open('/');
+	const loading = page.getByRole('group', {name: 'List, loading'}).locator('ul');
+
+	await expect(loading).toHaveAttribute('aria-busy', 'true');
+	await expect(loading.locator('li')).toHaveCount(3);
+	expect((await loading.boundingBox())!.height).toBe(3 * 44);
+});
+
+test('a dense Table has rows as high as their fields, with a rule between the columns', async ({page, open}) => {
+	await open('/');
+	const table = page.getByRole('group', {name: 'Table: dense, with fields'}).getByRole('table');
+	const heights = await table.locator('tbody tr').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
+
+	expect(new Set(heights)).toEqual(new Set([34]));
+	await expect(table.locator('tbody tr').first().locator('td').first()).toHaveCSS('border-right-width', '1px');
+	await expect(table.locator('tbody tr').first().locator('td').last()).toHaveCSS('border-right-width', '0px');
+	await expect(table.locator('th').last()).toHaveCSS('border-top-right-radius', '0px');
+});
+
+test('a column of a Grid has a fixed width, and the other takes the rest', async ({page, open}) => {
+	await open('/');
+	const buttons = page.getByRole('group', {name: 'Grid: a column of a fixed width'}).getByRole('button');
+	const width = async (index: number) => (await buttons.nth(index).boundingBox())!.width;
+	const place = (await page.getByRole('group', {name: 'Grid: a column of a fixed width'}).boundingBox())!.width;
+
+	expect(await width(1)).toBe(120);
+	expect(await width(0)).toBeCloseTo(place - 120 - 16, 0);
+});

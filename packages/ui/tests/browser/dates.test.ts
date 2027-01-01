@@ -1,3 +1,4 @@
+import type {Page} from '@playwright/test';
 import {expect, takeLog, test} from './page.js';
 
 test('DatePicker says the new day once, and the same one only to take its time away', async ({page, open}) => {
@@ -253,4 +254,48 @@ test('pickPeriod takes days that are years apart', async ({page, open}) => {
 	await calendar.getByRole('button', {name: 'December 3, 2028'}).click();
 
 	await expect(page.getByText('Sun Dec 20 2026 to Sun Dec 03 2028')).toBeVisible();
+});
+
+test.describe('DateSwitch for months', () => {
+	const months = (page: Page) => page.getByRole('group', {name: 'Months, with arrows'});
+
+	test('the arrows and the arrow keys go from month to month, up to the last one', async ({page, open}) => {
+		await open('/');
+		const value = months(page).getByRole('status');
+		await expect(months(page).getByRole('button', {name: 'January 2027'})).toBeVisible();
+
+		const width = async () => (await months(page).getByRole('button', {name: 'Next month'}).boundingBox())!.x;
+		const before = await width();
+		await months(page).getByRole('button', {name: 'Next month'}).click();
+		await expect(value).toHaveText('Mon Feb 01 2027');
+		// The arrow stays under the mouse.
+		expect(await width()).toBe(before);
+
+		await months(page).getByRole('button', {name: 'Next month'}).click();
+		await expect(months(page).getByRole('button', {name: 'Next month'})).toBeDisabled();
+		await months(page).getByRole('button', {name: 'Previous month'}).click();
+		await expect(value).toHaveText('Mon Feb 01 2027');
+	});
+
+	test('its calendar has twelve months, and the years behind the title', async ({page, open}) => {
+		await open('/');
+		await months(page).getByRole('button', {name: 'January 2027'}).click();
+		const calendar = page.getByRole('dialog', {name: 'Choose a month'});
+		await expect(calendar.getByRole('button', {name: 'January 2027'})).toBeFocused();
+		await expect(calendar.getByRole('button', {name: 'April 2027'})).toBeDisabled();
+
+		await calendar.getByRole('button', {name: '2027', exact: true}).click();
+		await calendar.getByRole('button', {name: '2025', exact: true}).click();
+		await expect(calendar.getByRole('button', {name: 'January 2025'})).toBeFocused();
+
+		// Back from the years first, then out
+		await calendar.getByRole('button', {name: '2025', exact: true}).click();
+		await page.keyboard.press('Escape');
+		await expect(calendar.getByRole('button', {name: 'January 2025'})).toBeVisible();
+
+		await calendar.getByRole('button', {name: 'June 2025'}).click();
+		await expect(calendar).toHaveCount(0);
+		await expect(months(page).getByRole('status')).toHaveText('Sun Jun 01 2025');
+		await expect(months(page).getByRole('button', {name: 'June 2025'})).toBeVisible();
+	});
 });

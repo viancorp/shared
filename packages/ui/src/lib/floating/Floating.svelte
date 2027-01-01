@@ -1,12 +1,16 @@
-<!-- A small surface above everything else, below the element it stands in, or above it where there is more room. Not exported. -->
+<!-- A small surface above everything else, below the element it stands in or another one, or above it where there is more room. Not exported. -->
 <script lang="ts">
 	import type {HTMLAttributes} from 'svelte/elements';
 	import {follow} from './follow.js';
 
-	let {class: className, children, ...rest}: HTMLAttributes<HTMLDivElement> = $props();
+	interface Props extends HTMLAttributes<HTMLDivElement> {
+		beside?: HTMLElement | null;
+	}
+
+	let {beside, class: className, children, ...rest}: Props = $props();
 </script>
 
-<div {...rest} class={['floating', className]} {@attach follow({side: 'bottom', align: 'start', gutter: 4})}>
+<div {...rest} class={['floating', className]} {@attach follow({side: 'bottom', align: 'start', gutter: 4}, beside)}>
 	{@render children?.()}
 </div>
 

@@ -3,10 +3,9 @@
 	import Button from '../buttons/Button.svelte';
 	import type {WindowProps} from '../modals/modals.js';
 	import {getTexts} from '../texts.svelte.js';
-	import Calendar, {type CalendarLimits} from './Calendar.svelte';
+	import Calendar, {type CalendarLimits, type CalendarProps} from './Calendar.svelte';
 
-	interface Props extends CalendarLimits, WindowProps<Date | null> {
-		value?: Date | null;
+	interface Props extends Pick<CalendarProps, 'value' | 'unit' | keyof CalendarLimits>, WindowProps<Date | null> {
 		nullable: boolean;
 	}
 

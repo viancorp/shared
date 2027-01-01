@@ -2,40 +2,43 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
-## Unreleased
+## 0.6.0
 
-New:
+The layout of pages and windows, a month to work with, and more for phones. 0.5.0 was never published. See "Layout" and "A month" in the README.
 
-- `TopBar fills`: a field to search with takes the line beside the buttons.
-- `SkeletonCards low`, in place of `ListCard`s with a `start`.
-- `ListCard startOpens`: its `start` is a part of the button.
+New, for the layout:
 
-Changed:
-
-- A `Button` that is `loading` has a ring in place of its text, and no longer beside it: nothing in it moves. It is no darker meanwhile.
-
-Fixed on a phone:
-
-- Notifications stand above the keyboard. They were behind it.
-- A window at the bottom shows its handle also with a `TopBar`.
-
-## 0.5.0
-
-The layout of pages and windows. See "Layout" in the README.
-
-New:
-
-- `AppFrame`: the main menu at the left, the top or the bottom, and the page beside it.
+- `AppFrame`: the main menu at the left, the top or the bottom, and the page beside it. `SideMenu` for its `side`, and a `count` for the items of that one and of `BottomMenu`.
+- `TopBar`: what stays at the top of a page, a window or a `Scrollable`. `fills` for a field to search with, which takes the line beside the buttons.
+- `ActionBar`: comes up at the bottom of a page when there is something to save or to do.
 - `Scrollable fills` takes the height that is left on a page or in a window, in place of `height="calc(100vh - ...)"`. `toEdge`, and `atLeast` for a list that gives way.
 - `Stack fits`: as high as there is room, for columns and smaller windows.
-- `Grid.Col stays`.
+- `Grid.Col stays`, `width={340}`, and `span="auto"` for what takes the rest.
 - `Loader centered`.
-- `ListCard` with a `start` is a low row with a colour. `onhold` for a finger that stays on any `ListCard`.
+- `Notifications` takes a line that stays.
+- `onPhone`, for an app that is one for PC and phone.
+- `--ui-page-scrollbar`, and the distances of bars and windows as variables: see "Layout" in theme.css.
+
+New, for dates:
+
+- `MonthGrid`: a month over the whole width, with a snippet for what is in a day. `MonthGrid.Item` is one line in it, and can be moved to another day with a mouse, a finger or the keys.
+- `DateSwitch`, `DatePicker` and `Calendar` with `unit="month"`.
+- `--ui-hatch`, the ground of what is closed.
+
+New, for lists and tables:
+
+- `List` and `List.Item`: lines with a rule between them, for a card or a window.
+- `ListCard` with a `start` is a low row with a colour, and with `startOpens` the `start` is a part of its button. `onhold` for a finger that stays on any `ListCard`. `SkeletonCards low` in place of the low ones.
+- `Table dense`: a sheet with many cells. `<tfoot data-stays>`: totals that stay in view.
+- `data-stays="tick"` for a column with nothing but a box to tick.
 - `data-field` for an app's own elements in a row with `data-fields`. `--ui-row-field-rest`, `--ui-row-field-line` and `--ui-row-field-arrows` for fields
   that are lit, `data-fields="shown"` for those that always show.
-- `Notifications` takes a line that stays.
-- `data-stays="tick"` for a column with nothing but a box to tick.
-- `--ui-page-scrollbar`, and the distances of bars and windows as variables: see "Layout" in theme.css.
+
+New, for the rest:
+
+- `NumberInput buttons="large"`: the one number a page is about.
+- `Menu` and `Dropdown` beside any element, with `at`.
+- `--ui-title` and `--ui-title-weight`, for all titles of an app.
 
 Changed:
 
@@ -49,25 +52,23 @@ Changed:
 | `--ui-table-background` | `--ui-ground`, also for a `TopBar` |
 | `style="left: 40px"` on the second column with `data-stays` | `data-stays="tick"` on the first |
 
+- A `Button` that is `loading` has a ring in place of its text, and no longer beside it: nothing in it moves. It is no darker meanwhile.
+- A `DateSwitch` is 340 pixels wide at most, but for a phone. It filled its place.
+- An entry of a `Menu` is heard before the menu closes, and not after.
 - The contents of a window of the whole screen begin and end 16 pixels from its edge, as in all others, and not 20. It is a column: margins of what stands right in it no longer merge.
-- The first line of a `TopBar` in a window begins 8 pixels from the top on a PC, in line with the cross. It was 20, of which 10 scrolled away.
-- The cross of a long smaller window is 10 pixels from the edge of the screen while it scrolls, and not 30.
-- A cross with a row of its own has 4 pixels more.
+- The cross of a long smaller window is 10 pixels from the edge of the screen while it scrolls, and not 30. One with a row of its own has 4 pixels more.
+- On a phone the cross of a window of the whole screen, and what was a `PageBar` or `WindowTop`, have 16 pixels above them, and 8 once it scrolls. They were too close to the edge.
 - `CenterTitle` stands 30 % down a phone in place of 40.
 - A `Scrollable` keeps no room for a scrollbar on a phone, which has its own.
 - A lit field in a row with `data-fields` stays lit under the mouse, and a `DatePicker` there is as wide as its column. While someone types in it, its text has the colour of a field again.
-- A table that is moved sideways in a `Scrollable toEdge` goes on to the edge, and so do its columns that stay.
 - `RowText isCode`: the first click chooses all of the code, also when the mouse slips meanwhile.
 - What lies over the contents of a `Scrollable`, the reason below a refused number for example, scrolls with them.
 - `Skeleton`: what an app puts over it stays above it.
 
-Fixed: the corner between the two scrollbars of a `Scrollable sideways` was white.
+Fixed:
 
-## 0.4.1
-
-Fixed on a phone:
-
-- `PageBar`, `WindowTop` and the cross of a whole-screen window were too close to the top. They have 16 pixels above them, 8 once it scrolls.
+- The corner between the two scrollbars of a `Scrollable sideways` was white.
+- Notifications stand above the keyboard of a phone. They were behind it.
 
 ## 0.4.0
 

@@ -11,6 +11,7 @@ import {getContext, setContext} from 'svelte';
  *   --bar-top                  where it stays while the rest scrolls, as `position: sticky` counts: from below the padding of what scrolls
  *   --bar-height               of the TopBar that is there. Not set if there is none
  *   --stay-top                 where anything else stays below that, `Grid.Col stays` for example
+ *   --stay-bottom              where something stays at its end, counted the same way: from above the padding of what scrolls
  *   --stay-left                where the columns of a table with `data-stays` stay when it is moved sideways: at the edge of what scrolls
  *   --room, --room-height      for `Stack fits`: how high it may be, and how high it is
  *   --fill, --fill-least       for `Scrollable fills`: how high it is before it takes what is left, and how low it gets

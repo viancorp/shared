@@ -29,6 +29,13 @@
 		</Grid>
 	</Example>
 
+	<Example name="Grid: a column of a fixed width, the other takes the rest">
+		<Grid>
+			<Grid.Col span="auto">{@render cell('auto')}</Grid.Col>
+			<Grid.Col width={120}>{@render cell('120')}</Grid.Col>
+		</Grid>
+	</Example>
+
 	<Example name="SimpleGrid">
 		<SimpleGrid cols={3} spacing="xs">{#each ['1', '2', '3', '4'] as text (text)}{@render cell(text)}{/each}</SimpleGrid>
 	</Example>

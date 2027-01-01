@@ -11,12 +11,12 @@ function getScreen(): {width: number, height: number} {
 }
 
 /**
- * Keeps an element with `position: fixed`, which nothing cuts off, beside the one it stands in, and hides it while that is out of view.
+ * Keeps an element with `position: fixed`, which nothing cuts off, beside the one it stands in or another `beside`, and hides it while that is out of view.
  * CSS can use `--anchor-width` and `--room`, how high or wide it can be there.
  */
-export function follow(placement: Placement): Attachment<HTMLElement> {
+export function follow(placement: Placement, beside?: HTMLElement | null): Attachment<HTMLElement> {
 	return floating => {
-		const anchor = floating.parentElement!;
+		const anchor = beside ?? floating.parentElement!;
 		let top = 0;
 		let left = 0;
 		floating.style.top = floating.style.left = '0';

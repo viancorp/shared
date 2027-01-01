@@ -1,6 +1,7 @@
 <!--
 	A button that opens a small panel, for filters for example. For things to do there is `Menu`.
 	It closes with Escape, a click beside it, or when the focus goes elsewhere or the button scrolls away.
+	Without a button it stands beside an element of the page, for as long as the app gives it one as `at`.
 -->
 <script lang="ts" module>
 	import type {Snippet} from 'svelte';
@@ -12,36 +13,70 @@
 		'aria-controls'?: string;
 	}
 
-	export interface DropdownProps extends Omit<BoxProps, 'role'> {
+	interface WithButton {
 		/** The button, with the attributes it is given: `<Button {...attributes}>Filters</Button>` */
 		control: Snippet<[DropdownControl]>;
+		at?: undefined;
+		title?: undefined;
+		onclose?: undefined;
+	}
+
+	interface AtElement {
+		control?: undefined;
+		/** What it stands beside while it is open: what was clicked, usually. It is closed while there is none. */
+		at: HTMLElement | null | undefined;
+		/** Says at its top what it is about, a line break is one */
+		title: string;
+		/** It wants to close: the app takes `at` away. */
+		onclose: () => void;
+	}
+
+	export type DropdownPlace = WithButton | AtElement;
+
+	export type DropdownProps = Omit<BoxProps, 'role' | 'title' | 'onclose'> & DropdownPlace & {
 		/** `menu` is for `Menu`. */
 		role?: 'dialog' | 'menu';
-	}
+	};
 </script>
 
 <script lang="ts">
 	import {setContext} from 'svelte';
 	import {inView} from '../in-view.js';
+	import {dropClick} from '../press/drop-click.js';
 	import {styles, takeSpacing} from '../style.js';
 	import {CLOSE_DROPDOWN} from './dropdown.js';
 	import Floating from './Floating.svelte';
 
-	let {control, role = 'dialog', onkeydown, onfocusout, class: className, style, children, ...props}: DropdownProps = $props();
+	let {control, at, title, onclose, role = 'dialog', onkeydown, onfocusout, class: className, style, children, ...props}: DropdownProps = $props();
 
 	const uid = $props.id();
 	const controlID = `${uid}-control`;
 	const panelID = `${uid}-panel`;
+	const titleID = `${uid}-title`;
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 
-	let anchor: HTMLElement;
-	let isOpen = $state(false);
+	let root = $state<HTMLElement>();
+	/** With its own button */
+	let isOpened = $state(false);
+	const isOpen = $derived(control ? isOpened : Boolean(at));
 
-	/** Closes it for the user, whose focus goes back to the button. */
-	function close() {
-		document.getElementById(controlID)?.focus({preventScroll: true});
-		isOpen = false;
+	function hide() {
+		if (!isOpen) return;
+
+		isOpened = false;
+		onclose?.();
+	}
+
+	/** Closes it for the user, whose focus goes back to the button. What was chosen comes first: it may need what the app still has beside `at`. */
+	function close(action?: () => void) {
+		(at ?? document.getElementById(controlID))?.focus({preventScroll: true});
+
+		try {
+			action?.();
+		} finally {
+			hide();
+		}
 	}
 
 	setContext(CLOSE_DROPDOWN, close);
@@ -65,23 +100,33 @@
 		panel.focus({preventScroll: true});
 	}
 
-	const isInside = (target: EventTarget | null) => target instanceof Node && anchor.contains(target);
+	const isInside = (target: EventTarget | null) => target instanceof Node && Boolean(root?.contains(target));
+
+	const hideOutOfView = inView(isInView => {
+		if (!isInView && isOpen) hide();
+	});
+
+	$effect(() => at ? hideOutOfView(at) : undefined);
 </script>
 
 <svelte:document
 	onpointerdowncapture={({target}) => {
-		if (isOpen && !isInside(target)) isOpen = false;
+		if (!isOpen || isInside(target)) return;
+
+		hide();
+		// A page may be full of things that open one, the days of a month for example. A click beside it is only that.
+		if (!control) dropClick();
 	}}
 />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	{...rest}
-	bind:this={anchor}
-	class={['dropdown', className]}
+	bind:this={root}
+	class={['dropdown', {isBeside: !control}, className]}
 	onfocusout={event => {
 		// Without a target the focus left the page, not the panel.
-		if (event.relatedTarget && !isInside(event.relatedTarget)) isOpen = false;
+		if (event.relatedTarget && event.relatedTarget !== at && !isInside(event.relatedTarget)) hide();
 		onfocusout?.(event);
 	}}
 	onkeydown={event => {
@@ -89,20 +134,19 @@
 		keydown(event);
 	}}
 	style={styles(spacing, style)}
-	{@attach inView(isInView => {
-		if (!isInView) isOpen = false;
-	})}
+	{@attach control && hideOutOfView}
 >
-	{@render control({
+	{@render control?.({
 		id: controlID,
 		'aria-haspopup': role,
 		'aria-expanded': isOpen,
 		'aria-controls': isOpen ? panelID : undefined,
-		onclick: () => isOpen = !isOpen,
+		onclick: () => isOpened = !isOpened,
 	})}
 
 	{#if isOpen}
-		<Floating id={panelID} aria-labelledby={controlID} class={role} {role} tabindex={-1} {@attach focus}>
+		<Floating id={panelID} aria-labelledby={control ? controlID : titleID} beside={at} class={role} {role} tabindex={-1} {@attach focus}>
+			{#if title}<div id={titleID} class="title">{title}</div>{/if}
 			{@render children?.()}
 		</Floating>
 	{/if}
@@ -113,6 +157,17 @@
 	.dropdown {
 		display: inline-block;
 		width: fit-content;
+	}
+
+	/* Takes no room where it is written, no gap of a Stack either. */
+	.isBeside {
+		display: contents;
+	}
+
+	.title {
+		padding: 8px 12px;
+		color: var(--ui-text-dimmed);
+		white-space: pre-line;
 	}
 
 	.dropdown > :global(.dialog) {

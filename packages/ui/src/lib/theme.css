@@ -16,6 +16,8 @@
 	--ui-text-strong: #fff;
 	--ui-text-dimmed: var(--ui-dark-2);
 	--ui-text-faint: var(--ui-dark-3);
+	--ui-title: var(--ui-text); /* of a `Title` that has no colour or weight of its own */
+	--ui-title-weight: 400;
 	--ui-field: var(--ui-dark-8);
 	--ui-field-border: var(--ui-dark-5);
 	--ui-placeholder: var(--ui-gray-5);
@@ -52,6 +54,9 @@
 	--ui-table-header-top: 0px; /* where it stays. A page, a window and a Scrollable set it: below their TopBar */
 	--ui-day-marked: rgb(255 212 59 / .4);
 	--ui-day-underlined: var(--ui-yellow-5);
+	--ui-day-warning: var(--ui-yellow-8);
+	--ui-day-item: var(--ui-gray-7); /* an item in a MonthGrid without a colour of its own */
+	--ui-hatch: repeating-linear-gradient(135deg, rgb(255 255 255 / .1) 0 1.5px, transparent 1.5px 8px); /* a ground for what is closed: `background: var(--ui-hatch)` */
 
 	--ui-chart-1: var(--ui-blue-4); /* columns and bars, then the part on top of them */
 	--ui-chart-2: var(--ui-blue-8);
@@ -159,6 +164,7 @@
 	--ui-side-bar: 0px;
 	--ui-top-bar: 0px;
 	--ui-bottom-bar: 0px;
+	--ui-action-bar: 0px; /* an ActionBar sets it to its own height while it is there */
 
 	--ui-window-padding: 16px;
 	--ui-window-side: 20px;

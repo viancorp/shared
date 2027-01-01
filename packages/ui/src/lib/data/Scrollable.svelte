@@ -90,6 +90,7 @@
 		--room: none;
 		--room-height: auto;
 		--stay-top: 0px;
+		--stay-bottom: 0px;
 		--stay-left: 0px;
 		--ui-table-header-top: 0px;
 		position: relative; /* what lies over its contents scrolls with them */
@@ -130,7 +131,6 @@
 	/* The padding of its place is its own then, but for the part that its scrollbar takes. */
 	.toEdge {
 		--edge-side: inherit;
-		--edge-bottom: inherit;
 		--edge-end: calc(var(--edge-side) - var(--ui-scrollbar-size));
 		--stay-left: calc(-1 * var(--edge-side));
 		box-sizing: border-box;
@@ -140,8 +140,15 @@
 	}
 
 	.toEdge:last-child {
+		--edge-bottom: inherit;
 		margin-bottom: calc(-1 * var(--edge-bottom));
 		padding-bottom: var(--edge-bottom);
+	}
+
+	/* An ActionBar lies over a list that fills the page. The list keeps its height, and scrolls further. */
+	:global(main[data-column]) > .fills:last-child {
+		margin-bottom: calc(-1 * var(--edge-bottom) - var(--ui-action-bar));
+		padding-bottom: calc(var(--edge-bottom) + var(--ui-action-bar));
 	}
 
 	.noScrollbars {

@@ -56,7 +56,8 @@
 {/snippet}
 
 {#if label}
-	<Box {...rest} {style}>
+	<!-- The line height of a field, so that the labels beside each other are equally high -->
+	<Box {...rest} style={styles('line-height:1.5', style)}>
 		<Label for={uid}>{label}</Label>
 		<div class="line">{@render selector()}</div>
 	</Box>

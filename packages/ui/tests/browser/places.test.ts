@@ -360,7 +360,7 @@ test.describe('a list that fills its page does what the page did', () => {
 });
 
 test.describe('columns with a list each', () => {
-	for (const [name, query, top] of [['alone', '', 16], ['below a bar', '&bar', 64]] as const) {
+	for (const [name, query, top] of [['alone', '', 16], ['below a bar', '&bar', 68]] as const) {
 		test(`${name}: as high as there is room`, async ({page, open}) => {
 			await open(`/places?page=columns${query}`);
 			expect(await pageHides(page)).toBe(0);

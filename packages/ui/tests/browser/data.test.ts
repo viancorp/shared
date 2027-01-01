@@ -27,7 +27,8 @@ test('EditableText asks with the text it has, and refuses what is no number', as
 
 test('PageSelector goes to a page that exists', async ({page, open}) => {
 	await open('/');
-	const selector = page.getByRole('group', {name: 'PageSelector'});
+	// The second has a label.
+	const selector = page.getByRole('group', {name: 'PageSelector'}).locator('.group:has(> button)').first();
 	const go = async (text: string) => {
 		await selector.getByRole('button', {name: /^Page/}).click();
 		await page.keyboard.type(text);

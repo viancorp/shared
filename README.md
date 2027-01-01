@@ -1,6 +1,6 @@
-# shared
+# ui
 
-What our apps have in common.
+The components our apps have in common.
 
 | | |
 |---|---|

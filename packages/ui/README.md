@@ -721,6 +721,6 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 
 1. Set the version and write [CHANGELOG.md](CHANGELOG.md). A changed name, prop or variable is a new major, or a new minor while it is 0.x. A new text is neither.
 2. `pnpm publish --dry-run` builds and checks `dist`, and lists what would go.
-3. Push to master in `viancorp/shared`. Its workflow runs all tests, and publishes a version that is not there yet.
+3. Push to master in `viancorp/ui`. Its workflow runs all tests, and publishes a version that is not there yet.
 
 An app in the same workspace uses the source. A published package has `dist`: `publishConfig` in package.json changes the paths, which only pnpm does, so never `npm publish`.

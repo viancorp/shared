@@ -66,7 +66,7 @@ A row or a cell has the `background-color` the app gives it, also under the mous
 
 Columns are as wide as what is in them, and move when that changes. In a list that is filled again and again `columns` gives them a width, all of them from the first on:
 
-| | |
+| Width | What it means |
 | --- | --- |
 | `110` | Pixels |
 | `'30%'` | A share, or any CSS length |
@@ -95,7 +95,7 @@ The fields in a `<tr data-fields>` look like texts, in line with the titles, and
 
 `data-fields` is not only for a `<tr>`: a row can be any element, with columns of the app's own.
 
-| In such a row | |
+| In such a row | What it does |
 | --- | --- |
 | `<button data-field>` | An app's own element stands like a field: its text in line with the others, its ground around it, as high as they are. The colours are the app's |
 | `<div data-field="group">` | The fields in it are one frame: a day and its hour, for example |

@@ -5,7 +5,7 @@ other sizes sets them again under the same condition.
 
 To see it on a PC, let the browser imitate a phone: a narrow window with a mouse is none.
 
-| | |
+| Part | What it is for |
 | --- | --- |
 | [Press](Press.md) | Once, in the root layout. What is touched lights up at once |
 | [BottomMenu](BottomMenu.md) | The main pages, for the `footer` of [AppFrame](AppFrame.md) |

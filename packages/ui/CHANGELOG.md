@@ -2,6 +2,10 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.7.2
+
+- Add titles to all tables in the readmes.
+
 ## 0.7.1
 
 - Add a readme for each component, with an example and all its parameters. They are in `docs`, also in the package, and the README links them.

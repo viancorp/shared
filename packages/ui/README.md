@@ -62,7 +62,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Layout
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [ActionBar](docs/ActionBar.md) | Comes up at the bottom of a page while there is something to do. |
 | [AppFrame](docs/AppFrame.md) | The main menu of an app, and the page beside it. |
@@ -86,7 +86,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Text
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [CenterTitle](docs/CenterTitle.md) | The one line of an empty page. |
 | [Code](docs/Code.md) | A short code, or a number that is read letter by letter. |
@@ -95,14 +95,14 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Buttons
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [ActionIcon](docs/ActionIcon.md) | A button with nothing but an icon. |
 | [Button](docs/Button.md) | A button with a text, and icons beside it. |
 
 ### Fields
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Autocomplete](docs/Autocomplete.md) | A text field with suggestions below it. Any other text is as good. |
 | [Checkbox](docs/Checkbox.md) | A box to tick, with its label. |
@@ -119,7 +119,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Tables, lists and data
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Accordion](docs/Accordion.md) | A line that opens to show more. |
 | [EditableText](docs/EditableText.md) | A text that asks for a new value when it is clicked. |
@@ -138,7 +138,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Dates
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Calendar](docs/Calendar.md) | A month to choose a day from, or a year to choose a month from. |
 | [DatePicker](docs/DatePicker.md) | A field for a day or a month, with a calendar. |
@@ -147,7 +147,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Feedback
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Alert](docs/Alert.md) | A message that stands on the page. |
 | [Badge](docs/Badge.md) | A few words with a ground: a state, a tag, a count. |
@@ -160,27 +160,27 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Menus
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Dropdown](docs/Dropdown.md) | A button that opens a small panel, for filters for example. |
 | [Menu](docs/Menu.md) | A button that opens a list of things to do. |
 
 ### Windows
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Modals](docs/Modals.md) | Shows the windows that `modals` opens, and the questions it asks. |
 
 ### Notifications
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Notification](docs/Notification.md) | One message with a coloured edge, on its own in a page. |
 | [Notifications](docs/Notifications.md) | Shows what `notifications` has to say, at the edge of the screen. |
 
 ### Charts
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [BarList](docs/BarList.md) | Compares things that have a name: a bar for each, with its number beside it. |
 | [ChartFrame](docs/ChartFrame.md) | A chart under its title, with a button that shows its numbers as a table. |
@@ -188,7 +188,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ### Touch
 
-| | |
+| Component | What it is |
 | --- | --- |
 | [Press](docs/Press.md) | Makes everything that is touched answer at once, on a phone. |
 
@@ -196,7 +196,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ## Functions
 
-| | |
+| Function | What it does |
 | --- | --- |
 | [modals](docs/Modals.md#modals-1) | Opens windows, and asks: `alert`, `confirm`, `prompt`, `select` |
 | [notifications](docs/Notifications.md#notifications-1) | Says that something worked, or not |
@@ -212,7 +212,7 @@ Each has a readme with an example and all its parameters. What they have in comm
 
 ## Guides
 
-| | |
+| Guide | What it is about |
 | --- | --- |
 | [Shared](docs/shared.md) | Margins, sizes, colours, values: what all components have in common |
 | [Layout](docs/layout.md) | What stays in view, and what scrolls |
@@ -243,7 +243,7 @@ Dark is the default. A light theme needs nothing but other variables: [light.css
 
 Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for them (`build.target`). What is lost in older ones:
 
-| Below | |
+| Below | What is lost |
 | --- | --- |
 | Safari 15.5, Chrome 102, Firefox 112 (`inert`) | A screen reader can read what is behind a window. Focus and Tab stay inside all the same |
 | Safari 16 (`overscroll-behavior`) | The page behind a window can scroll along at its end |
@@ -253,7 +253,7 @@ Safari and iOS 15.4, Chrome and Edge 98, Firefox 94, if the app is built for the
 
 `corepack pnpm install`, then in `packages/ui`:
 
-| | |
+| Command | What it does |
 | --- | --- |
 | `pnpm dev` | Every component in every state, on http://127.0.0.1:3010 |
 | `pnpm check` | Types |

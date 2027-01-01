@@ -18,7 +18,7 @@ Each is a [`Length`](#sizes-and-lengths). All components that are one box have t
 
 A `Size` is `'xs'`, `'sm'`, `'md'`, `'lg'` or `'xl'`. A `Length` is one of these, a number of pixels, or any CSS length (`'2em'`, `'50%'`).
 
-| | `xs` | `sm` | `md` | `lg` | `xl` |
+| Pixels | `xs` | `sm` | `md` | `lg` | `xl` |
 | --- | --- | --- | --- | --- | --- |
 | Margins, paddings, `spacing` | 10 | 12 | 16 | 20 | 24 |
 | `radius` | 2 | 4 | 8 | 16 | 32 |
@@ -44,7 +44,7 @@ In fields `class` and `style` go to the frame or the label, and the rest (`autoc
 
 A value is `value` (`checked`, `page`, `month`). `onchange` gives the new one, not the event of the browser. Nearly all of them can be bound: `bind:value`. All other events (`oninput`, `onblur`, `onkeydown`) are those of the browser.
 
-| `onchange` gives | |
+| `onchange` gives | Components |
 | --- | --- |
 | A text, once the user has finished | [TextInput](TextInput.md), [PasswordInput](PasswordInput.md), [Textarea](Textarea.md), [RowText](RowText.md) |
 | `true` or `false` | [Checkbox](Checkbox.md), [Switch](Switch.md) |

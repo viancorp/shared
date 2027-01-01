@@ -103,6 +103,12 @@ it('has examples with parameters that exist', () => {
 	expect(wrong).toEqual([]);
 });
 
+it('has a title for each column', () => {
+	const empty = [...files].flatMap(([file, text]) => [...text.matchAll(/^(\|.*\|)\n\|(?: -+ \|)+$/gm)].filter(([, titles]) => /\|\s*\|/.test(titles)).map(([, titles]) => `${file}: ${titles}`));
+
+	expect(empty).toEqual([]);
+});
+
 it('has links that lead somewhere', () => {
 	const broken = [...files].flatMap(([file, text]) => [...withoutCode(text).matchAll(/\]\((?!https?:)([^)#]*)(?:#([^)]+))?\)/g)].flatMap(([link, path, anchor]) => {
 		const target = path ? join(dirname(file), path) : file;

@@ -448,7 +448,7 @@ function listOfComponents(): string {
 	return Object.entries(GROUPS).map(([folder, title]) => [
 		`### ${title}`,
 		'',
-		'| | |',
+		'| Component | What it is |',
 		'| --- | --- |',
 		...all.filter(component => component.folder === folder).map(({name}) => `| [${name}](docs/${name}.md) | ${aboutOf(name)} |`),
 	].join('\n')).join('\n\n');

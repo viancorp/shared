@@ -549,3 +549,25 @@ test('the menu at the side: a count moves no label, the last item is at the end,
 	await menu.getByRole('button', {name: 'Sign out'}).click();
 	await expect(page.getByRole('heading', {name: 'No songs'})).toBeVisible();
 });
+
+test('a Loader turns around its middle', async ({page, open}) => {
+	await open('/places?page=empty&loading');
+	const loader = page.locator('.loader');
+	const distances = await loader.evaluate(async svg => {
+		const animation = svg.getAnimations()[0];
+		const ring = svg.querySelector('circle')!;
+		const middle = (element: Element) => {
+			const {x, y, width, height} = element.getBoundingClientRect();
+			return [x + width / 2, y + height / 2];
+		};
+		animation.pause();
+
+		return [0, 250, 500, 750].map(time => {
+			animation.currentTime = time;
+			const [[x, y], [ringX, ringY]] = [middle(svg), middle(ring)];
+			return Math.hypot(x - ringX, y - ringY);
+		});
+	});
+
+	for (const distance of distances) expect(distance).toBeLessThan(.01);
+});

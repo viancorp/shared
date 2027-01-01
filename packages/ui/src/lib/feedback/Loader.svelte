@@ -34,9 +34,10 @@
 	fill="none"
 	style={styles(`stroke:${tone(color, 'solid')}`, spacing, style)}
 >
-	<g transform="translate(2.5 2.5)" stroke-width="5">
-		<circle cx="16" cy="16" r="16" stroke-opacity=".5"/>
-		<path d="M32 16c0-9.94-8.06-16-16-16"/>
+	<!-- Around the middle, or it wobbles -->
+	<g stroke-width="5">
+		<circle cx="19" cy="19" r="16" stroke-opacity=".5"/>
+		<path d="M35 19a16 16 0 0 0-16-16"/>
 	</g>
 </svg>
 

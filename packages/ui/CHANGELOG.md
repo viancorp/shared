@@ -2,6 +2,10 @@
 
 While it is 0.x, a new minor version may change names, props or variables. It says so under "Changed", with what to write in place of the old.
 
+## 0.6.1
+
+Fixed: a `Loader` turned around a point beside its middle, and its lit quarter stood out of the ring.
+
 ## 0.6.0
 
 The layout of pages and windows, a month to work with, and more for phones. 0.5.0 was never published. See "Layout" and "A month" in the README.

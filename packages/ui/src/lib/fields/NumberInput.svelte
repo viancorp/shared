@@ -289,10 +289,20 @@
 		outline-offset: 2px;
 	}
 
+	/* It does not show at once: what is saved or loaded quickly makes nothing flicker. */
 	.step:disabled {
 		background-color: transparent;
 		color: var(--ui-text-faint);
 		cursor: default;
+		animation: rest .2s;
+	}
+
+	@keyframes rest {
+		from,
+		to {
+			background-color: var(--ui-gray-fill);
+			color: var(--ui-gray-on);
+		}
 	}
 
 	.own {

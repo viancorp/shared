@@ -11,6 +11,8 @@
 		end?: Snippet;
 		/** In the middle of the screen, whatever the cross takes */
 		centered?: boolean;
+		/** What is in it, a field to search for example, is as wide as `end` leaves room. All of it stays on one line. */
+		fills?: boolean;
 	}
 </script>
 
@@ -19,7 +21,7 @@
 	import {styles, takeSpacing} from '../style.js';
 	import {getPlace} from './place.js';
 
-	let {end, centered = false, class: className, style, children, ...props}: TopBarProps = $props();
+	let {end, centered = false, fills = false, class: className, style, children, ...props}: TopBarProps = $props();
 
 	const {spacing, rest} = $derived(takeSpacing(props));
 
@@ -35,7 +37,7 @@
 	$effect(() => () => place.setBar(undefined));
 </script>
 
-<div {...rest} bind:offsetHeight={height} class={['bar', {isSticky, centered}, className]} style={styles(spacing, style)}>
+<div {...rest} bind:offsetHeight={height} class={['bar', {isSticky, centered, fills}, className]} style={styles(spacing, style)}>
 	{@render children?.()}
 
 	{#if end}
@@ -73,6 +75,15 @@
 	.centered {
 		justify-content: center;
 		padding-left: var(--bar-end);
+	}
+
+	.fills {
+		flex-wrap: nowrap;
+	}
+
+	.fills > :global(:not(.end)) {
+		flex: 1;
+		min-width: 0;
 	}
 
 	.end {

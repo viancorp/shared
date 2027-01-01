@@ -140,6 +140,29 @@ test.describe('on a phone', () => {
 		await expect.poll(() => cards.evaluateAll(all => all.map(card => Number(getComputedStyle(card).opacity).toFixed(2)))).toEqual(['1.00', '0.67', '0.33']);
 	});
 
+	test('low rows that load are as high as those that come', async ({page}) => {
+		const rows = example(page, /^ListCard, a low row/);
+		await rows.locator('label', {hasText: 'Loading rows'}).tap();
+
+		expect(await rows.locator('[aria-hidden=true].card').evaluateAll(all => all.map(card => card.getBoundingClientRect().height))).toEqual([48, 48, 48]);
+	});
+
+	test('a loading button is as large as before, without a word of it to be seen', async ({page, open}) => {
+		await open('/behaviour');
+		const send = page.getByRole('button', {name: 'Send'});
+		const size = async () => { const {width, height} = (await send.boundingBox())!; return {width, height}; };
+		const before = await size();
+		await expect(send.locator('svg')).toHaveCount(0);
+
+		await page.getByRole('button', {name: 'Toggle loading'}).tap();
+		expect(await size()).toEqual(before);
+		await expect(send).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+
+		// The ring is in its middle.
+		const [button, ring] = [(await send.boundingBox())!, (await send.locator('.ring').boundingBox())!];
+		expect([ring.x + ring.width / 2, ring.y + ring.height / 2]).toEqual([button.x + button.width / 2, button.y + button.height / 2]);
+	});
+
 	test('the menu lights one page, and also leads back to it', async ({page}) => {
 		const menu = page.getByRole('navigation', {name: 'Main'});
 		const [albums, artists] = [menu.getByRole('button', {name: 'Albums'}), menu.getByRole('button', {name: 'Artists'})];
@@ -173,6 +196,18 @@ test.describe('on a phone', () => {
 		await expect(page.locator('[data-pressed]')).toHaveCount(0);
 		const [copy, remove] = [(await row.getByRole('button', {name: 'Copy'}).boundingBox())!, (await row.getByRole('button', {name: 'Remove'}).boundingBox())!];
 		expect([copy.y, copy.x + copy.width + 4]).toEqual([remove.y, remove.x]);
+	});
+
+	test('a start that is only a text opens its row', async ({page}) => {
+		const row = example(page, /^ListCard, a low row/).locator('.card', {hasText: 'Milestones'});
+		await expect(row.getByRole('button')).toHaveCount(2);
+		await row.scrollIntoViewIfNeeded();
+
+		const {x, y, height: high} = (await row.boundingBox())!;
+		await page.touchscreen.tap(x + 3, y + high / 2);
+		await expect(last(page)).toHaveText('Last: opened Milestones');
+		await row.getByRole('button', {name: 'Copy'}).tap();
+		await expect(last(page)).toHaveText('Last: copied Milestones');
 	});
 
 	test('a finger held on a row does what it is for, and letting go nothing more', async ({page}) => {

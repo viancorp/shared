@@ -87,6 +87,8 @@ more decimals than `precision` is shown with all of them. `modals.prompt` and `E
 
 Phones show the keyboard with numbers, with a point where there is a `precision`. That one has no minus on an iPhone: with a `min` below 0 it is the one with letters.
 
+A `Button` that saves is `loading` meanwhile: a ring takes the place of its text, and it stays as large as it is.
+
 `EditableText` asks with a click. In a list full of them that happens by accident: `on="dblclick"`. Enter asks all the same.
 
 `Autocomplete` is a text field with suggestions. Any other text is as good, and `bind:value` has every letter. `onselect` speaks only when one of the `items` was chosen: with
@@ -176,7 +178,7 @@ A page needs nothing else: it scrolls as a whole. These are for what should stay
 ```
 
 **`TopBar`** has in it what stands at the left, and as `end` what stands at the right. It reaches to the edges of its page or window, and wraps when it has to. In a window it shares its line with the cross. It
-is as high as with a button from the start, so nothing moves when one comes. `centered` is for one thing in the middle of the screen. What is to be as wide as the bar says `style="width: 100%"`. On a screen
+is as high as with a button from the start, so nothing moves when one comes. `centered` is for one thing in the middle of the screen. `fills` is for a field to search with: it is as wide as `end` leaves room. What is to be as wide as the bar says `style="width: 100%"`. On a screen
 where it would take more than a quarter of the height it scrolls away. On a phone 8 of the 16 pixels above it do.
 
 **`Scrollable`** is a part that scrolls on its own. It has a `height`, or it `fills`: then it takes what the others in its column leave. Such a column is a page, a window of the whole screen, or a `Stack fits`.
@@ -287,7 +289,7 @@ seen. An app that wants other sizes sets them again under the same condition. To
 | `Press` | Once, beside `Modals`. What is touched lights up at once, and lets go when the finger moves on. For every `<button>`, also the app's own |
 | `ListCard` | A card that opens something: all of it is one button. `actions` are `ActionIcon size="lg"` at its right end. A state is a `style="background-color: ..."` |
 | `ListCard` with a `start` | A low row, for a list of many: a code at its left end, its text, and the `actions` side by side. See below |
-| `SkeletonCards` | In place of `ListCard`s while they load, as high as a card with a name, a line and tags. `actions` for those that have some |
+| `SkeletonCards` | In place of `ListCard`s while they load, as high as a card with a name, a line and tags. `actions` for those that have some, `low` for rows with a `start` |
 | `DateSwitch` | The day of a page, with arrows and the calendar |
 | `BottomMenu` | The main pages, for the `footer` of `AppFrame`. The app says which one is lit |
 
@@ -312,6 +314,7 @@ What is in a `ListCard` can't be a button itself, but for what is in its `start`
 ```
 
 Such a row has `--ui-card-color` behind its `start`, and a shade of it behind the rest. `--ui-card-edge` is a line down its left end. For names that stand below one another give what is in each `start` the same width.
+With `startOpens` a tap on it opens the card as well, for a code that is only a text.
 
 `onhold` is a finger that stays for half a second, on any `ListCard` and anywhere but on its `actions`. Letting go does nothing more, no text gets chosen, and the browser's own menu stays closed. Nobody sees that
 it is there: it should never be the only way.
@@ -453,7 +456,8 @@ save().then(() => success('Saved')).catch(error);  // the reason goes to the con
 
 Without a `duration`: 3 seconds, an error 5, one with an action 6.
 
-What is in `<Notifications>` stays at the bottom of the screen, in the middle, for as long as the app has it there. On a phone the others stand above it.
+What is in `<Notifications>` stays at the bottom of the screen, in the middle, for as long as the app has it there. On a phone the others stand above it, and all of them above its
+keyboard.
 
 ```svelte
 <Notifications>

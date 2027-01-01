@@ -1,5 +1,5 @@
 <!--
-	`ListCard`s whose data is on its way: a name, a line below it and a few small tags. They stand where the cards will be, so nothing moves when the data
+	`ListCard`s whose data is on its way: a name, a line below it and a few small tags, or the two alone beside a start. They stand where the cards will be, so nothing moves when the data
 	comes. What is quick to load never shows them.
 -->
 <script lang="ts" module>
@@ -7,6 +7,8 @@
 		cards?: number;
 		/** How many buttons a card has at its right end */
 		actions?: number;
+		/** In place of low rows, those with a `start` */
+		low?: boolean;
 	}
 
 	/** Of the name and the line in percent, of the tags in pixels. Texts are not equally long: the same ones each time, neighbours differ. */
@@ -21,20 +23,25 @@
 </script>
 
 <script lang="ts">
-	let {cards = 6, actions = 0}: SkeletonCardsProps = $props();
+	let {cards = 6, actions = 0, low = false}: SkeletonCardsProps = $props();
 </script>
 
 {#each {length: cards}, card (card)}
 	{const {name, line, tags} = $derived(SHAPES[card % SHAPES.length])}
 
 	<!-- They fade: how many there will be is not known. -->
-	<div aria-hidden="true" class="card" style:opacity={1 - card / cards}>
+	<div aria-hidden="true" class={['card', {low}]} style:opacity={1 - card / cards}>
+		{#if low}<div class="start"></div>{/if}
+
 		<div class="texts">
 			<div class="name" style:width="{name}%"></div>
 			<div class="line" style:width="{line}%"></div>
-			<div class="tags">
-				{#each tags as width, i (i)}<div style:width="{width}px"></div>{/each}
-			</div>
+
+			{#if !low}
+				<div class="tags">
+					{#each tags as width, i (i)}<div style:width="{width}px"></div>{/each}
+				</div>
+			{/if}
 		</div>
 
 		{#if actions}
@@ -108,6 +115,46 @@
 		width: 24px;
 		height: 24px;
 		border-radius: var(--ui-radius-xs);
+	}
+
+	/* As a low row: its start a little wider than high */
+	.low {
+		height: var(--ui-control-lg);
+		padding: 0 12px 0 0;
+		overflow: hidden;
+		border-radius: var(--ui-radius-nested);
+	}
+
+	.start {
+		flex: none;
+		width: 64px;
+		background-color: var(--ui-skeleton);
+		opacity: .5;
+	}
+
+	.low .texts {
+		justify-content: center;
+		gap: 8px;
+	}
+
+	.low .name,
+	.low .line {
+		margin: 0;
+	}
+
+	.low .name {
+		height: 10px;
+	}
+
+	.low .line {
+		height: 8px;
+	}
+
+	.low .actions {
+		flex-direction: row;
+		align-items: center;
+		gap: 20px;
+		padding-right: 0;
 	}
 
 	@keyframes appear {

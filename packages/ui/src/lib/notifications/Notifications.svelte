@@ -1,6 +1,6 @@
 <!--
 	What `notifications` shows. Once, in the root layout. What is in it is a line that stays for as long as the app says, in the middle at the bottom: a
-	`Notification` about lost data, for example. On a phone the others stand above it.
+	`Notification` about lost data, for example. On a phone the others stand above it, and all of them above its keyboard.
 -->
 <script lang="ts" module>
 	import type {Snippet} from 'svelte';
@@ -14,11 +14,15 @@
 	import {flip} from 'svelte/animate';
 	import {prefersReducedMotion} from 'svelte/motion';
 	import {fly} from 'svelte/transition';
+	import {getHiddenByKeyboard} from '../keyboard.js';
+	import {onPhone} from '../phone.js';
 	import {getTexts} from '../texts.svelte.js';
 	import Notification from './Notification.svelte';
 	import {type NotificationItem, notifications} from './notifications.js';
 
 	let {children}: NotificationsProps = $props();
+
+	const hidden = $derived(onPhone.current ? getHiddenByKeyboard().bottom : 0);
 
 	const colors = {success: 'teal', warn: 'yellow', error: 'red', loading: 'accent'};
 
@@ -28,7 +32,7 @@
 	}
 </script>
 
-<div class="notifications">
+<div class="notifications" style:--hidden="{hidden}px">
 	<div class="line">{@render children?.()}</div>
 
 	{#each $notifications as item (item.id)}
@@ -46,14 +50,14 @@
 </div>
 
 <style>
-	/* The oldest at the bottom. Above a bar at the bottom, and out of the way of clicks beside it. */
+	/* The oldest at the bottom. Above a bar at the bottom or the keyboard, which covers that, and out of the way of clicks beside it. */
 	.notifications {
 		--edge: var(--ui-space-lg);
 		--width: calc(100vw - 2 * var(--edge));
 		position: fixed;
 		z-index: var(--ui-z-notification);
 		right: var(--edge);
-		bottom: calc(var(--edge) + var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px));
+		bottom: calc(var(--edge) + max(var(--hidden), var(--ui-bottom-bar) + env(safe-area-inset-bottom, 0px)));
 		display: flex;
 		flex-direction: column-reverse;
 		align-items: flex-end;

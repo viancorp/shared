@@ -1,8 +1,10 @@
 <!-- The open windows. Once, in the root layout. -->
 <script lang="ts">
+	import {on} from 'svelte/events';
+	import {dropRepeats} from '../press/drop-repeats.js';
 	import {handleBack} from './back-button.js';
 	import {dismiss, dismissDownTo, modals} from './modals.js';
-	import {createSecondClickGuard} from './second-click.js';
+	import {createSecondClickGuard, SECOND_CLICK_MS} from './second-click.js';
 	import Window from './Window.svelte';
 
 	const top = $derived(last($modals)?.id);
@@ -12,6 +14,11 @@
 	/** What had the focus before each open window */
 	let openers: {id: string, element: Element | null}[] = [];
 	let lastFocused: HTMLElement | undefined;
+
+	/** Only for a moment: each scroll would wait for a listener that may prevent it. */
+	function filterTouches() {
+		setTimeout(on(document, 'touchstart', filter, {capture: true, passive: false}), SECOND_CLICK_MS);
+	}
 
 	function last<Item>(items: Item[]): Item | undefined {
 		return items[items.length - 1];
@@ -35,10 +42,13 @@
 		const closed = openers.filter(opener => !ids.includes(opener.id));
 		openers = openers.filter(opener => ids.includes(opener.id));
 
+		if (closed.length || ids.length > openers.length) dropRepeats();
+
 		let before = closed.length ? closed[0].element : document.activeElement;
 
 		if (closed.length) {
 			windowsClosed(closed.map(({id}) => id));
+			filterTouches();
 
 			const topWindow = getWindow(last(ids));
 			const canReturn = before instanceof HTMLElement && before.isConnected && (!topWindow || topWindow.contains(before));

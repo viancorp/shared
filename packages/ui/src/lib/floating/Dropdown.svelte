@@ -47,6 +47,7 @@
 	import {setContext} from 'svelte';
 	import {inView} from '../in-view.js';
 	import {dropClick} from '../press/drop-click.js';
+	import {dropRepeats} from '../press/drop-repeats.js';
 	import {styles, takeSpacing} from '../style.js';
 	import {CLOSE_DROPDOWN} from './dropdown.js';
 	import Floating from './Floating.svelte';
@@ -74,6 +75,7 @@
 
 	/** Closes it for the user, whose focus goes back to the button. What was chosen comes first: it may need what the app still has beside `at`. */
 	function close(action?: () => void) {
+		dropRepeats();
 		(at ?? document.getElementById(controlID))?.focus({preventScroll: true});
 
 		try {

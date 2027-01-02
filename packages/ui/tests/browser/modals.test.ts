@@ -43,6 +43,83 @@ test.describe('focus', () => {
 		expect(await takeLog(page)).toEqual(['opened', 'A12']);
 	});
 
+	/** Keeps a key pressed: the browser repeats it. */
+	async function hold(page: Page, key: string) {
+		for (let i = 0; i < 6; i++) {
+			await page.keyboard.down(key);
+			await page.waitForTimeout(40);
+		}
+
+		await page.keyboard.up(key);
+	}
+
+	for (const name of ['Pieces counted', 'Pieces guessed']) {
+		test(`an Enter that is held answers a prompt once: ${name}`, async ({page}) => {
+			const text = page.getByRole('button', {name});
+			const field = page.getByRole('dialog', {name: 'New value'}).getByRole('textbox');
+
+			// It opens the prompt, and does not answer it.
+			await text.focus();
+			await hold(page, 'Enter');
+			await expect(field).toBeFocused();
+			expect(await takeLog(page)).toEqual([]);
+
+			await page.keyboard.type('5');
+			await hold(page, 'Enter');
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+			await expect(text).toBeFocused();
+			expect(await takeLog(page)).toEqual([`${name === 'Pieces counted' ? 'counted' : 'guessed'} 5`]);
+
+			// The next one is meant.
+			await page.keyboard.press('Enter');
+			await expect(field).toBeFocused();
+		});
+
+		test(`Enter three times in a row keeps the number: ${name}`, async ({page}) => {
+			await page.getByRole('button', {name}).press('Enter');
+			await page.keyboard.type('5');
+			for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+			expect(await takeLog(page)).toEqual([`${name === 'Pieces counted' ? 'counted' : 'guessed'} 5`]);
+		});
+	}
+
+	test('a number that is deleted in its prompt is null', async ({page}) => {
+		const text = page.getByRole('button', {name: 'Pieces counted'});
+		const field = page.getByRole('dialog', {name: 'New value'}).getByRole('textbox');
+
+		await text.press('Enter');
+		await page.keyboard.type('5');
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+
+		await text.press('Enter');
+		await expect(field).toHaveValue('5');
+		await page.keyboard.press('Delete');
+		await page.keyboard.press('Enter');
+		expect(await takeLog(page)).toEqual(['counted 5', 'counted null']);
+	});
+
+	test('an Enter that is held presses a button in a window once, and not the one that opened it', async ({page}) => {
+		await page.getByRole('button', {name: 'Confirm', exact: true}).press('Enter');
+		await page.keyboard.press('Shift+Tab');
+		await hold(page, 'Enter');
+
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		expect(await takeLog(page)).toEqual(['true']);
+	});
+
+	test('an Escape that is held closes one window', async ({page}) => {
+		await page.getByRole('button', {name: 'Note', exact: true}).press('Enter');
+		await page.getByRole('button', {name: 'On top'}).press('Enter');
+		await expect(page.getByRole('dialog', {name: 'On top?'})).toBeFocused();
+
+		await hold(page, 'Escape');
+		await expect(page.getByRole('dialog', {name: 'On top?'})).toHaveCount(0);
+		await expect(page.getByRole('dialog', {name: 'A window'})).toBeVisible();
+	});
+
 	test('a scanner does not open an alert again, nor type behind it', async ({page}) => {
 		await page.getByLabel('Scan').focus();
 		await page.keyboard.type('111');
@@ -387,6 +464,44 @@ test('the second click of a double click that closes a window does nothing below
 	await page.waitForTimeout(500);
 	await page.mouse.click(cross.x, cross.y);
 	await expect(below).toHaveText('below 2');
+});
+
+test('the second tap of a double tap that closes a window does nothing below it, also where touchstart counts', async ({page, open, hasTouch}) => {
+	test.skip(!hasTouch, 'needs a touchscreen');
+	await open('/behaviour');
+
+	await page.getByRole('button', {name: 'Confirm', exact: true}).tap();
+	await page.waitForTimeout(600); // until it takes a tap
+	const {x, y, width, height} = (await page.getByRole('dialog').getByRole('button', {name: 'Yes'}).boundingBox())!;
+	const yes = [x + width / 2, y + height / 2] as const;
+
+	// All of the page below the window
+	await page.evaluate(() => {
+		const below = Object.assign(document.createElement('output'), {ariaLabel: 'Touched', textContent: '0'});
+		below.style.cssText = 'position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; left: 0';
+		below.addEventListener('touchstart', () => below.textContent = `${Number(below.textContent) + 1}`);
+		document.body.append(below);
+	});
+	const below = page.getByLabel('Touched');
+
+	await page.touchscreen.tap(...yes);
+	await page.touchscreen.tap(...yes);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(below).toHaveText('0');
+
+	// Later, in quick succession, no window was closed by them.
+	await page.waitForTimeout(500);
+	await page.touchscreen.tap(...yes);
+	await page.touchscreen.tap(...yes);
+	await expect(below).toHaveText('2');
+
+	// At another place it is meant.
+	await page.getByRole('button', {name: 'Confirm', exact: true}).evaluate((button: HTMLElement) => button.click());
+	await page.waitForTimeout(600);
+	await page.touchscreen.tap(...yes);
+	await page.touchscreen.tap(yes[0], yes[1] - 200);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(below).toHaveText('3');
 });
 
 test('closeAll closes them from the top, without asking', async ({page, open}) => {

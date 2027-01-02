@@ -2,6 +2,14 @@
 
 Breaking changes are released as major versions, before 1.0.0 as minor versions.
 
+## 1.0.2
+
+- Fix held Enter: it answers a prompt once, and does not press the button that gets the focus back. The same for menus, and for Escape in stacked windows.
+- `EditableText`: `onchange` is not called if the value is unchanged. Without `value`, an empty answer counts as unchanged.
+- Fix `NumberInput`: an emptied field without `nullable` stays empty with an error, and `fieldsAreValid()` returns `false`. Before, the old number came back. Set `nullable` where a field may be empty, and check `fieldsAreValid()` before saving.
+- Fix `fieldsAreValid()`: an invalid field without an error text shows the browser's message, for example `type="number"` with "-".
+- Fix double tap on a button that closes a window: the second tap does not reach `touchstart` handlers below it.
+
 ## 1.0.1
 
 - Fix invisible text in fields narrower than 44 px: the padding shrinks with the width.

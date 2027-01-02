@@ -14,7 +14,7 @@ All texts: [texts.svelte.ts](../src/lib/texts.svelte.ts). Date and number format
 
 ## fieldsAreValid
 
-Checks all fields of the top window or the page. Focuses the first invalid one.
+Checks all fields of the top window or the page. Focuses the first invalid one. If it has no error text, the browser shows its message.
 
 ```ts
 function save() {

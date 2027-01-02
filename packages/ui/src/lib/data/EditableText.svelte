@@ -15,11 +15,11 @@
 		items?: readonly Choice<IsNumber extends true ? number : string>[];
 		/** Number input. */
 		isNumber?: IsNumber;
-		/** Allows an empty number, returned as `null`. */
+		/** Allows an empty number, returned as `null`. Requires `value`. */
 		nullable?: Nullable;
 		/** Accepts barcode scanner input. See `onScan`. */
 		isCode?: boolean;
-		/** Called with the new value. */
+		/** Called with the new value. Not called if it is the same as `value`. */
 		onchange: (value: Answer<IsNumber, Nullable>) => void;
 		/** Event that opens the prompt. */
 		on?: 'click' | 'dblclick';
@@ -48,10 +48,13 @@
 		return modals.prompt(title, {initialValue: value, isCode}).then(text => text?.trim());
 	}
 
+	const toText = (content: string | number | null | undefined) => String(content ?? '').trim();
+
 	async function edit() {
+		const before = toText(value);
 		const answer = await ask();
 
-		if (answer !== undefined) onchange(answer as Answer<IsNumber, Nullable>);
+		if (answer !== undefined && toText(answer) !== before) onchange(answer as Answer<IsNumber, Nullable>);
 	}
 
 	function click(event: MouseEvent) {

@@ -21,7 +21,7 @@ Number input with step buttons.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `number` \| `null` | | Number. Bindable. |
-| `nullable` | `boolean` | | Allows an empty field, returned as `null`. |
+| `nullable` | `boolean` | | Allows an empty field, returned as `null`. Without it an emptied field is invalid. |
 | `step` | `number` | `1` | Step size. |
 | `buttons` | `'arrows'` \| `'sides'` \| `'large'` \| `'none'` | `'arrows'` | `arrows` in the field, `sides`: one button on each side, `large`: large number between two buttons. |
 | `format` | `(value: number) => string` | | Display format while not focused. |
@@ -48,7 +48,7 @@ Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<in
 
 ## Notes
 
-- Invalid numbers stay in the field with an error, `value` does not change. Check [`fieldsAreValid()`](functions.md#fieldsarevalid) before saving.
+- Invalid numbers and, without `nullable`, an emptied field stay as they are with an error, `value` does not change. Check [`fieldsAreValid()`](functions.md#fieldsarevalid) before saving.
 
 ---
 

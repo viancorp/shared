@@ -30,6 +30,23 @@ test.describe('Menu', () => {
 	const opener = (page: Page) => page.getByRole('button', {name: 'Reset'});
 	const menu = (page: Page) => page.getByRole('menu', {name: 'Reset'});
 
+	test('an Enter that is held chooses once, and does not open it again', async ({page}) => {
+		await opener(page).press('Enter');
+		await page.keyboard.press('ArrowDown');
+		for (let i = 0; i < 5; i++) {
+			await page.keyboard.down('Enter');
+			await page.waitForTimeout(40);
+		}
+		await page.keyboard.up('Enter');
+
+		await expect(menu(page)).toHaveCount(0);
+		await expect(opener(page)).toBeFocused();
+		expect(await takeLog(page)).toEqual(['all']);
+
+		await page.keyboard.press('Enter');
+		await expect(menu(page)).toBeVisible();
+	});
+
 	test('opens and closes with its button, and does what is chosen, once', async ({page}) => {
 		await expect(opener(page)).toHaveAttribute('aria-expanded', 'false');
 		await opener(page).click();

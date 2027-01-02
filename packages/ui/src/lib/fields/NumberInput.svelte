@@ -11,7 +11,7 @@
 		value?: number | null;
 		/** Called with the new number on Enter, blur or step. */
 		onchange?: (value: Nullable extends true ? number | null : number) => void;
-		/** Allows an empty field, returned as `null`. */
+		/** Allows an empty field, returned as `null`. Without it an emptied field is invalid. */
 		nullable?: Nullable;
 		/** Step size. */
 		step?: number;
@@ -98,7 +98,11 @@
 	function finish() {
 		// Not touched, or typed back to what it was
 		if (typed === undefined || typed === shown) return forget();
-		if (!typed.trim()) return nullable ? set(null) : forget();
+
+		if (!typed.trim()) {
+			if (nullable) return set(null);
+			if (value == null) return forget();
+		}
 
 		const entry = readNumber(typed, limits, locale);
 

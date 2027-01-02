@@ -19,6 +19,7 @@
 	let loading = $state(false);
 	let day = $state(new Date(2026, 11, 17, 9));
 	let returns = $state([{done: false}]);
+	let counted = $state<number | null>(null);
 
 	const note = (text: unknown) => log.push(String(text));
 
@@ -74,6 +75,8 @@
 	{/each}
 	<NumberInput bind:value={year} label="Year"/>
 	<NumberInput label="Rate" onchange={value => note(`rate ${value}`)} precision={2} step={.1} value={.2}/>
+	<NumberInput label="Seats"/>
+	<input type="number" aria-label="Bare"/>
 	<NumberInput label="Offset" max={10} min={-10} value={0}/>
 	<Button onclick={() => discount = 50}>Discount 50</Button>
 	<!-- As a store in an app without runes: read again, the same number, with every change of something else. -->
@@ -111,6 +114,19 @@
 	</Button>
 	<EditableText isCode onchange={code => note(`edited ${code}`)}>Edit the code</EditableText>
 	<EditableText onchange={text => note(`edited ${text}`)} value="scratched">Edit the text</EditableText>
+	<EditableText
+		isNumber
+		nullable
+		on="dblclick"
+		onchange={next => {
+			note(`counted ${next}`);
+			counted = next;
+		}}
+		value={counted}
+	>
+		Pieces counted
+	</EditableText>
+	<EditableText isNumber nullable onchange={next => note(`guessed ${next}`)}>Pieces guessed</EditableText>
 	<Button
 		onclick={() => {
 			void modals.prompt('Code').then(note);

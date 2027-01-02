@@ -63,7 +63,7 @@
 
 			// The focus goes back to the button that opened this. The rest of the key press would open it again.
 			event.preventDefault();
-			confirm();
+			if (!event.repeat) confirm();
 		}}
 		size="md"
 	/>

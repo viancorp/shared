@@ -70,7 +70,7 @@ test.describe('NumberInput', () => {
 		expect(await takeLog(page)).toEqual(['discount 12']);
 	});
 
-	test('forgets a refused entry when it is emptied, when it steps, and when the app has another number', async ({page}) => {
+	test('forgets a refused entry when it steps and when the app has another number', async ({page}) => {
 		const discount = page.getByLabel('Discount');
 		const refused = page.locator('.error');
 
@@ -79,12 +79,6 @@ test.describe('NumberInput', () => {
 			await discount.blur();
 			await expect(refused).toHaveCount(1);
 		};
-
-		await refuse();
-		await discount.fill('');
-		await discount.blur();
-		await expect(discount).toHaveValue('10');
-		await expect(refused).toHaveCount(0);
 
 		await refuse();
 		await discount.press('ArrowUp');
@@ -97,6 +91,43 @@ test.describe('NumberInput', () => {
 		await expect(refused).toHaveCount(0);
 	});
 
+	test('refuses to be emptied, unless it had no number', async ({page}) => {
+		const discount = page.getByLabel('Discount', {exact: true});
+		const seats = page.getByLabel('Seats');
+		const refused = page.locator('.error');
+		const check = page.getByRole('button', {name: 'Check'});
+
+		await seats.focus();
+		await seats.blur();
+		await seats.fill('4');
+		await seats.fill('');
+		await seats.blur();
+		await expect(refused).toHaveCount(0);
+
+		for (const empty of ['', ' ']) {
+			await discount.fill(empty);
+			await discount.blur();
+			await expect(discount).toHaveValue(empty);
+			await expect(refused).toHaveText('Not a valid value');
+		}
+
+		await check.click();
+		await expect(discount).toBeFocused();
+		expect(await takeLog(page)).toEqual(['valid false']);
+
+		await discount.fill('10');
+		await discount.blur();
+		await expect(refused).toHaveCount(0);
+		await check.click();
+		expect(await takeLog(page)).toEqual(['valid true']);
+
+		await seats.fill('4');
+		await seats.blur();
+		await seats.fill('');
+		await seats.blur();
+		await expect(refused).toHaveText('Not a valid value');
+	});
+
 	test('fieldsAreValid finds a refused entry and puts the cursor there', async ({page}) => {
 		const discount = page.getByLabel('Discount');
 
@@ -106,6 +137,29 @@ test.describe('NumberInput', () => {
 
 		await expect(discount).toBeFocused();
 		expect(await takeLog(page)).toEqual(['valid true', 'valid false']);
+	});
+
+	test('fieldsAreValid lets the browser say what is wrong, where the field does not', async ({page}) => {
+		const check = page.getByRole('button', {name: 'Check'});
+		const discount = page.getByLabel('Discount', {exact: true});
+		const bare = page.getByLabel('Bare');
+
+		// The browser's message is not in the page. It asks for this event first.
+		await page.evaluate(() => document.addEventListener('invalid', ({target}) => {
+			document.documentElement.dataset.told = (target as HTMLElement).ariaLabel ?? 'another';
+		}, true));
+		const told = () => page.evaluate(() => document.documentElement.dataset.told);
+
+		await discount.fill('12,5');
+		await check.click();
+		await expect(discount).toBeFocused();
+		expect(await told()).toBeUndefined();
+
+		await discount.fill('10');
+		await bare.pressSequentially('-');
+		await check.click();
+		await expect(bare).toBeFocused();
+		expect(await told()).toBe('Bare');
 	});
 
 	test('steps with the arrows and the keys, once per press however long', async ({page}) => {

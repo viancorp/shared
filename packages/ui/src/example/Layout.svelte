@@ -1,6 +1,6 @@
 <script lang="ts">
 	import {
-		Badge, Box, Button, Card, Center, CenterTitle, Container, Divider, Grid, Group, Legend, MonthGrid, Paper, SimpleGrid, Space, Stack, Swatch, Switch, Text, TextInput,
+		Badge, Box, Button, Card, Center, CenterTitle, Container, Divider, Grid, Group, Legend, List, MonthGrid, Paper, SimpleGrid, Space, Stack, Swatch, Switch, Text, TextInput,
 	} from '../lib/index.js';
 	import Example from './Example.svelte';
 	import Section from './Section.svelte';
@@ -20,6 +20,10 @@
 			<Group {position}><Button color="gray">{position}</Button><Button color="gray">{position}</Button></Group>
 		{/each}
 		<Group grow><Button color="gray">grow</Button><Button color="gray">grow</Button></Group>
+	</Example>
+
+	<Example name="Group spacing, rowSpacing">
+		<Group maxWidth={220} rowSpacing={20} spacing={8}>{#each ['12', '24', '36', '48'] as text (text)}<Button color="gray" width={100}>{text}</Button>{/each}</Group>
 	</Example>
 
 	<Example name="Grid">
@@ -80,11 +84,17 @@
 			<Legend.Item label="Closed"><Swatch hatched/></Legend.Item>
 			<Legend.Item label="Closed, paid"><Swatch color="green" hatched/></Legend.Item>
 		</Legend>
+
+		<Legend spacing="xs">
+			<Legend.Item label="Paid"><Swatch color="green"/></Legend.Item>
+			<Legend.Item label="Closed"><Swatch hatched/></Legend.Item>
+		</Legend>
 	</Example>
 
 	<Example name="width, minWidth, maxWidth: of any box">
 		<Group spacing="xs"><Button color="gray" minWidth={120}>OK</Button><Button color="gray" minWidth={120}>Cancel</Button><Box p="xs" style="border: 1px dashed gray" width={150}>Box of 150</Box></Group>
 		<Text maxWidth={200}>A text that is no wider than 200 pixels</Text>
+		<List p="xs" style="border: 1px dashed gray" width={200}><List.Item>List of 200</List.Item></List>
 	</Example>
 
 	<Example name="Center, Container, Box, Divider, Space, CenterTitle">

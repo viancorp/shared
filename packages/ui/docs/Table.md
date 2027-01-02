@@ -6,7 +6,7 @@ Table with sticky header.
 
 ```svelte
 <script lang="ts">
-	import {Table} from '@viancorp/ui';
+	import {Button, Table} from '@viancorp/ui';
 
 	const albums = [{id: 1, title: 'Blue Train', price: 28}, {id: 2, title: 'Time Out', price: 24}];
 </script>
@@ -17,7 +17,7 @@ Table with sticky header.
 	</thead>
 	<tbody>
 		{#each albums as {id, title, price} (id)}
-			<tr data-opens onclick={() => console.log(id)}><td data-strong>{title}</td><td data-number>{price}</td></tr>
+			<tr data-opens onclick={() => console.log(id)}><td data-strong><Button variant="text">{title}</Button></td><td data-number>{price}</td></tr>
 		{:else}
 			<tr><td colspan={2} data-empty>No albums</td></tr>
 		{/each}
@@ -33,6 +33,7 @@ Table with sticky header.
 | --- | --- | --- | --- |
 | `dense` | `boolean` | `false` | Less padding and lines between columns. |
 | `columns` | [`TableColumn`](#widths-of-columns)`[]` | | Fixed column widths. |
+| `titleAlign` | `'top'` \| `'middle'` \| `'bottom'` | `'bottom'` | Vertical alignment of the header cells. |
 
 | Snippet | Type | Description |
 | --- | --- | --- |
@@ -48,15 +49,23 @@ Also: [spacing and width props](shared.md#spacing-and-width), attributes of `<ta
 | --- | --- |
 | `<th data-number>`, `<td data-number>` | Right-aligned, no wrapping |
 | `<tr data-opens>` | Clickable row: hover style only, add `onclick` and a button for the keyboard |
-| `<tr data-strong>`, `<td data-strong>` | Bold text |
-| `<tr data-faded>` | Dimmed row |
+| `<tr data-strong>`, `<td data-strong>` | Strong text colour |
+| `<tr data-faded>`, `<td data-faded>` | Dimmed text colour |
 | `<tr data-chosen>` | Selected row |
-| `<tr data-moved>` | Row moved last, see [RowPlace](RowPlace.md) |
+| `<tr data-moved={order.isMoved(key)}>` | Row moved last, see [RowPlace](RowPlace.md) |
 | `<tr data-fields>` | Editable row, see [Editable rows](#editable-rows) |
 | `<th data-stays>`, `<td data-stays>` | Sticky column |
 | `<th data-stays="tick">`, `<td data-stays="tick">` | Sticky first column with a checkbox |
 | `<tfoot data-stays>` | Sticky footer |
 | `<td data-empty>` | Text of an empty table |
+
+## Colours of rows
+
+`style:background-color` on a `<tr>` or `<td>`, e.g. with a tint of the palette. The hover style is drawn over it.
+
+```svelte
+<tr style:background-color={isLate ? 'var(--ui-yellow-tint)' : undefined}>...</tr>
+```
 
 ## Widths of columns
 
@@ -79,7 +88,7 @@ Wide tables: wrap them in a `Scrollable sideways`.
 
 ## Editable rows
 
-Fields in an element with `data-fields` look like text until hovered or focused. Enter saves, Escape cancels. Use `aria-label` instead of `label`.
+Fields in an element with `data-fields` look like text until hovered or focused. In `RowText` and `NumberInput`, Enter saves and Escape cancels. Use `aria-label` instead of `label`.
 
 ```svelte
 <tr data-fields>
